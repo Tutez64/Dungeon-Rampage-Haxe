@@ -7,7 +7,6 @@ import facade.DBFacade;
 import facade.Locale;
 import uI.popup.DBUIOneButtonPopup;
 import uI.popup.DBUIUnescapablePopup;
-import flash.desktop.NativeApplication;
 import flash.events.Event;
 
 class SocketErrorState extends State {
@@ -53,7 +52,7 @@ class SocketErrorState extends State {
 	}
 
 	function errorDialogResponse() {
-		NativeApplication.nativeApplication.exit();
+		mDBFacade.exitApplication();
 	}
 
 	public function enterReason(errorCode:UInt, errorText:String = ""):DBUIOneButtonPopup {
