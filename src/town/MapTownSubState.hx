@@ -4,6 +4,7 @@ import account.FriendInfo;
 import brain.assetRepository.AssetLoadingComponent;
 import brain.event.EventComponent;
 import brain.render.MovieClipRenderController;
+import brain.uI.UIObject;
 import brain.workLoop.LogicalWorkComponent;
 import facade.DBFacade;
 import facade.Locale;
@@ -79,9 +80,14 @@ class MapTownSubState extends TownSubState {
 	override public function enterState() {
 		super.enterState();
 		mEventComponent.addListener(FriendInfo.FRIEND_SCORES_PARSED, function(param1:flash.events.Event) {
+			var currentNodeButton:UIObject;
 			mWorldMap.deinit();
 			initMap();
 			mWorldMap.releaseUltimateRampagePopup();
+			currentNodeButton = mWorldMap.getCurrentNodeButton();
+			if (currentNodeButton != null) {
+				mDBFacade.menuNavigationController.replaceLayerUIObjects("MAP_MENU", currentNodeButton, currentNodeButton);
+			}
 		});
 		if (mWorkComponent == null) {
 			mWorkComponent = new LogicalWorkComponent(mDBFacade, "MapTownSubState");
