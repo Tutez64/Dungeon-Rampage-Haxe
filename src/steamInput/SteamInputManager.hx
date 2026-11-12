@@ -38,6 +38,8 @@ class SteamInputManager {
 
 	var mGlyphFilePathsByOrigin:Map<String, String> = new Map();
 
+	var mActionOriginsUpdateTime:Float = -250;
+
 	var mIsInitialized:Bool = false;
 
 	var mIsSteamInputManagerEnabled:Bool = false;
@@ -225,7 +227,11 @@ class SteamInputManager {
 		if (_loc1_) {
 			mLastInputWasController = true;
 		}
-		updateActionOrigins();
+		// Steam is asked for the origins of every action: 0.2 ms on each frame
+		if (flash.Lib.getTimer() - mActionOriginsUpdateTime >= 250) {
+			mActionOriginsUpdateTime = flash.Lib.getTimer();
+			updateActionOrigins();
+		}
 		notifyIfControllerPromptsChanged();
 		mControllerRumble.update(mConnectedSteamControllers);
 		mIsSpoofingKeyboardEvents = true;
