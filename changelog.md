@@ -2,6 +2,10 @@ Working changelog for the next release. Update it as work lands.
 At tag time, copy these sections into the GitHub release notes under `Changelog`.
 
 
+### Fixed
+
+- macOS: the loading screen's lines and its Discord button show every letter, where only the capitals showed.
+
 ### Improved
 
 - Linux: the game takes about 115 MB less on disk, and its download is 25 MB smaller: the executable and its two native libraries no longer carry the names of their functions.
