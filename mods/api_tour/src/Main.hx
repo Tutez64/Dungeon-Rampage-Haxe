@@ -178,7 +178,7 @@ class Main extends Mod {
 		check("settings: an empty range is refused", throws(function() ctx.settings.slider("bad", "Bad", "", 1, 1, 1, 1)));
 
 		// Shown by a game that opens its settings to mods, and pressed there by hand.
-		var button = ctx.settings.button("tourButton", "Tour button", "Press");
+		var button = ctx.settings.button("tourButton", "Tour button", "Press", "A button of the tour.");
 		button.onPress(function() ctx.log("ok   settings: the tour's button pressed"));
 		check("settings: a button holds no value in the file", sys.io.File.getContent(ctx.data + "/settings.json").indexOf("tourButton") < 0);
 		ctx.log("settings: buttons shown by this game: " + button.shown);
