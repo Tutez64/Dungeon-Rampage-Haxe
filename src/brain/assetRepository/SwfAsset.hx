@@ -633,8 +633,8 @@ class SwfAsset extends Asset {
 			return;
 		}
 		sPreferredFontsRegistered = true;
-		root = Path.directory(getExportedFontDirectory("_"));
-		if (!FileSystem.exists(root) || !FileSystem.isDirectory(root)) {
+		root = getExportedFontRoot();
+		if (root == null || !FileSystem.exists(root) || !FileSystem.isDirectory(root)) {
 			return;
 		}
 		for (library in FileSystem.readDirectory(root)) {
@@ -700,15 +700,19 @@ class SwfAsset extends Asset {
 	}
 
 	static function getExportedFontDirectory(libraryName:String):String {
+		var root = getExportedFontRoot();
+		return root == null ? null : Path.normalize(Path.join([root, libraryName]));
+	}
+
+	/** The folder of the exported fonts: next to the executable, or in the app's resources on macOS. **/
+	static function getExportedFontRoot():String {
 		var programDir:String = Path.directory(Sys.programPath());
-		var candidates:Array<String> = null;
-		var candidate:String = null;
 		if (programDir == null || programDir.length == 0) {
 			return null;
 		}
-		candidates = [
-			Path.normalize(Path.join([programDir, "Resources", "ffdec_fonts", libraryName])),
-			Path.normalize(Path.join([programDir, "..", "Resources", "Resources", "ffdec_fonts", libraryName])),
+		var candidates = [
+			Path.normalize(Path.join([programDir, "Resources", "ffdec_fonts"])),
+			Path.normalize(Path.join([programDir, "..", "Resources", "Resources", "ffdec_fonts"])),
 		];
 		for (candidate in candidates) {
 			if (FileSystem.exists(candidate)) {
