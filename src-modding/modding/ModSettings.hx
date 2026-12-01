@@ -1,8 +1,6 @@
 package modding;
 
 import brain.assetRepository.SwfAsset;
-import brain.uI.UIButton;
-import dBGlobals.DBGlobal;
 import facade.DBFacade;
 import facade.Locale;
 import flash.display.DisplayObject;
@@ -16,7 +14,7 @@ import settings.model.SettingCategory;
 import settings.model.SettingDefinition;
 import settings.model.SettingsModel;
 import settings.view.SettingsList;
-import settings.view.rows.KeyBindingSettingRow;
+import settings.view.rows.ActionSettingRow;
 import settings.view.rows.SettingRow;
 
 /**
@@ -25,7 +23,7 @@ import settings.view.rows.SettingRow;
  *
  * A setting added here is a definition of the game's catalog like the game's own: its row, its place in
  * the menu's reset, and for a key the game's rule that it is one action's. What differs is done here:
- * a tab of its own (`CATEGORY`), a header over each group, a row that is a button, and values that stay
+ * a tab of its own (`CATEGORY`), a header over each group, a button's own caption, and values that stay
  * out of the game's `settings.json`, since whoever added them keeps them.
  *
  * `modding.Hooks` has the game call this at four points: the settings file being written, a list of rows
@@ -84,19 +82,29 @@ class ModSettings {
 	}
 
 	/**
-	 * Adds a row that is a button: `label` names the row, `caption` the button, `run` is called when it
-	 * is pressed. It holds no value. Returns its definition, to `remove`.
+	 * Adds a row that is a button, the game's own action row: `label` names the row, `caption` the
+	 * button, `run` is called when it is pressed. It holds no value. Returns its definition, to `remove`.
+	 * `button` is `action` without a description, as the `api` 1.4 to 1.6 call it.
 	 */
-	public static function button(id:String, group:String, label:String, caption:String, run:Void->Void):SettingDefinition {
+	public static function action(id:String, group:String, label:String, description:String, caption:String, run:Void->Void):SettingDefinition {
 		var model = model();
 		if (model == null)
-			throw "modding.ModSettings.button: the game has no settings yet";
-		var definition = new SettingBuilder(id, CATEGORY).literalText(label, "").build();
+			throw "modding.ModSettings.action: the game has no settings yet";
+		var definition = new SettingBuilder(id, CATEGORY).literalText(label, description == null ? "" : description).action(function() {
+			try {
+				run();
+			} catch (e:Dynamic) {
+				Host.logNow("warn", "modding: a settings button failed: " + Host.errorText(e));
+			}
+		}).build();
 		var setting = new ModSetting(definition, group);
 		setting.caption = caption;
-		setting.run = run;
 		place(model, setting);
 		return definition;
+	}
+
+	public static function button(id:String, group:String, label:String, caption:String, run:Void->Void):SettingDefinition {
+		return action(id, group, label, "", caption, run);
 	}
 
 	/** Takes a definition `add` or `button` put in back out of the game's settings. */
@@ -175,12 +183,12 @@ class ModSettings {
 			ASCompat.deleteProperty(blob, setting.definition.id);
 	}
 
-	/** The game makes a row: a button's is made here, null for any other. */
+	/** The game makes a row: a button's is made here, with its caption, null for any other. */
 	public static function row(facade:DBFacade, swfAsset:SwfAsset, definition:SettingDefinition, model:SettingsModel, index:Int):Null<SettingRow> {
 		var setting = find(definition);
-		if (setting == null || setting.run == null)
+		if (setting == null || setting.caption == null)
 			return null;
-		return new ActionRow(facade, swfAsset, definition, model, index, setting.caption, setting.run);
+		return new CaptionedActionRow(facade, swfAsset, definition, model, index, setting.caption);
 	}
 
 	/** The game has built a tab's rows: each group gets its header, and a label too long is brought to fit. */
@@ -377,10 +385,8 @@ private class ModSetting {
 
 	public var group:String;
 
-	/** A button's text and what it does; null for a setting with a value. */
+	/** A button's text; null for a setting with a value. */
 	public var caption:Null<String>;
-
-	public var run:Null<Void->Void>;
 
 	public function new(definition:SettingDefinition, group:String) {
 		this.definition = definition;
@@ -389,60 +395,48 @@ private class ModSetting {
 }
 
 /**
- * A row that is a button, on the art of the game's key row, the only one with a button: its first
- * button is kept, its second, its reset and their captions are hidden.
+ * The game's action row with the mod's caption on its button, where the game writes `OPEN`. A caption
+ * wider than the button is written smaller.
  */
-@:access(modding.Host)
-private class ActionRow extends SettingRow {
-	static final HIDDEN = ["alternative_button", "reset_button", "Primary_Label", "Alternate_Label", "Reset_Label", "key_label"];
+@:access(settings.view.rows.ActionSettingRow)
+private class CaptionedActionRow extends ActionSettingRow {
+	static inline final SMALLEST_SIZE = 16;
 
 	var caption:String;
 
-	var run:Void->Void;
-
-	var button:Null<UIButton>;
-
-	public function new(facade:DBFacade, swfAsset:SwfAsset, definition:SettingDefinition, model:SettingsModel, index:Int, caption:String,
-			run:Void->Void) {
-		super(facade, swfAsset, KeyBindingSettingRow.LINKAGE_NAME, definition, model, index);
+	public function new(facade:DBFacade, swfAsset:SwfAsset, definition:SettingDefinition, model:SettingsModel, index:Int, caption:String) {
+		super(facade, swfAsset, definition, model, index);
 		this.caption = caption;
-		this.run = run;
 	}
 
 	override function bindControls() {
-		for (name in HIDDEN) {
-			var child = mRoot.getChildByName(name);
-			if (child != null)
-				child.visible = false;
-		}
-		var clip = clipNamed("primary_button");
-		if (clip == null)
+		super.bindControls();
+		writeCaption();
+	}
+
+	override public function refreshFromModel() {
+		super.refreshFromModel();
+		writeCaption();
+	}
+
+	override function stateWord():String {
+		return caption;
+	}
+
+	function writeCaption():Void {
+		var label = mStateButton == null ? null : mStateButton.label;
+		if (label == null || caption == null)
 			return;
-		button = new UIButton(mDBFacade, clip);
-		button.rolloverFilter = DBGlobal.UI_ROLLOVER_FILTER;
-		button.releaseCallback = pressed;
-		if (button.label != null)
-			button.label.text = caption;
-	}
-
-	/** Chosen with a controller, where the row itself has the focus. */
-	override public function onSelected(fromController:Bool = false) {
-		pressed();
-	}
-
-	function pressed():Void {
-		try {
-			run();
-		} catch (e:Dynamic) {
-			Host.logNow("warn", "modding: a settings button failed: " + Host.errorText(e));
+		var format = label.defaultTextFormat;
+		var size:Int = format.size == null ? 30 : Std.int(format.size);
+		label.text = caption;
+		while (label.textWidth > label.width - 6 && size > SMALLEST_SIZE) {
+			size -= 2;
+			format.size = size;
+			label.setTextFormat(format);
 		}
-	}
-
-	override public function destroy() {
-		if (button != null) {
-			button.destroy();
-			button = null;
-		}
-		super.destroy();
+		var center = label.y + label.height / 2;
+		label.height = label.textHeight + 8;
+		label.y = center - label.height / 2;
 	}
 }

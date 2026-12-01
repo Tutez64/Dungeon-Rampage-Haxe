@@ -8,6 +8,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 
 ### Improved
 
+- Mods: a mod's button in the settings is the game's own action row, as Controller bindings is, where it was the row of a key with half its parts hidden. It can have a description, with the API 1.7.
 - Linux: the game takes about 115 MB less on disk, and its download is 25 MB smaller: the executable and its two native libraries no longer carry the names of their functions.
 
 ### Internal
