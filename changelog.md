@@ -5,6 +5,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 ### Fixed
 
 - macOS: the loading screen's lines and its Discord button show every letter, where only the capitals showed.
+- Mods: a mod that names bare, without an import, a type another package declares or imports runs compiled again, as before V18, where it was left interpreted and failed with `Unknown identifier`.
 
 ### Improved
 
