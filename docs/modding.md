@@ -535,7 +535,7 @@ A launcher refuses a `format` it does not know and asks to be updated. Each vers
 
 **Index CI.** On a pull request (`pull_request`: a read-only token, no secret; never `pull_request_target`), for each entry it adds or yanks:
 
-- the pull request only adds `mods/<id>/<version>.json` files that match their content, for versions not indexed yet, or adds `yanked` to one;
+- the pull request only adds `mods/<id>/<version>.json` files that match their content, for versions not indexed yet and one a mod (`--submit-mod` makes the branch again with the last one; a commit added by hand on top leaves both), or adds `yanked` to one;
 - the zip downloads from `url` without an account (the release is published) and matches `size` and `sha256`;
 - the zip holds only what `--pack-mod` packs (`mod.json`, `README.md`, `LICENSE`, `src/`, `Resources/`), under names that Windows writes as they are and as that many files: the CI extracts a zip on Linux, a player's launcher maybe on Windows, where `SRC/` is `src/`, `main.hx` is `Main.hx`, and a final dot or `::$DATA` is dropped;
 - the launcher's checks (`--check-mod`) pass on the extracted zip, and its `mod.json` and shown README match the entry: the entry `--pack-mod` would write from that zip is the one submitted;
