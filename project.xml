@@ -17,6 +17,11 @@
 	<haxelib name="openfl" />
 	<!-- Last -cp wins; Lime appends draft-api after OpenFL src, which overlays Context3D. -->
 	<source path="submodules/openfl/src" if="cpp" />
+	<!-- wsproto with a client that sends no Origin, which the game's server refuses (403) from Lime's
+	     WebSockets: Lime pins the haxelib's 1.1.2, so this comes after it, until the fix is released -->
+	<source path="submodules/wsproto/src" if="cpp" />
+	<!-- air.net.WebSocket, AIR 51's, which the game reaches its server with: past what OpenFL has -->
+	<haxelib name="air-compat" />
 	<haxelib name="hxscript" if="cpp" />
 	<haxelib name="format" if="cpp" />
 

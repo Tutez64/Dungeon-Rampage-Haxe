@@ -131,6 +131,7 @@ jobs:
           haxelib dev swf "$PWD/submodules/swf"
           haxelib dev steamwrap "$PWD/submodules/SteamWrap"
           haxelib dev hxscript "$PWD/submodules/hxscript"
+          haxelib dev air-compat "$PWD/submodules/air-compat"
 
       # ndlls and neko tools. A hit skips the rebuilds below. The key is the
       # native sources, so a game-only commit restores this and moves on.

@@ -108,6 +108,7 @@ haxelib dev steamwrap submodules/SteamWrap
 haxelib dev libhxcpp submodules/libhxcpp
 haxelib dev hxcpp submodules/libhxcpp
 haxelib dev hxscript submodules/hxscript
+haxelib dev air-compat submodules/air-compat
 ```
 
 libhxcpp is registered under its own name and as `hxcpp`, as its setup does.

@@ -22,3 +22,9 @@
 [submodule "submodules/ax4"]
 	path = submodules/ax4
 	url = https://github.com/Tutez64/ax4
+[submodule "submodules/air-compat"]
+	path = submodules/air-compat
+	url = https://github.com/Tutez64/air-compat
+[submodule "submodules/wsproto"]
+	path = submodules/wsproto
+	url = https://github.com/Tutez64/wsproto
