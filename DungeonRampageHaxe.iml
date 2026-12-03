@@ -25,7 +25,7 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
-      <library name="haxelib: libhxcpp 6.0.0">
+      <library name="haxelib: libhxcpp 6.1.0">
         <CLASSES>
           <root url="file://$MODULE_DIR$/submodules/libhxcpp/" />
         </CLASSES>
@@ -47,24 +47,24 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
-      <library name="haxelib: StageWebView 1.0.1">
+      <library name="haxelib: StageWebView 1.1.1">
         <CLASSES>
-          <root url="file://$USER_HOME$/haxelib/stagewebview/1,0,1/src/" />
+          <root url="file://$USER_HOME$/haxelib/stagewebview/1,1,1/src/" />
         </CLASSES>
         <JAVADOC />
         <SOURCES>
-          <root url="file://$USER_HOME$/haxelib/stagewebview/1,0,1/src/" />
+          <root url="file://$USER_HOME$/haxelib/stagewebview/1,1,1/src/" />
         </SOURCES>
       </library>
     </orderEntry>
     <orderEntry type="module-library">
-      <library name="haxelib: native-desktop 1.1.0">
+      <library name="haxelib: native-desktop 1.2.2">
         <CLASSES>
-          <root url="file://$USER_HOME$/haxelib/native-desktop/1,1,0/src/" />
+          <root url="file://$USER_HOME$/haxelib/native-desktop/1,2,2/src/" />
         </CLASSES>
         <JAVADOC />
         <SOURCES>
-          <root url="file://$USER_HOME$/haxelib/native-desktop/1,1,0/src/" />
+          <root url="file://$USER_HOME$/haxelib/native-desktop/1,2,2/src/" />
         </SOURCES>
       </library>
     </orderEntry>
@@ -80,13 +80,13 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
-      <library name="haxelib: wsproto 1.0.0">
+      <library name="haxelib: wsproto 1.1.2">
         <CLASSES>
-          <root url="file://$USER_HOME$/haxelib/wsproto/1,0,0/src/" />
+          <root url="file://$USER_HOME$/haxelib/wsproto/1,1,2/src/" />
         </CLASSES>
         <JAVADOC />
         <SOURCES>
-          <root url="file://$USER_HOME$/haxelib/wsproto/1,0,0/src/" />
+          <root url="file://$USER_HOME$/haxelib/wsproto/1,1,2/src/" />
         </SOURCES>
       </library>
     </orderEntry>
@@ -113,7 +113,18 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
-      <library name="haxelib: hxscript 2.0.6">
+      <library name="haxelib: air-compat 0.1.0">
+        <CLASSES>
+          <root url="file://$MODULE_DIR$/submodules/air-compat/src/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://$MODULE_DIR$/submodules/air-compat/src/" />
+        </SOURCES>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="haxelib: hxscript 2.1.0">
         <CLASSES>
           <root url="file://$MODULE_DIR$/submodules/hxscript/src/" />
         </CLASSES>

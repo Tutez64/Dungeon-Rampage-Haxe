@@ -4,11 +4,14 @@
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/mods/api" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/submodules/SteamWrap" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/submodules/air-compat" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/submodules/ax4" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/submodules/libhxcpp" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/submodules/hxscript" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/submodules/lime" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/submodules/openfl" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/submodules/swf" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/submodules/wsproto" vcs="Git" />
   </component>
   <component name="VcsProjectSettings">
     <option name="detectVcsMappingsAutomatically" value="false" />
