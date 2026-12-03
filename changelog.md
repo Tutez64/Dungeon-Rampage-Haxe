@@ -5,6 +5,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 ### Fixed
 
 - macOS: the loading screen's lines and its Discord button show every letter, where only the capitals showed.
+- Texts: letters are spaced as their font gives it, as in DR, where each letter's width was rounded to a whole pixel before the text was scaled, up to 1.5 pixels off on a HUD label (#3).
 - Mods: a mod that names bare, without an import, a type another package declares or imports runs compiled again, as before V18, where it was left interpreted and failed with `Unknown identifier`.
 
 ### Improved
