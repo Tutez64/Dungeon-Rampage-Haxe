@@ -245,6 +245,12 @@ class ChestInfoCard extends UIObject {
 		return mChestCardOpenButtonDS;
 	}
 
+	@:isVar public var unlockButton(get, never):UIButton;
+
+	public function get_unlockButton():UIButton {
+		return mChestInfo != null && mChestInfo.isFromDungeonSummary() ? mChestCardOpenButtonDS : mChestCardOpenButton;
+	}
+
 	@:isVar public var dungeonSummaryKeepButton(get, never):UIButton;
 
 	public function get_dungeonSummaryKeepButton():UIButton {

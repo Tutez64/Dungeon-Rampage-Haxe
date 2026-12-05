@@ -149,6 +149,10 @@ class MenuLayers {
 
 	public static inline final TREASURE_FOUND_POPUP = "POPUP_CHEST_LAYER";
 
+	public static inline final CHEST_EMPTY_POPUP = "CHEST_EMPTY_POPUP";
+
+	public static inline final CHEST_NOT_ENOUGH_COINS_POPUP = "CHEST_NOT_ENOUGH_COINS_POPUP";
+
 	public static inline final REMOVE_FRIEND_POPUP = "REMOVE_FRIEND_POPUP";
 
 	public static inline final LEADERBOARD_REMOVE_FRIEND_POPUP = "LEADERBOARD_REMOVE_FRIEND_POPUP";

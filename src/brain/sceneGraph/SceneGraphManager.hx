@@ -41,7 +41,7 @@ class SceneGraphManager {
 
 	public static inline final STARLING_OVERLAY = 36;
 
-	public static inline final STARLING_HUD = 64;
+	public static inline final STARLING_HUD = 49;
 
 	public static inline final UITopCenterBackGround = 51;
 

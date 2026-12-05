@@ -63,6 +63,10 @@ class SliderSettingRow extends SettingRow {
 		step(mDefinition.step);
 	}
 
+	override public function get_leftLeavesPanel():Bool {
+		return mModel.getNumber(mDefinition.id) <= mDefinition.minimum;
+	}
+
 	override public function destroy() {
 		if (mSlider != null) {
 			mSlider.destroy();

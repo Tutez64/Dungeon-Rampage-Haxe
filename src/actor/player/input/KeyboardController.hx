@@ -91,13 +91,13 @@ class KeyboardController {
 
 	function checkCombatButtons() {
 		var _loc1_:String;
-		var __ax4_iter_439:Vector<String>;
+		var __ax4_iter_450:Vector<String>;
 		if (!mCombatDisabled) {
 			mReleasedCombatKeysThisFrame = new Vector<Int>();
 			mPressedCombatKeysThisFrame = new Vector<Int>();
-			__ax4_iter_439 = InputAction.ATTACK_SLOTS;
-			if (checkNullIteratee(__ax4_iter_439))
-				for (_tmp_ in __ax4_iter_439) {
+			__ax4_iter_450 = InputAction.ATTACK_SLOTS;
+			if (checkNullIteratee(__ax4_iter_450))
+				for (_tmp_ in __ax4_iter_450) {
 					_loc1_ = _tmp_;
 					mPressedCombatKeysThisFrame.push(ASCompat.toInt(mKeyBindings.isDown(_loc1_)));
 					mReleasedCombatKeysThisFrame.push(ASCompat.toInt(mKeyBindings.wasReleased(_loc1_)));
@@ -105,9 +105,9 @@ class KeyboardController {
 		}
 		mReleasedConsumableKeysThisFrame = new Vector<Int>();
 		var _loc2_:String;
-		final __ax4_iter_440 = InputAction.CONSUMABLE_SLOTS;
-		if (checkNullIteratee(__ax4_iter_440))
-			for (_tmp_ in __ax4_iter_440) {
+		final __ax4_iter_451 = InputAction.CONSUMABLE_SLOTS;
+		if (checkNullIteratee(__ax4_iter_451))
+			for (_tmp_ in __ax4_iter_451) {
 				_loc2_ = _tmp_;
 				mReleasedConsumableKeysThisFrame.push(ASCompat.toInt(mKeyBindings.wasReleased(_loc2_)));
 			}

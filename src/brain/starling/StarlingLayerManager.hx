@@ -137,7 +137,7 @@ class StarlingLayerManager {
 		if (checkNullIteratee(__ax4_iter_88))
 			for (_tmp_ in __ax4_iter_88) {
 				_loc1_ = _tmp_;
-				if (!(_loc1_.sortIndex == 36 || _loc1_.sortIndex == 64 || _loc1_.sortIndex == 34)) {
+				if (!(_loc1_.sortIndex == 36 || _loc1_.sortIndex == 49 || _loc1_.sortIndex == 34)) {
 					_loc1_.clean();
 				}
 			}
@@ -251,7 +251,7 @@ class StarlingLayerManager {
 	@:isVar public var hudLayer(get, never):StarlingLayer;
 
 	public function get_hudLayer():StarlingLayer {
-		return overlayLayer(64, "hud", null, true);
+		return overlayLayer(49, "hud", null, true);
 	}
 
 	function overlayLayer(sortIndex:Int, name:String, sort:ASFunction, screenSpace:Bool):StarlingLayer {

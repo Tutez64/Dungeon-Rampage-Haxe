@@ -88,8 +88,6 @@ class GMHero extends GMActor {
 
 	public var IsExclusive:Bool = false;
 
-	public var Hidden:Bool = false;
-
 	public var ExperienceToLevel:Vector<ExpToLevel>;
 
 	public var DefenseRating:Float = Math.NaN;
@@ -135,7 +133,6 @@ class GMHero extends GMActor {
 		UpgradeToSlotOffset.push(new Vector<Int>());
 		ExperienceToLevel = new Vector<ExpToLevel>();
 		IsExclusive = ASCompat.toBool(jsonAsset.IsExclusive);
-		Hidden = ASCompat.toBool(jsonAsset.Hidden);
 		AmtStat1 = ASCompat.toNumber(jsonAsset.AmtStat1);
 		StatUpgrade1 = jsonAsset.StatUpgrade1;
 		AmtStat2 = ASCompat.toNumber(jsonAsset.AmtStat2);

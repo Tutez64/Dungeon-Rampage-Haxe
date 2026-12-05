@@ -56,6 +56,10 @@ class MenuNavigationController {
 		syncSteamInputActionSet();
 	}
 
+	static function isArrowKey(inputCode:Int):Bool {
+		return inputCode == 37 || inputCode == 39 || inputCode == 38 || inputCode == 40;
+	}
+
 	public function getTopUILayer():String {
 		return mUILayerConstants[(mTopLayer : Int)];
 	}
@@ -197,7 +201,7 @@ class MenuNavigationController {
 		if (mFocusedUiObject != uiObject) {
 			if (mFocusedUiObject != null) {
 				if (mFocusedUiObject.navigationSetToUnselectedInteraction != null) {
-					mFocusedUiObject.navigationSetToUnselectedInteraction();
+					ASCompat.asFunction(mFocusedUiObject.navigationSetToUnselectedInteraction)();
 				}
 				mFocusedUiObject.setFocused(false);
 			}
@@ -392,15 +396,10 @@ class MenuNavigationController {
 	}
 
 	function onSteamInputButtonPressed(eventData:OnSteamInputButtonPressedEvent) {
-		var _loc2_:String;
-		final __ax4_iter_450 = mSteamInputActionsToKeyCodes;
-		if (checkNullIteratee(__ax4_iter_450))
-			for (_tmp_ in __ax4_iter_450.keys()) {
-				_loc2_ = _tmp_;
-				if (mSteamInputManager.pressedAction(_loc2_)) {
-					onKeyPressed(ASCompat.toInt(ASDictionary.getString(mSteamInputActionsToKeyCodes, _loc2_)), true);
-				}
-			}
+		if (!mSteamInputActionsToKeyCodes.exists(eventData.actionName)) {
+			return;
+		}
+		onKeyPressed(ASCompat.toInt(ASDictionary.getString(mSteamInputActionsToKeyCodes, eventData.actionName)), true);
 	}
 
 	function onSteamInputButtonReleased(eventData:OnSteamInputButtonReleasedEvent) {
@@ -416,6 +415,9 @@ class MenuNavigationController {
 	public function onKeyPressed(inputCode:Int, fromController:Bool = false) {
 		var _loc5_:UIObject = null;
 		var _loc4_:UIObject = null;
+		if (!fromController && mTopLayer > 0 && isArrowKey(inputCode)) {
+			mDBFacade.mouseCursorManager.hideMouseCursor(true);
+		}
 		var _loc3_:String = mUILayerConstants[(mTopLayer : Int)];
 		if (mFocusedUiObject != null && mFocusedUiObject.root == null && inputCode != 27 && inputCode != 81 && inputCode != 69) {
 			_loc5_ = ASCompat.coerce(ASDictionary.getString(mDefaultUIObjs, _loc3_), brain.uI.UIObject);
@@ -442,44 +444,44 @@ class MenuNavigationController {
 				_loc4_ = getNextAvailableNavLeftObject();
 				if (_loc4_ != null) {
 					if (mFocusedUiObject.leftNavigationAdditionalInteraction != null) {
-						mFocusedUiObject.leftNavigationAdditionalInteraction();
+						ASCompat.asFunction(mFocusedUiObject.leftNavigationAdditionalInteraction)();
 					}
 					setFocusedUiObject(_loc4_, fromController);
 					if (mFocusedUiObject.navigationSelectedInteraction != null) {
-						mFocusedUiObject.navigationSelectedInteraction();
+						ASCompat.asFunction(mFocusedUiObject.navigationSelectedInteraction)();
 					}
 				}
 			} else if (inputCode == 39) {
 				_loc4_ = getNextAvailableNavRightObject();
 				if (_loc4_ != null) {
 					if (mFocusedUiObject.rightNavigationAdditionalInteraction != null) {
-						mFocusedUiObject.rightNavigationAdditionalInteraction();
+						ASCompat.asFunction(mFocusedUiObject.rightNavigationAdditionalInteraction)();
 					}
 					setFocusedUiObject(_loc4_, fromController);
 					if (mFocusedUiObject.navigationSelectedInteraction != null) {
-						mFocusedUiObject.navigationSelectedInteraction();
+						ASCompat.asFunction(mFocusedUiObject.navigationSelectedInteraction)();
 					}
 				}
 			} else if (inputCode == 38) {
 				_loc4_ = getNextAvailableNavUpObject();
 				if (_loc4_ != null) {
 					if (mFocusedUiObject.upNavigationAdditionalInteraction != null) {
-						mFocusedUiObject.upNavigationAdditionalInteraction();
+						ASCompat.asFunction(mFocusedUiObject.upNavigationAdditionalInteraction)();
 					}
 					setFocusedUiObject(_loc4_, fromController);
 					if (mFocusedUiObject.navigationSelectedInteraction != null) {
-						mFocusedUiObject.navigationSelectedInteraction();
+						ASCompat.asFunction(mFocusedUiObject.navigationSelectedInteraction)();
 					}
 				}
 			} else if (inputCode == 40) {
 				_loc4_ = getNextAvailableNavDownObject();
 				if (_loc4_ != null) {
 					if (mFocusedUiObject.downNavigationAdditionalInteraction != null) {
-						mFocusedUiObject.downNavigationAdditionalInteraction();
+						ASCompat.asFunction(mFocusedUiObject.downNavigationAdditionalInteraction)();
 					}
 					setFocusedUiObject(_loc4_, fromController);
 					if (mFocusedUiObject.navigationSelectedInteraction != null) {
-						mFocusedUiObject.navigationSelectedInteraction();
+						ASCompat.asFunction(mFocusedUiObject.navigationSelectedInteraction)();
 					}
 				}
 			} else if (inputCode == 13) {

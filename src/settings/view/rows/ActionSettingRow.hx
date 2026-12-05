@@ -68,9 +68,9 @@ class ActionSettingRow extends SettingRow {
 		var _loc15_ = _loc10_.width * 1.2;
 		var _loc6_ = _loc15_ / _loc1_.width;
 		var _loc9_:String;
-		final __ax4_iter_332:Array<ASAny> = ["up", "over", "down", "disabled", "selected", "hit"];
-		if (checkNullIteratee(__ax4_iter_332))
-			for (_tmp_ in __ax4_iter_332) {
+		final __ax4_iter_339:Array<ASAny> = ["up", "over", "down", "disabled", "selected", "hit"];
+		if (checkNullIteratee(__ax4_iter_339))
+			for (_tmp_ in __ax4_iter_339) {
 				_loc9_ = _tmp_;
 				_loc14_ = ASCompat.reinterpretAs(mButtonClip.getChildByName(_loc9_), MovieClip);
 				if (_loc14_ != null) {

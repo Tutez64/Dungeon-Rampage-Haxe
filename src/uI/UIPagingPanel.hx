@@ -47,9 +47,9 @@ class UIPagingPanel {
 		mDBFacade = null;
 		mCallback = null;
 		var _loc1_:UIButton;
-		final __ax4_iter_133 = mPageButtons;
-		if (checkNullIteratee(__ax4_iter_133))
-			for (_tmp_ in __ax4_iter_133) {
+		final __ax4_iter_139 = mPageButtons;
+		if (checkNullIteratee(__ax4_iter_139))
+			for (_tmp_ in __ax4_iter_139) {
 				_loc1_ = _tmp_;
 				_loc1_.detach();
 				_loc1_.destroy();

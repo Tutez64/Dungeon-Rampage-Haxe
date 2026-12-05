@@ -58,6 +58,11 @@ class SettingBuilder {
 		return this;
 	}
 
+	public function coercedBy(coerce:ASFunction):SettingBuilder {
+		mDefinition.coerceValue = coerce;
+		return this;
+	}
+
 	public function descriptionFrom(provider:ASFunction):SettingBuilder {
 		mDefinition.descriptionKeyProvider = provider;
 		return this;

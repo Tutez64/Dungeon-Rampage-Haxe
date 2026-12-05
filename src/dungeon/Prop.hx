@@ -6,7 +6,6 @@ import distributedObjects.DistributedDungeonFloor;
 import facade.DBFacade;
 import dr_floor.FloorObject;
 import gameMasterDictionary.GMProp;
-import flash.display.MovieClip;
 import flash.geom.Vector3D;
 import starling.extensions.animate.Animation;
 import starling.textures.Texture;
@@ -83,7 +82,7 @@ class Prop extends FloorObject {
 
 	override public function set_distributedDungeonFloor(value:DistributedDungeonFloor):DistributedDungeonFloor {
 		super.distributedDungeonFloor = value;
-		this.distributedDungeonFloor.dungeonFloorFactory.tileFactory.propFactory.createProp(this.constant, assetLoaded, textureLoaded, animationLoaded);
+		this.distributedDungeonFloor.dungeonFloorFactory.tileFactory.propFactory.createProp(this.constant, artMissing, textureLoaded, animationLoaded);
 		return value;
 	}
 
@@ -121,21 +120,9 @@ class Prop extends FloorObject {
 		this.createNavCollisions(this.constant);
 	}
 
-	function assetLoaded(propMovieClip:MovieClip) {
+	function artMissing() {
 		if (!checkValidCallback()) {
 			return;
-		}
-		mPropView.body = propMovieClip;
-		mPropView.root.name = "PropView_" + this.constant + "_" + this.id;
-		if (propMovieClip.totalFrames == 1 && !mDBFacade.featureFlags.getFlagValue("want-zoom")) {
-			mPropView.root.cacheAsBitmap = true;
-		}
-		if (!mTile.isOnStage) {
-			this.view.addToStage();
-		}
-		mTile.expandBounds(this);
-		if (!mTile.isOnStage) {
-			this.view.removeFromStage();
 		}
 		this.createNavCollisions(this.constant);
 	}

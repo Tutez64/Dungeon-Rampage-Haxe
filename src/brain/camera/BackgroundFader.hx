@@ -92,9 +92,9 @@ class BackgroundFader {
 			return;
 		}
 		var _loc2_:Sprite;
-		final __ax4_iter_301:ASAny = mRequests[Std.string(requestId)];
-		if (checkNullIteratee(__ax4_iter_301))
-			for (_tmp_ in __ax4_iter_301) {
+		final __ax4_iter_307:ASAny = mRequests[Std.string(requestId)];
+		if (checkNullIteratee(__ax4_iter_307))
+			for (_tmp_ in __ax4_iter_307) {
 				_loc2_ = ASCompat.coerce(_tmp_, flash.display.Sprite);
 				if (!excludedByOther(_loc2_, requestId)) {
 					mExcludes.splice(mExcludes.indexOf(_loc2_), (1 : UInt));
@@ -111,9 +111,9 @@ class BackgroundFader {
 
 	function excludedByOther(sprite:Sprite, skipId:UInt):Bool {
 		var _loc3_:Array<ASAny>;
-		final __ax4_iter_302:ASObject = mRequests;
-		if (checkNullIteratee(__ax4_iter_302))
-			for (_tmp_ in iterateDynamicValues(__ax4_iter_302)) {
+		final __ax4_iter_308:ASObject = mRequests;
+		if (checkNullIteratee(__ax4_iter_308))
+			for (_tmp_ in iterateDynamicValues(__ax4_iter_308)) {
 				_loc3_ = ASCompat.coerce(_tmp_, Array);
 				if (_loc3_ != mRequests[Std.string(skipId)] && _loc3_.indexOf(sprite) >= 0) {
 					return true;
@@ -142,9 +142,9 @@ class BackgroundFader {
 			mFacade.sceneGraphManager.addChild(mRectSprite, 42);
 		}
 		var _loc1_:Sprite;
-		final __ax4_iter_303 = mExcludes;
-		if (checkNullIteratee(__ax4_iter_303))
-			for (_tmp_ in __ax4_iter_303) {
+		final __ax4_iter_309 = mExcludes;
+		if (checkNullIteratee(__ax4_iter_309))
+			for (_tmp_ in __ax4_iter_309) {
 				_loc1_ = ASCompat.coerce(_tmp_, flash.display.Sprite);
 				mFacade.sceneGraphManager.addChild(_loc1_, 46);
 			}
@@ -186,9 +186,9 @@ class BackgroundFader {
 			mRectSprite = null;
 		}
 		var _loc1_:Sprite;
-		final __ax4_iter_304 = mExcludes;
-		if (checkNullIteratee(__ax4_iter_304))
-			for (_tmp_ in __ax4_iter_304) {
+		final __ax4_iter_310 = mExcludes;
+		if (checkNullIteratee(__ax4_iter_310))
+			for (_tmp_ in __ax4_iter_310) {
 				_loc1_ = ASCompat.coerce(_tmp_, flash.display.Sprite);
 				if (_loc1_.parent != null) {
 					mFacade.sceneGraphManager.addChild(_loc1_, 20);

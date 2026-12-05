@@ -9,7 +9,7 @@ import flash.geom.Vector3D;
 class EffectGameObject extends FloorObject implements IPoolable {
 	var mEffectView:EffectView;
 
-	public var swfPath:String;
+	public var atlasPath:String;
 
 	public var className:String;
 
@@ -17,23 +17,16 @@ class EffectGameObject extends FloorObject implements IPoolable {
 
 	public var fallbackCategory:String;
 
-	var mAssetLoadedCallback:ASFunction;
-
-	public function new(facade:DBFacade, swfPath:String, className:String, playRate:Float, remoteId:UInt = (0 : UInt), assetLoadedCallback:ASFunction = null,
-			iconInsert:EffectIconInsert = null, fallbackCategory:String = null) {
-		this.swfPath = swfPath;
+	public function new(facade:DBFacade, atlasPath:String, className:String, playRate:Float, remoteId:UInt = (0 : UInt), iconInsert:EffectIconInsert = null,
+			fallbackCategory:String = null) {
+		this.atlasPath = atlasPath;
 		this.className = className;
 		this.iconInsert = iconInsert;
 		this.fallbackCategory = fallbackCategory;
-		mAssetLoadedCallback = assetLoadedCallback;
 		super(facade, remoteId);
 		this.layer = 20;
 		this.init();
 		mEffectView.setPlayRate(playRate);
-	}
-
-	public function setAssetLoadedCallback(callback:ASFunction) {
-		mAssetLoadedCallback = callback;
 	}
 
 	public function setIconInsert(iconInsert:EffectIconInsert) {
@@ -43,21 +36,15 @@ class EffectGameObject extends FloorObject implements IPoolable {
 		}
 	}
 
-	public function postCheckout(isNewObject:Bool) {
-		if (!isNewObject && mAssetLoadedCallback != null && view.movieClipRenderer != null) {
-			view.movieClipRenderer.clip.gotoAndStop(0);
-			mAssetLoadedCallback(view.movieClipRenderer.clip);
-		}
-	}
+	public function postCheckout(isNewObject:Bool) {}
 
 	public function postCheckin() {
-		mAssetLoadedCallback = null;
 		setIconInsert(null);
 		mEffectView.stop();
 	}
 
 	public function getPoolKey():String {
-		return swfPath + ":" + className;
+		return atlasPath + ":" + className;
 	}
 
 	override public function set_position(pos:Vector3D):Vector3D {
@@ -67,8 +54,8 @@ class EffectGameObject extends FloorObject implements IPoolable {
 	}
 
 	override function buildView() {
-		mEffectView = new EffectView(mDBFacade, this, mAssetLoadedCallback);
-		MemoryTracker.track(mEffectView, "EffectView \'" + swfPath + ":" + className + "\' - created in EffectGameObject.buildView()", "pool");
+		mEffectView = new EffectView(mDBFacade, this);
+		MemoryTracker.track(mEffectView, "EffectView \'" + atlasPath + ":" + className + "\' - created in EffectGameObject.buildView()", "pool");
 		this.view = mEffectView;
 	}
 
@@ -83,7 +70,6 @@ class EffectGameObject extends FloorObject implements IPoolable {
 	}
 
 	override public function destroy() {
-		mAssetLoadedCallback = null;
 		mEffectView = null;
 		super.destroy();
 	}

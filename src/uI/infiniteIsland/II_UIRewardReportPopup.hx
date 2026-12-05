@@ -25,7 +25,7 @@ class II_UIRewardReportPopup extends DBUIPopup {
 
 	static inline final NEWREWARD_POPUP_CLASS_NAME = "nextfloor_infinite_popup";
 
-	static inline final SWF_DOOBER_PATH = "Resources/Art2D/Doobers/db_items_doobers.swf";
+	static inline final SWF_DOOBER_PATH = "Resources/Art2D/UI/db_UI_doobers.swf";
 
 	static inline final SWF_ITEM_PATH = "Resources/Art2D/Icons/Items/db_icons_items.swf";
 
@@ -72,9 +72,9 @@ class II_UIRewardReportPopup extends DBUIPopup {
 		}
 		mRewardData = rewardData;
 		var _loc14_:InfiniteRewardData;
-		final __ax4_iter_371 = mRewardData;
-		if (checkNullIteratee(__ax4_iter_371))
-			for (_tmp_ in __ax4_iter_371) {
+		final __ax4_iter_383 = mRewardData;
+		if (checkNullIteratee(__ax4_iter_383))
+			for (_tmp_ in __ax4_iter_383) {
 				_loc14_ = _tmp_;
 				if (_loc14_.status == 3) {
 					mNewDooberId = (_loc14_.dooberId : Int);
@@ -94,7 +94,7 @@ class II_UIRewardReportPopup extends DBUIPopup {
 		mRewardSlots.push(ASCompat.coerce((mPopup : ASAny).loot_02, flash.display.MovieClip));
 		mRewardSlots.push(ASCompat.coerce((mPopup : ASAny).loot_03, flash.display.MovieClip));
 		mRewardSlots.push(ASCompat.coerce((mPopup : ASAny).loot_04, flash.display.MovieClip));
-		mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/Doobers/db_items_doobers.swf"), doobersLoaded);
+		mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_doobers.swf"), doobersLoaded);
 	}
 
 	function doobersLoaded(swfAsset:SwfAsset) {
@@ -108,7 +108,7 @@ class II_UIRewardReportPopup extends DBUIPopup {
 	}
 
 	function init() {
-		var __ax4_iter_373:Vector<InfiniteRewardData>;
+		var __ax4_iter_385:Vector<InfiniteRewardData>;
 		var _loc5_:InfiniteRewardData = null;
 		var _loc1_ = false;
 		var _loc11_:GMDoober = null;
@@ -125,9 +125,9 @@ class II_UIRewardReportPopup extends DBUIPopup {
 		var _loc14_ = 0;
 		_loc14_ = mTotalGold;
 		var _loc4_ = 0;
-		final __ax4_iter_372 = mRewardData;
-		if (checkNullIteratee(__ax4_iter_372))
-			for (_tmp_ in __ax4_iter_372) {
+		final __ax4_iter_384 = mRewardData;
+		if (checkNullIteratee(__ax4_iter_384))
+			for (_tmp_ in __ax4_iter_384) {
 				_loc5_ = _tmp_;
 				if (_loc4_ < mRewardSlots.length) {
 					_loc1_ = false;
@@ -169,13 +169,15 @@ class II_UIRewardReportPopup extends DBUIPopup {
 			if (mNewDooberId != 0) {
 				_loc9_ = ASCompat.coerce(mDBFacade.gameMaster.dooberById.itemFor(mNewDooberId), gameMasterDictionary.GMDoober);
 				_loc2_ = mDooberAsset.getClass(_loc9_.AssetClassName);
-				_loc10_ = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
-				_loc8_ = new MovieClipRenderController(mDBFacade, _loc10_);
-				_loc10_.scaleY = 0.38;
-				_loc10_.scaleX = 0.38;
-				_loc10_.y += 12;
-				_loc8_.play((0 : UInt), true);
-				(mPopup : ASAny).loot_00.addChild(_loc10_);
+				if (_loc2_ != null) {
+					_loc10_ = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
+					_loc8_ = new MovieClipRenderController(mDBFacade, _loc10_);
+					_loc10_.scaleY = 0.38;
+					_loc10_.scaleX = 0.38;
+					_loc10_.y += 12;
+					_loc8_.play((0 : UInt), true);
+					(mPopup : ASAny).loot_00.addChild(_loc10_);
+				}
 				ASCompat.setProperty((mPopup : ASAny).coin_center, "visible", false);
 				ASCompat.setProperty((mPopup : ASAny).label_coin_count_center, "visible", false);
 			} else {
@@ -201,9 +203,9 @@ class II_UIRewardReportPopup extends DBUIPopup {
 			mRewardSlotLabels.push(ASCompat.coerce((mPopup : ASAny).label_loot_03, flash.text.TextField));
 			mRewardSlotLabels.push(ASCompat.coerce((mPopup : ASAny).label_loot_04, flash.text.TextField));
 			_loc4_ = 0;
-			__ax4_iter_373 = mRewardData;
-			if (checkNullIteratee(__ax4_iter_373))
-				for (_tmp_ in __ax4_iter_373) {
+			__ax4_iter_385 = mRewardData;
+			if (checkNullIteratee(__ax4_iter_385))
+				for (_tmp_ in __ax4_iter_385) {
 					_loc5_ = _tmp_;
 					if (_loc5_.status == 1 && _loc5_.floorNumber == (mCurrentFloorNum : UInt)) {
 						Locale.setText(mRewardSlotLabels[_loc4_], "INFINITE_ALREADY_REWARD");

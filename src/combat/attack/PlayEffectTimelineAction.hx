@@ -2,18 +2,13 @@ package combat.attack;
 
 import actor.ActorGameObject;
 import actor.ActorView;
-import brain.assetRepository.AssetLoadingComponent;
-import brain.logger.Logger;
 import distributedObjects.DistributedDungeonFloor;
 import effects.EffectIconInsert;
 import facade.DBFacade;
-import flash.display.MovieClip;
 import flash.geom.Vector3D;
 
 class PlayEffectTimelineAction extends AttackTimelineAction {
 	public static inline final TYPE = "effect";
-
-	var mAssetLoadingComponent:AssetLoadingComponent;
 
 	var mDistributedDungeonFloor:DistributedDungeonFloor;
 
@@ -53,10 +48,6 @@ class PlayEffectTimelineAction extends AttackTimelineAction {
 
 	var mInsertIconName:String;
 
-	var mInsertIconClip:MovieClip;
-
-	var mInsertParentClip:MovieClip;
-
 	var mDoIconInsert:Bool = false;
 
 	public var mManaged:Bool = false;
@@ -93,10 +84,6 @@ class PlayEffectTimelineAction extends AttackTimelineAction {
 		mInsertIconPath = insertIconPath;
 		mInsertIconName = insertIconName;
 		mDoIconInsert = mInsertParentName != null && mInsertIconPath != null && mInsertIconName != null;
-		if (mDoIconInsert) {
-			mAssetLoadingComponent = new AssetLoadingComponent(mDBFacade);
-			mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath(mInsertIconPath), iconAssetLoaded(this));
-		}
 	}
 
 	public static function buildFromJson(actorGameObject:ActorGameObject, actorView:ActorView, dbFacade:DBFacade, actionObj:ASObject):PlayEffectTimelineAction {
@@ -110,54 +97,9 @@ class PlayEffectTimelineAction extends AttackTimelineAction {
 
 	override public function destroy() {
 		mDistributedDungeonFloor = null;
-		mInsertIconClip = null;
 		mInsertParentName = "";
 		mInsertIconName = "";
 		super.destroy();
-		if (mAssetLoadingComponent != null) {
-			mAssetLoadingComponent.destroy();
-			mAssetLoadingComponent = null;
-		}
-	}
-
-	function TryInsertClipIntoEffect() {
-		var _loc1_:MovieClip = null;
-		if (mInsertIconClip != null && mInsertParentClip != null) {
-			if (mInsertParentClip.getChildByName(mInsertParentName) == null) {
-				Logger.warn("mInsertParentClip.getChildByName( " + mInsertParentClip + " ) == null");
-				return;
-			}
-			_loc1_ = cast(mInsertParentClip.getChildByName(mInsertParentName), MovieClip);
-			if (_loc1_ == null) {
-				Logger.warn("parentNameMovieClip == null");
-				return;
-			}
-			while (_loc1_.numChildren > 0) {
-				_loc1_.removeChildAt(0);
-			}
-			_loc1_.addChild(mInsertIconClip);
-		}
-	}
-
-	function iconAssetLoaded(timeline_action:PlayEffectTimelineAction):ASFunction {
-		return function(param1:brain.assetRepository.SwfAsset) {
-			var _loc2_ = param1.getClass(timeline_action.mInsertIconName);
-			if (_loc2_ == null) {
-				Logger.error("Unable to find class: " + timeline_action.mInsertIconName);
-				return;
-			}
-			timeline_action.mInsertIconClip = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
-			timeline_action.mInsertIconClip.mouseChildren = false;
-			timeline_action.mInsertIconClip.mouseEnabled = false;
-			timeline_action.TryInsertClipIntoEffect();
-		};
-	}
-
-	function assetLoadedCallback(timeline_action:PlayEffectTimelineAction):ASFunction {
-		return function(param1:MovieClip) {
-			timeline_action.mInsertParentClip = param1;
-			timeline_action.TryInsertClipIntoEffect();
-		};
 	}
 
 	public function calculateHeadingOffset(offset:Float, heading:Float, actorPosition:Vector3D, angleAddition:Float = 0):Vector3D {
@@ -227,7 +169,7 @@ class PlayEffectTimelineAction extends AttackTimelineAction {
 		var _loc3_ = calculatePositionBasedOnOffsets(timeline.targetActor);
 		var _loc4_ = mDoIconInsert ? new EffectIconInsert(mInsertIconPath, mInsertIconName, mInsertParentName) : null;
 		var _loc5_ = mActorGameObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath(mEffectPath), mEffectName, _loc3_,
-			_loc2_, mBehindAvatar, mScale, 0, 0, 0, 0, false, mLayer, mManaged, mPlayRate, mDoIconInsert ? assetLoadedCallback(this) : null, _loc4_);
+			_loc2_, mBehindAvatar, mScale, 0, 0, 0, 0, false, mLayer, mManaged, mPlayRate, _loc4_);
 		if (mManaged) {
 			timeline.mManagedEffects.add(_loc5_);
 		}

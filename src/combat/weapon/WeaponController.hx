@@ -216,7 +216,7 @@ class WeaponController {
 	}
 
 	function getAttackFromComboArray():GMAttack {
-		var _loc1_ = (ASCompat.floatToInt(!mWeapon.weaponData.ChooseRandomAttack ? mNextAttackComboIndex : mAttackArray.length * Math.random() - 1) : UInt);
+		var _loc1_ = (!mWeapon.weaponData.ChooseRandomAttack ? mNextAttackComboIndex : ASCompat.floatToInt(mAttackArray.length * Math.random()):UInt);
 		var _loc2_ = ASCompat.coerce(mAttackArray[(_loc1_ : Int)], gameMasterDictionary.GMAttack);
 		if (_loc2_ == null) {
 			Logger.error("Attack in attack array is null for attack index: " + mNextAttackComboIndex + " on weapon id: " + mWeapon.weaponData.Id

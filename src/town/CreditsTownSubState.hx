@@ -115,49 +115,58 @@ class CreditsTownSubState extends TownSubState {
 	}
 
 	function applyHeaderFormatting() {
-		var _loc6_:String;
-		var __ax4_iter_137:Vector<String>;
-		var _loc5_ = 0;
-		var _loc3_:String = null;
+		var _loc7_:String;
+		var __ax4_iter_143:Vector<String>;
+		var _loc6_ = 0;
+		var _loc4_:String = null;
 		var _loc8_ = 0;
-		var _loc1_ = 0;
+		var _loc9_ = 0;
 		var _loc11_ = 0;
-		var _loc7_ = 0;
-		var _loc10_ = 0;
-		var _loc2_ = 0;
-		var _loc12_ = 0;
-		var _loc9_:Array<ASAny> = (cast mFileContents.split("\n"));
-		var _loc4_ = 0;
-		_loc5_ = 0;
-		while (_loc5_ < _loc9_.length) {
-			_loc3_ = _loc9_[_loc5_];
-			if (_loc3_.indexOf("Kickstarters Backers!") != -1) {
-				_loc4_ = _loc5_;
+		var _loc10_:Array<ASAny> = (cast mFileContents.split("\n"));
+		mHeaderLines.length = 0;
+		var _loc5_ = 0;
+		_loc6_ = 0;
+		while (_loc6_ < _loc10_.length) {
+			_loc4_ = _loc10_[_loc6_];
+			if (_loc4_.indexOf("Kickstarters Backers!") != -1) {
+				_loc5_ = _loc6_;
 			}
-			__ax4_iter_137 = Headers;
-			if (checkNullIteratee(__ax4_iter_137))
-				for (_tmp_ in __ax4_iter_137) {
-					_loc6_ = _tmp_;
-					if (_loc3_.indexOf(_loc6_) != -1) {
-						mHeaderLines.push(_loc5_);
+			__ax4_iter_143 = Headers;
+			if (checkNullIteratee(__ax4_iter_143))
+				for (_tmp_ in __ax4_iter_143) {
+					_loc7_ = _tmp_;
+					if (_loc4_.indexOf(_loc7_) != -1) {
+						mHeaderLines.push(_loc6_);
 					}
 				}
-			_loc5_++;
+			_loc6_++;
 		}
+		var _loc3_ = _loc5_;
 		_loc8_ = 0;
-		while (_loc8_ <= _loc4_) {
-			_loc1_ = ASCompat.toInt((mRootMovieClip : ASAny).label.getLineOffset(_loc8_));
-			_loc11_ = ASCompat.toInt((mRootMovieClip : ASAny).label.getLineLength(_loc8_));
-			(mRootMovieClip : ASAny).label.setTextFormat(mDevFormat, _loc1_, _loc1_ + _loc11_);
+		while (_loc8_ < mHeaderLines.length) {
+			if (mHeaderLines[_loc8_] > _loc3_) {
+				_loc3_ = mHeaderLines[_loc8_];
+			}
 			_loc8_++;
 		}
-		_loc7_ = 0;
-		while (_loc7_ < mHeaderLines.length) {
-			_loc10_ = mHeaderLines[_loc7_];
-			_loc2_ = ASCompat.toInt((mRootMovieClip : ASAny).label.getLineOffset(_loc10_));
-			_loc12_ = ASCompat.toInt((mRootMovieClip : ASAny).label.getLineLength(_loc10_));
-			(mRootMovieClip : ASAny).label.setTextFormat(mHeaderFormat, _loc2_, _loc2_ + _loc12_);
-			_loc7_++;
+		var _loc1_ = new Vector<Int>((_loc3_ + 1 : UInt));
+		var _loc2_ = new Vector<Int>((_loc3_ + 1 : UInt));
+		_loc9_ = 0;
+		while (_loc9_ <= _loc3_) {
+			_loc1_[_loc9_] = ASCompat.toInt((mRootMovieClip : ASAny).label.getLineOffset(_loc9_));
+			_loc2_[_loc9_] = ASCompat.toInt((mRootMovieClip : ASAny).label.getLineLength(_loc9_));
+			_loc9_++;
+		}
+		_loc9_ = 0;
+		while (_loc9_ <= _loc5_) {
+			(mRootMovieClip : ASAny).label.setTextFormat(mDevFormat, _loc1_[_loc9_], _loc1_[_loc9_] + _loc2_[_loc9_]);
+			_loc9_++;
+		}
+		_loc8_ = 0;
+		while (_loc8_ < mHeaderLines.length) {
+			_loc11_ = mHeaderLines[_loc8_];
+			(mRootMovieClip : ASAny).label.setTextFormat(mHeaderFormat, _loc1_[_loc11_], _loc1_[_loc11_] + _loc2_[_loc11_]);
+			_loc8_++;
 		}
 	}
 

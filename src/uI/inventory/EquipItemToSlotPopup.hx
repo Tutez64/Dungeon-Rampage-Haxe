@@ -195,7 +195,7 @@ class EquipItemToSlotPopup extends DBUIPopup {
 
 	function setupControllerGlyphs() {
 		var _loc1_ = (0 : UInt);
-		if (!mDBFacade.steamInputManager.isSteamInputReady) {
+		if (!mDBFacade.steamInputManager.wantsControllerPrompts) {
 			return;
 		}
 		var _loc2_ = getEquipSlots();

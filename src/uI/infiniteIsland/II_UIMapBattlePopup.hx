@@ -212,9 +212,9 @@ class II_UIMapBattlePopup extends UIMapBattlePopup {
 		}
 		var _loc5_ = 0;
 		var _loc6_:Int;
-		final __ax4_iter_375 = _loc11_.RewardFloors;
-		if (checkNullIteratee(__ax4_iter_375))
-			for (_tmp_ in __ax4_iter_375) {
+		final __ax4_iter_387 = _loc11_.RewardFloors;
+		if (checkNullIteratee(__ax4_iter_387))
+			for (_tmp_ in __ax4_iter_387) {
 				_loc6_ = (_tmp_ : Int);
 				_loc1_ = 0;
 				if (_loc2_ > _loc6_) {
@@ -329,7 +329,7 @@ class II_UIMapBattlePopup extends UIMapBattlePopup {
 	}
 
 	override public function destroy() {
-		var __ax4_iter_376:Vector<II_UIChampionsboardSlot>;
+		var __ax4_iter_388:Vector<II_UIChampionsboardSlot>;
 		var _loc1_:II_UIChampionsboardSlot = null;
 		mScrollPane.destroy();
 		mSlider.destroy();
@@ -340,9 +340,9 @@ class II_UIMapBattlePopup extends UIMapBattlePopup {
 		mSliderUpButton = null;
 		mSliderDownButton = null;
 		if (mChampionsboardFriendSlots != null) {
-			__ax4_iter_376 = mChampionsboardFriendSlots;
-			if (checkNullIteratee(__ax4_iter_376))
-				for (_tmp_ in __ax4_iter_376) {
+			__ax4_iter_388 = mChampionsboardFriendSlots;
+			if (checkNullIteratee(__ax4_iter_388))
+				for (_tmp_ in __ax4_iter_388) {
 					_loc1_ = _tmp_;
 					_loc1_.destroy();
 				}

@@ -79,9 +79,9 @@ class BlendMode {
 			registerDefaults();
 		}
 		var _loc2_:BlendMode;
-		final __ax4_iter_429:ASObject = sBlendModes;
-		if (checkNullIteratee(__ax4_iter_429))
-			for (_tmp_ in iterateDynamicValues(__ax4_iter_429)) {
+		final __ax4_iter_440:ASObject = sBlendModes;
+		if (checkNullIteratee(__ax4_iter_440))
+			for (_tmp_ in iterateDynamicValues(__ax4_iter_440)) {
 				_loc2_ = ASCompat.coerce(_tmp_, BlendMode);
 				out.insert(0, _loc2_);
 			}

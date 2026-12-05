@@ -99,9 +99,9 @@ class Logger {
 
 	public static function listSlashCommands() {
 		var _loc1_:String;
-		final __ax4_iter_125 = mListSlashCommands;
-		if (checkNullIteratee(__ax4_iter_125))
-			for (_tmp_ in __ax4_iter_125) {
+		final __ax4_iter_131 = mListSlashCommands;
+		if (checkNullIteratee(__ax4_iter_131))
+			for (_tmp_ in __ax4_iter_131) {
 				_loc1_ = _tmp_;
 				log(_loc1_);
 			}

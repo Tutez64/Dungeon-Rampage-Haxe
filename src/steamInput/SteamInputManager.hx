@@ -2,14 +2,24 @@ package steamInput;
 
 import brain.assetRepository.AssetLoader;
 import brain.event.EventComponent;
+import brain.event.EventListeners;
 import brain.logger.Logger;
 import facade.DBFacade;
 import com.amanitadesign.steam.FRESteamWorks;
+import com.amanitadesign.steam.SteamEvent;
 import flash.display.DisplayObject;
 import flash.display.Stage;
+import flash.events.Event;
+import flash.events.FocusEvent;
+import flash.events.KeyboardEvent;
+import flash.events.MouseEvent;
 import flash.geom.Vector3D;
 
 class SteamInputManager {
+	static inline final STEAM_KEYBOARD_CLOSE_MOUSE_GUARD_MS = 300;
+
+	static inline final MOUSE_GUARD_PRIORITY = 100000;
+
 	static inline final GAMEPAD_DEADZONE_TOLERANCE:Float = 0.05;
 
 	var mDBFacade:DBFacade;
@@ -36,6 +46,24 @@ class SteamInputManager {
 
 	var mControllerWasConnectedLastUpdate:Bool = false;
 
+	var mLastInputWasController:Bool = false;
+
+	var mControllerPromptsWereWanted:Bool = false;
+
+	var mIsSpoofingKeyboardEvents:Bool = false;
+
+	var mSteamKeyboardField:DisplayObject;
+
+	var mMouseGuardUntil:Int = ASCompat.floatToInt(-2147483648);
+
+	var mSwallowingMousePress:Bool = false;
+
+	var mSwallowingMouseClick:Bool = false;
+
+	var mMouseFocusTarget:ASObject;
+
+	var mStageRef:Stage;
+
 	var mHandlesToSteamControllers:ASDictionary<ASAny, ASAny> = new ASDictionary();
 
 	var mConnectedSteamControllers:Vector<SteamController> = new Vector();
@@ -60,6 +88,10 @@ class SteamInputManager {
 
 	var mIsInActionSetWarningState:Bool = false;
 
+	var mChatScrollTargets:ASDictionary<ASAny, ASAny> = new ASDictionary(true);
+
+	var mChatScrollRepeater:ChatScrollRepeater = new ChatScrollRepeater();
+
 	public function new(inDBFacade:DBFacade, inSteamworks:FRESteamWorks, stageRef:Stage, isSteamInputManagerEnabled:Bool = true) {
 		mDBFacade = inDBFacade;
 		mSteamworks = inSteamworks;
@@ -67,6 +99,20 @@ class SteamInputManager {
 		mEventComponent = new EventComponent(inDBFacade);
 		mControllerRumble = new ControllerRumble(inDBFacade, inSteamworks);
 		mKeyboardEventSpoofer = new KeyboardEventSpoofer(stageRef, inDBFacade.keyBindings);
+		mStageRef = stageRef;
+		if (mStageRef != null) {
+			EventListeners.add(mStageRef, "keyDown", onKeyboardOrMouseInput, true);
+			EventListeners.add(mStageRef, "mouseDown", onKeyboardOrMouseInput, true);
+			EventListeners.add(mStageRef, "mouseWheel", onKeyboardOrMouseInput, true);
+			EventListeners.add(mStageRef, "mouseDown", guardMouseAfterSteamKeyboard, true, 100000);
+			EventListeners.add(mStageRef, "mouseUp", guardMouseAfterSteamKeyboard, true, 100000);
+			EventListeners.add(mStageRef, "click", guardMouseAfterSteamKeyboard, true, 100000);
+			EventListeners.add(mStageRef, "mouseFocusChange", guardMouseFocusAfterSteamKeyboard, true, 100000);
+			EventListeners.add(mStageRef, "focusOut", onFocusOut, true);
+		}
+		if (mSteamworks != null) {
+			EventListeners.add(mSteamworks, SteamEvent.STEAM_RESPONSE, onSteamResponse);
+		}
 	}
 
 	static function controllerHasActiveInput(steamController:SteamController):Bool {
@@ -79,9 +125,9 @@ class SteamInputManager {
 				return true;
 			}
 		var _loc3_:Vector3D;
-		final __ax4_iter_105 = steamController.analogInputs;
-		if (checkNullIteratee(__ax4_iter_105))
-			for (_tmp_ in __ax4_iter_105) {
+		final __ax4_iter_107 = steamController.analogInputs;
+		if (checkNullIteratee(__ax4_iter_107))
+			for (_tmp_ in __ax4_iter_107) {
 				_loc3_ = ASCompat.coerce(_tmp_, flash.geom.Vector3D);
 				if (_loc3_ != null && _loc3_.lengthSquared > 0.05) {
 					return true;
@@ -99,6 +145,25 @@ class SteamInputManager {
 			}
 	}
 
+	function onKeyboardOrMouseInput(event:Event) {
+		if (mIsSpoofingKeyboardEvents || !mLastInputWasController) {
+			return;
+		}
+		if (Std.isOfType(event, KeyboardEvent) && isSteamKeyboardTyping) {
+			return;
+		}
+		mLastInputWasController = false;
+		notifyIfControllerPromptsChanged();
+	}
+
+	function notifyIfControllerPromptsChanged() {
+		if (mEventComponent == null || mControllerPromptsWereWanted == wantsControllerPrompts) {
+			return;
+		}
+		mControllerPromptsWereWanted = wantsControllerPrompts;
+		mEventComponent.dispatchEvent(new ControllerConnectionChangedEvent(mControllerPromptsWereWanted));
+	}
+
 	public function openBindingPanel() {
 		var _loc1_ = glyphController;
 		if (_loc1_ == null || !mSteamworks.isReady) {
@@ -113,14 +178,29 @@ class SteamInputManager {
 	}
 
 	public function destroy() {
+		if (mStageRef != null) {
+			EventListeners.remove(mStageRef, "keyDown", onKeyboardOrMouseInput, true);
+			EventListeners.remove(mStageRef, "mouseDown", onKeyboardOrMouseInput, true);
+			EventListeners.remove(mStageRef, "mouseWheel", onKeyboardOrMouseInput, true);
+			EventListeners.remove(mStageRef, "mouseDown", guardMouseAfterSteamKeyboard, true);
+			EventListeners.remove(mStageRef, "mouseUp", guardMouseAfterSteamKeyboard, true);
+			EventListeners.remove(mStageRef, "click", guardMouseAfterSteamKeyboard, true);
+			EventListeners.remove(mStageRef, "mouseFocusChange", guardMouseFocusAfterSteamKeyboard, true);
+			EventListeners.remove(mStageRef, "focusOut", onFocusOut, true);
+			mStageRef = null;
+		}
+		if (mSteamworks != null) {
+			EventListeners.remove(mSteamworks, SteamEvent.STEAM_RESPONSE, onSteamResponse);
+		}
+		mSteamKeyboardField = null;
 		mControllerRumble.stopAll();
 		mControllerRumble.update(mConnectedSteamControllers);
 		mControllerRumble = null;
 		mConnectedSteamControllers.length = 0;
 		var _loc1_:ASObject;
-		final __ax4_iter_106 = mHandlesToSteamControllers;
-		if (checkNullIteratee(__ax4_iter_106))
-			for (_tmp_ in __ax4_iter_106.keys()) {
+		final __ax4_iter_108 = mHandlesToSteamControllers;
+		if (checkNullIteratee(__ax4_iter_108))
+			for (_tmp_ in __ax4_iter_108.keys()) {
 				_loc1_ = _tmp_;
 				mHandlesToSteamControllers.remove(_loc1_);
 			}
@@ -144,24 +224,96 @@ class SteamInputManager {
 		reconcileControllerStateAndNotify();
 		updateControllers();
 		var _loc1_ = updateLastActiveController();
+		if (_loc1_) {
+			mLastInputWasController = true;
+		}
 		// Steam is asked for the origins of every action: 0.2 ms on each frame
 		if (flash.Lib.getTimer() - mActionOriginsUpdateTime >= 250) {
 			mActionOriginsUpdateTime = flash.Lib.getTimer();
 			updateActionOrigins();
 		}
+		notifyIfControllerPromptsChanged();
 		mControllerRumble.update(mConnectedSteamControllers);
-		mKeyboardEventSpoofer.update(this);
+		mIsSpoofingKeyboardEvents = true;
+		{
+			try {
+				mKeyboardEventSpoofer.update(this);
+			} catch (__finallyError0:Dynamic) {
+				{
+					mIsSpoofingKeyboardEvents = false;
+				};
+				ASCompat.rethrowKeepingStack(__finallyError0);
+				throw __finallyError0;
+			};
+			{
+				mIsSpoofingKeyboardEvents = false;
+			};
+		}
 		if (_loc1_) {
 			mDBFacade.mouseCursorManager.hideMouseCursor();
 		}
+		updateChatScroll(flash.Lib.getTimer());
 		fireButtonEvents();
+	}
+
+	public function registerChatScrollTarget(target:IChatScrollTarget) {
+		mChatScrollTargets[target] = true;
+	}
+
+	public function unregisterChatScrollTarget(target:IChatScrollTarget) {
+		mChatScrollTargets.remove(target);
+	}
+
+	@:isVar public var chatScrollTargetCount(get, never):Int;
+
+	public function get_chatScrollTargetCount():Int {
+		var _loc1_ = 0;
+		var _loc2_:ASObject;
+		final __ax4_iter_109 = mChatScrollTargets;
+		if (checkNullIteratee(__ax4_iter_109))
+			for (_tmp_ in __ax4_iter_109.keys()) {
+				_loc2_ = _tmp_;
+				_loc1_++;
+			}
+		return _loc1_;
+	}
+
+	@:isVar public var isChatScrollOpen(get, never):Bool;
+
+	public function get_isChatScrollOpen():Bool {
+		var _loc1_:ASObject;
+		final __ax4_iter_110 = mChatScrollTargets;
+		if (checkNullIteratee(__ax4_iter_110))
+			for (_tmp_ in __ax4_iter_110.keys()) {
+				_loc1_ = _tmp_;
+				if (cast(_loc1_, IChatScrollTarget).canScroll) {
+					return true;
+				}
+			}
+		return false;
+	}
+
+	function updateChatScroll(now:Int) {
+		var _loc2_ = heldAction("chat_scroll_up") || heldAction("menu_chat_scroll_up");
+		var _loc4_ = heldAction("chat_scroll_down") || heldAction("menu_chat_scroll_down");
+		var _loc3_ = mChatScrollRepeater.update(_loc2_, _loc4_, (_loc2_ || _loc4_) && isChatScrollOpen, now);
+		if (_loc3_ == 0) {
+			return;
+		}
+		var _loc5_:ASObject;
+		final __ax4_iter_111 = mChatScrollTargets;
+		if (checkNullIteratee(__ax4_iter_111))
+			for (_tmp_ in __ax4_iter_111.keys()) {
+				_loc5_ = _tmp_;
+				cast(_loc5_, IChatScrollTarget).scrollLines(_loc3_);
+			}
 	}
 
 	function updateLastActiveController():Bool {
 		var _loc1_:SteamController;
-		final __ax4_iter_107 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_107))
-			for (_tmp_ in __ax4_iter_107) {
+		final __ax4_iter_112 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_112))
+			for (_tmp_ in __ax4_iter_112) {
 				_loc1_ = _tmp_;
 				if (controllerHasActiveInput(_loc1_)) {
 					mLastActiveSteamController = _loc1_;
@@ -175,7 +327,7 @@ class SteamInputManager {
 
 	function get_glyphController():SteamController {
 		var _loc1_:SteamController;
-		var __ax4_iter_108:Vector<SteamController>;
+		var __ax4_iter_113:Vector<SteamController>;
 		if (mLastActiveSteamController != null && mConnectedSteamControllers.indexOf(mLastActiveSteamController) != -1) {
 			return mLastActiveSteamController;
 		}
@@ -183,9 +335,9 @@ class SteamInputManager {
 			return null;
 		}
 		if (mIsRunningOnSteamDeck) {
-			__ax4_iter_108 = mConnectedSteamControllers;
-			if (checkNullIteratee(__ax4_iter_108))
-				for (_tmp_ in __ax4_iter_108) {
+			__ax4_iter_113 = mConnectedSteamControllers;
+			if (checkNullIteratee(__ax4_iter_113))
+				for (_tmp_ in __ax4_iter_113) {
 					_loc1_ = _tmp_;
 					if (mSteamworks.getInputTypeForHandle(_loc1_.controllerHandle) == 14) {
 						return _loc1_;
@@ -204,9 +356,9 @@ class SteamInputManager {
 		var _loc2_ = new ASDictionary<ASAny, ASAny>();
 		var _loc5_ = false;
 		var _loc1_:SteamInputAction;
-		final __ax4_iter_109 = mMenuControlsActionSet.digitalActionHandles;
-		if (checkNullIteratee(__ax4_iter_109))
-			for (_tmp_ in __ax4_iter_109) {
+		final __ax4_iter_114 = mMenuControlsActionSet.digitalActionHandles;
+		if (checkNullIteratee(__ax4_iter_114))
+			for (_tmp_ in __ax4_iter_114) {
 				_loc1_ = _tmp_;
 				_loc3_ = getFirstGlyphFilePathForDigitalAction(_loc1_.actionName);
 				if (!mIsInActionSetWarningState) {
@@ -218,9 +370,9 @@ class SteamInputManager {
 				_loc2_[_loc1_.actionName] = _loc3_;
 			}
 		var _loc4_:SteamInputAction;
-		final __ax4_iter_110 = mInGameControlsActionSet.digitalActionHandles;
-		if (checkNullIteratee(__ax4_iter_110))
-			for (_tmp_ in __ax4_iter_110) {
+		final __ax4_iter_115 = mInGameControlsActionSet.digitalActionHandles;
+		if (checkNullIteratee(__ax4_iter_115))
+			for (_tmp_ in __ax4_iter_115) {
 				_loc4_ = _tmp_;
 				_loc6_ = getFirstGlyphFilePathForDigitalAction(_loc4_.actionName);
 				if (!mIsInActionSetWarningState) {
@@ -340,20 +492,20 @@ class SteamInputManager {
 
 	public function getGlyphFilePathForAnalogAction(inActionName:String):String {
 		var _loc2_:SteamInputAction;
-		var __ax4_iter_112:Vector<SteamInputAction>;
+		var __ax4_iter_117:Vector<SteamInputAction>;
 		var _loc3_:Array<ASAny> = null;
 		var _loc4_ = glyphController;
 		if (!isSteamInputReady || _loc4_ == null) {
 			return null;
 		}
 		var _loc5_:SteamInputActionSet;
-		final __ax4_iter_111:Array<ASAny> = [mInGameControlsActionSet, mMenuControlsActionSet];
-		if (checkNullIteratee(__ax4_iter_111))
-			for (_tmp_ in __ax4_iter_111) {
+		final __ax4_iter_116:Array<ASAny> = [mInGameControlsActionSet, mMenuControlsActionSet];
+		if (checkNullIteratee(__ax4_iter_116))
+			for (_tmp_ in __ax4_iter_116) {
 				_loc5_ = ASCompat.coerce(_tmp_, steamInput.SteamInputActionSet);
-				__ax4_iter_112 = _loc5_.analogActionHandles;
-				if (checkNullIteratee(__ax4_iter_112))
-					for (_tmp_ in __ax4_iter_112) {
+				__ax4_iter_117 = _loc5_.analogActionHandles;
+				if (checkNullIteratee(__ax4_iter_117))
+					for (_tmp_ in __ax4_iter_117) {
 						_loc2_ = _tmp_;
 						if (_loc2_.actionName == inActionName) {
 							_loc3_ = mSteamworks.getAnalogActionOrigins(_loc4_.controllerHandle, _loc5_.actionSetHandle, _loc2_.actionHandle);
@@ -369,9 +521,9 @@ class SteamInputManager {
 
 	public function flushInputs() {
 		var _loc1_:SteamController;
-		final __ax4_iter_113 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_113))
-			for (_tmp_ in __ax4_iter_113) {
+		final __ax4_iter_118 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_118))
+			for (_tmp_ in __ax4_iter_118) {
 				_loc1_ = _tmp_;
 				_loc1_.flushInput();
 			}
@@ -380,9 +532,9 @@ class SteamInputManager {
 	public function getAnalogAction(movementActionName:String):Vector3D {
 		var _loc2_:Vector3D = null;
 		var _loc3_:SteamController;
-		final __ax4_iter_114 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_114))
-			for (_tmp_ in __ax4_iter_114) {
+		final __ax4_iter_119 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_119))
+			for (_tmp_ in __ax4_iter_119) {
 				_loc3_ = _tmp_;
 				_loc2_ = ASCompat.coerce(ASDictionary.getString(_loc3_.analogInputs, movementActionName), flash.geom.Vector3D);
 				if (_loc2_ != null) {
@@ -397,23 +549,23 @@ class SteamInputManager {
 
 	public function fireButtonEvents() {
 		var _loc1_:ASObject;
-		var __ax4_iter_116:ASDictionary<ASAny, ASAny>;
+		var __ax4_iter_121:ASDictionary<ASAny, ASAny>;
 		var _loc2_:ASObject;
-		var __ax4_iter_117:ASDictionary<ASAny, ASAny>;
+		var __ax4_iter_122:ASDictionary<ASAny, ASAny>;
 		var _loc3_:SteamController;
-		final __ax4_iter_115 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_115))
-			for (_tmp_ in __ax4_iter_115) {
+		final __ax4_iter_120 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_120))
+			for (_tmp_ in __ax4_iter_120) {
 				_loc3_ = _tmp_;
-				__ax4_iter_116 = _loc3_.pressedDigitalButtons;
-				if (checkNullIteratee(__ax4_iter_116))
-					for (_tmp_ in __ax4_iter_116.keys()) {
+				__ax4_iter_121 = _loc3_.pressedDigitalButtons;
+				if (checkNullIteratee(__ax4_iter_121))
+					for (_tmp_ in __ax4_iter_121.keys()) {
 						_loc1_ = _tmp_;
 						mEventComponent.dispatchEvent(new OnSteamInputButtonPressedEvent(ASCompat.toString(_loc1_)));
 					}
-				__ax4_iter_117 = _loc3_.releasedDigitalButtons;
-				if (checkNullIteratee(__ax4_iter_117))
-					for (_tmp_ in __ax4_iter_117.keys()) {
+				__ax4_iter_122 = _loc3_.releasedDigitalButtons;
+				if (checkNullIteratee(__ax4_iter_122))
+					for (_tmp_ in __ax4_iter_122.keys()) {
 						_loc2_ = _tmp_;
 						mEventComponent.dispatchEvent(new OnSteamInputButtonReleasedEvent(ASCompat.toString(_loc2_)));
 					}
@@ -425,9 +577,9 @@ class SteamInputManager {
 
 	public function pressedAction(actionName:String):Bool {
 		var _loc2_:SteamController;
-		final __ax4_iter_118 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_118))
-			for (_tmp_ in __ax4_iter_118) {
+		final __ax4_iter_123 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_123))
+			for (_tmp_ in __ax4_iter_123) {
 				_loc2_ = _tmp_;
 				if (_loc2_.pressedDigitalButtons.exists(actionName)) {
 					return true;
@@ -438,9 +590,9 @@ class SteamInputManager {
 
 	public function releasedAction(actionName:String):Bool {
 		var _loc2_:SteamController;
-		final __ax4_iter_119 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_119))
-			for (_tmp_ in __ax4_iter_119) {
+		final __ax4_iter_124 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_124))
+			for (_tmp_ in __ax4_iter_124) {
 				_loc2_ = _tmp_;
 				if (_loc2_.releasedDigitalButtons.exists(actionName)) {
 					return true;
@@ -451,9 +603,9 @@ class SteamInputManager {
 
 	public function heldAction(actionName:String):Bool {
 		var _loc2_:SteamController;
-		final __ax4_iter_120 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_120))
-			for (_tmp_ in __ax4_iter_120) {
+		final __ax4_iter_125 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_125))
+			for (_tmp_ in __ax4_iter_125) {
 				_loc2_ = _tmp_;
 				if (_loc2_.heldDigitalButtons.exists(actionName)) {
 					return true;
@@ -463,11 +615,25 @@ class SteamInputManager {
 	}
 
 	public function activateInGameActionLayer() {
-		mUseMenuControlsInsteadOfInGameControls = false;
+		setUseMenuControls(false);
 	}
 
 	public function activateMenuControlsActionLayer() {
-		mUseMenuControlsInsteadOfInGameControls = true;
+		setUseMenuControls(true);
+	}
+
+	function setUseMenuControls(value:Bool) {
+		if (mUseMenuControlsInsteadOfInGameControls == value) {
+			return;
+		}
+		mUseMenuControlsInsteadOfInGameControls = value;
+		var _loc2_:ASObject;
+		final __ax4_iter_126 = mChatScrollTargets;
+		if (checkNullIteratee(__ax4_iter_126))
+			for (_tmp_ in __ax4_iter_126.keys()) {
+				_loc2_ = _tmp_;
+				cast(_loc2_, IChatScrollTarget).refreshScrollGlyphs();
+			}
 	}
 
 	public function getDigitalActionOriginsAssignedToControlsAction(inActionName:String):Vector<String> {
@@ -483,9 +649,9 @@ class SteamInputManager {
 			return _loc4_;
 		}
 		var _loc2_:SteamInputAction;
-		final __ax4_iter_121 = mMenuControlsActionSet.digitalActionHandles;
-		if (checkNullIteratee(__ax4_iter_121))
-			for (_tmp_ in __ax4_iter_121) {
+		final __ax4_iter_127 = mMenuControlsActionSet.digitalActionHandles;
+		if (checkNullIteratee(__ax4_iter_127))
+			for (_tmp_ in __ax4_iter_127) {
 				_loc2_ = _tmp_;
 				if (_loc2_.actionName == inActionName) {
 					pushActionOrigins(_loc4_,
@@ -493,9 +659,9 @@ class SteamInputManager {
 				}
 			}
 		var _loc3_:SteamInputAction;
-		final __ax4_iter_122 = mInGameControlsActionSet.digitalActionHandles;
-		if (checkNullIteratee(__ax4_iter_122))
-			for (_tmp_ in __ax4_iter_122) {
+		final __ax4_iter_128 = mInGameControlsActionSet.digitalActionHandles;
+		if (checkNullIteratee(__ax4_iter_128))
+			for (_tmp_ in __ax4_iter_128) {
 				_loc3_ = _tmp_;
 				if (_loc3_.actionName == inActionName) {
 					pushActionOrigins(_loc4_,
@@ -520,11 +686,11 @@ class SteamInputManager {
 	@:isVar public var wantsControllerPrompts(get, never):Bool;
 
 	public function get_wantsControllerPrompts():Bool {
-		return isSteamInputReady;
+		return isSteamInputReady && (mLastInputWasController || mIsRunningOnSteamDeck);
 	}
 
 	public function hasGlyphForAction(inActionName:String):Bool {
-		if (!isSteamInputReady) {
+		if (!wantsControllerPrompts) {
 			return false;
 		}
 		var _loc2_ = getGlyphFilePathForAction(inActionName);
@@ -554,6 +720,9 @@ class SteamInputManager {
 			mActionManifestSetupHasRun = true;
 			setActionManifestFilePathFromConfig();
 			mIsRunningOnSteamDeck = mSteamworks.isSteamRunningOnSteamDeck();
+			if (mIsRunningOnSteamDeck) {
+				mLastInputWasController = true;
+			}
 			if (mIsRunningOnSteamDeck && mDBFacade.mouseCursorManager != null) {
 				mDBFacade.mouseCursorManager.hideMouseCursor();
 			}
@@ -590,7 +759,6 @@ class SteamInputManager {
 		removeDisconnectedControllers();
 		if (mControllerWasConnectedLastUpdate != isSteamInputReady) {
 			mControllerRumble.forgetHardwareState();
-			mEventComponent.dispatchEvent(new ControllerConnectionChangedEvent(isSteamInputReady));
 			mControllerWasConnectedLastUpdate = isSteamInputReady;
 		}
 	}
@@ -617,9 +785,9 @@ class SteamInputManager {
 
 	function resetControllerConnectedStates() {
 		var _loc1_:SteamController;
-		final __ax4_iter_123 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_123))
-			for (_tmp_ in __ax4_iter_123) {
+		final __ax4_iter_129 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_129))
+			for (_tmp_ in __ax4_iter_129) {
 				_loc1_ = _tmp_;
 				_loc1_.isConnected = false;
 			}
@@ -697,10 +865,16 @@ class SteamInputManager {
 		if (actionSetName == "InGameControls") {
 			_loc3_ = _loc6_.tryLoadAnalogActions(InGameControlsActionSetData.gatherAnalogActionNames(), mSteamworks);
 			_loc5_ = _loc6_.tryLoadDigitalActions(InGameControlsActionSetData.gatherDigitalActionNames(), mSteamworks);
+			if (_loc5_) {
+				_loc6_.loadOptionalDigitalActions(InGameControlsActionSetData.gatherOptionalDigitalActionNames(), mSteamworks);
+			}
 		}
 		if (actionSetName == "MenuControls") {
 			_loc3_ = _loc6_.tryLoadAnalogActions(MenuControlsActionSetData.gatherAnalogActionNames(), mSteamworks);
 			_loc5_ = _loc6_.tryLoadDigitalActions(MenuControlsActionSetData.gatherDigitalActionNames(), mSteamworks);
+			if (_loc5_) {
+				_loc6_.loadOptionalDigitalActions(MenuControlsActionSetData.gatherOptionalDigitalActionNames(), mSteamworks);
+			}
 		}
 		if (!_loc3_ || !_loc5_) {
 			if (!mHasLoggedActionSetLoadFailure) {
@@ -727,12 +901,14 @@ class SteamInputManager {
 	}
 
 	function updateControllers() {
-		var _loc1_:SteamController;
-		final __ax4_iter_124 = mConnectedSteamControllers;
-		if (checkNullIteratee(__ax4_iter_124))
-			for (_tmp_ in __ax4_iter_124) {
-				_loc1_ = _tmp_;
-				_loc1_.readInput(mSteamworks);
+		var _loc1_ = isChatScrollOpen;
+		var _loc2_:SteamController;
+		final __ax4_iter_130 = mConnectedSteamControllers;
+		if (checkNullIteratee(__ax4_iter_130))
+			for (_tmp_ in __ax4_iter_130) {
+				_loc2_ = _tmp_;
+				_loc2_.chatScrollOpen = _loc1_;
+				_loc2_.readInput(mSteamworks);
 			}
 	}
 
@@ -748,6 +924,7 @@ class SteamInputManager {
 
 	public function showFloatingGamepadTextInputForField(field:DisplayObject) {
 		var _loc2_:Stage = null;
+		mSteamKeyboardField = null;
 		if (field == null || field.stage == null) {
 			Logger.warnch("Input", "Steam floating keyboard requested for a text field that is not on stage");
 			_loc2_ = mDBFacade.stageRef;
@@ -757,15 +934,90 @@ class SteamInputManager {
 		var _loc5_ = field.getBounds(field.stage);
 		var _loc4_ = Math.floor(_loc5_.left);
 		var _loc3_ = Math.floor(_loc5_.top);
-		showFloatingGamepadTextInput(_loc4_, _loc3_, ASCompat.floatToInt(Math.fceil(_loc5_.right) - _loc4_),
-			ASCompat.floatToInt(Math.fceil(_loc5_.bottom) - _loc3_));
+		if (showFloatingGamepadTextInput(_loc4_, _loc3_, ASCompat.floatToInt(Math.fceil(_loc5_.right) - _loc4_),
+			ASCompat.floatToInt(Math.fceil(_loc5_.bottom) - _loc3_))) {
+			mSteamKeyboardField = field;
+		}
 	}
 
-	function showFloatingGamepadTextInput(textFieldXPosition:Int, textFieldYPosition:Int, textFieldWidth:Int, textFieldHeight:Int) {
+	@:isVar var isSteamKeyboardTyping(get, never):Bool;
+
+	function get_isSteamKeyboardTyping():Bool {
+		if (mSteamKeyboardField == null) {
+			return false;
+		}
+		if (mStageRef != null && mStageRef.focus == mSteamKeyboardField) {
+			return true;
+		}
+		mSteamKeyboardField = null;
+		return false;
+	}
+
+	function onSteamResponse(event:SteamEvent) {
+		if (event.req_type == 35 || event.req_type == 34) {
+			mSteamKeyboardField = null;
+			startMouseGuard();
+		}
+	}
+
+	function onFocusOut(event:FocusEvent) {
+		var _loc2_ = mMouseFocusTarget != null && event.relatedObject == mMouseFocusTarget;
+		mMouseFocusTarget = null;
+		if (mSteamKeyboardField != null && event.target == mSteamKeyboardField && !_loc2_) {
+			startMouseGuard();
+		}
+	}
+
+	function startMouseGuard() {
+		mMouseGuardUntil = flash.Lib.getTimer() + 300;
+	}
+
+	@:isVar var isMouseGuarded(get, never):Bool;
+
+	function get_isMouseGuarded():Bool {
+		return flash.Lib.getTimer() < mMouseGuardUntil;
+	}
+
+	function guardMouseAfterSteamKeyboard(event:MouseEvent) {
+		switch (event.type) {
+			case "mouseDown":
+				mSwallowingMouseClick = false;
+				mSwallowingMousePress = isMouseGuarded;
+				if (!mSwallowingMousePress) {
+					return;
+				}
+
+			case "mouseUp":
+				if (!mSwallowingMousePress) {
+					return;
+				}
+				mSwallowingMousePress = false;
+				mSwallowingMouseClick = true;
+
+			case "click":
+				if (!mSwallowingMouseClick) {
+					return;
+				}
+				mSwallowingMouseClick = false;
+		}
+		event.stopImmediatePropagation();
+	}
+
+	function guardMouseFocusAfterSteamKeyboard(event:FocusEvent) {
+		if (isMouseGuarded) {
+			event.preventDefault();
+		} else {
+			mMouseFocusTarget = event.relatedObject;
+		}
+	}
+
+	function showFloatingGamepadTextInput(textFieldXPosition:Int, textFieldYPosition:Int, textFieldWidth:Int, textFieldHeight:Int):Bool {
 		var _loc5_ = 0;
 		if (!mSteamworks.showFloatingGamepadTextInput(_loc5_, textFieldXPosition, textFieldYPosition, textFieldWidth, textFieldHeight)) {
 			Logger.warnch("Input", "Steam Input Manager couldn\'t open the virtual keyboard");
+			return false;
 		}
+		return true;
 	}
 
 	public function playRumble(effect:RumbleEffect) {

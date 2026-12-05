@@ -208,7 +208,7 @@ class UIOffScreenClip {
 		if (mChatBalloonVanishTask != null) {
 			mChatBalloonVanishTask.destroy();
 		}
-		mChatBalloonVanishTask = mLogicalWorkComponent.doLater(5, function() {
+		mChatBalloonVanishTask = mLogicalWorkComponent.doLater(5, function(param1:brain.clock.GameClock) {
 			mChatBalloon.visible = false;
 		});
 	}

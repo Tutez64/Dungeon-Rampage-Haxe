@@ -31,9 +31,9 @@ class MetricsLogger {
 			eventData = {};
 		}
 		var _loc6_:String;
-		final __ax4_iter_130:ASObject = mDBFacade.demographics;
-		if (checkNullIteratee(__ax4_iter_130))
-			for (_tmp_ in __ax4_iter_130.___keys()) {
+		final __ax4_iter_136:ASObject = mDBFacade.demographics;
+		if (checkNullIteratee(__ax4_iter_136))
+			for (_tmp_ in __ax4_iter_136.___keys()) {
 				_loc6_ = _tmp_;
 				if (eventData.hasOwnProperty(_loc6_)) {
 					Logger.warn("Duplicate metric property: " + _loc6_ + " in event: " + eventName);

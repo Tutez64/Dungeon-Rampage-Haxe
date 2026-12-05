@@ -199,9 +199,9 @@ class StarlingWorldCut {
 			mRects[_loc4_] = mStaticRects[_loc4_];
 			_loc4_++;
 		}
-		final __ax4_iter_188 = mDynamic;
-		if (checkNullIteratee(__ax4_iter_188))
-			for (_tmp_ in __ax4_iter_188) {
+		final __ax4_iter_194 = mDynamic;
+		if (checkNullIteratee(__ax4_iter_194))
+			for (_tmp_ in __ax4_iter_194) {
 				_loc5_ = _tmp_;
 				_loc6_ = true;
 				_loc3_ = _loc5_;

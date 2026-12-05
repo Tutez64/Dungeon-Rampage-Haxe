@@ -23,7 +23,6 @@ import gameMasterDictionary.GMAttack;
 import generatedCode.CombatResult;
 import sound.DBSoundComponent;
 import flash.display.DisplayObject;
-import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.filters.GlowFilter;
 import flash.geom.ColorTransform;
@@ -347,30 +346,6 @@ class ActorView extends FloorView {
 		}
 	}
 
-	public function buildBuff(buff:MovieClip, sortLayer:String) {
-		if (buff == null) {
-			return;
-		}
-		if (mRoot.contains(buff)) {
-			Logger.warn("buff already is a child of mRoot");
-			return;
-		}
-		if (sortLayer == "foreground") {
-			mRoot.addChild(buff);
-		} else {
-			mRoot.addChildAt(buff, 0);
-		}
-	}
-
-	public function destroyBuff(buff:MovieClip) {
-		if (buff == null) {
-			return;
-		}
-		if (mRoot.contains(buff)) {
-			mRoot.removeChild(buff);
-		}
-	}
-
 	override public function init() {
 		super.init();
 		mBodyAnimRenderer = new ActorRenderer(mDBFacade, mParentActorObject, true);
@@ -386,17 +361,17 @@ class ActorView extends FloorView {
 				});
 		}
 		if (mParentActorObject.gmSkin != null && mParentActorObject.gmSkin.doesSpecialFXBackExist()) {
-			addSpecialBackEffect(mParentActorObject.gmSkin.specialFXSwfPath_Back, mParentActorObject.gmSkin.specialFXName_Back);
+			addSpecialBackEffect(mParentActorObject.gmSkin.specialFXAtlasPath_Back, mParentActorObject.gmSkin.specialFXName_Back);
 		}
 		if (mParentActorObject.gmSkin != null && mParentActorObject.gmSkin.doesSpecialFXFrontExist()) {
-			addSpecialFrontEffect(mParentActorObject.gmSkin.specialFXSwfPath_Front, mParentActorObject.gmSkin.specialFXName_Front);
+			addSpecialFrontEffect(mParentActorObject.gmSkin.specialFXAtlasPath_Front, mParentActorObject.gmSkin.specialFXName_Front);
 		}
 	}
 
-	public function addSpecialBackEffect(swfPath:String, className:String) {
-		specialVFXObject_Back = new EffectGameObject(mDBFacade, DBFacade.buildFullDownloadPath(swfPath), className, 1);
+	public function addSpecialBackEffect(atlasPath:String, className:String) {
+		specialVFXObject_Back = new EffectGameObject(mDBFacade, DBFacade.buildFullDownloadPath(atlasPath), className, 1);
 		MemoryTracker.track(specialVFXObject_Back, "EffectGameObject \'"
-			+ swfPath
+			+ atlasPath
 			+ ":"
 			+ className
 			+ "\' - created in ActorView.addSpecialBackEffect()");
@@ -404,10 +379,10 @@ class ActorView extends FloorView {
 		cast(specialVFXObject_Back.view, EffectView).play(true, function() {});
 	}
 
-	public function addSpecialFrontEffect(swfPath:String, className:String) {
-		specialVFXObject_Front = new EffectGameObject(mDBFacade, DBFacade.buildFullDownloadPath(swfPath), className, 1);
+	public function addSpecialFrontEffect(atlasPath:String, className:String) {
+		specialVFXObject_Front = new EffectGameObject(mDBFacade, DBFacade.buildFullDownloadPath(atlasPath), className, 1);
 		MemoryTracker.track(specialVFXObject_Front, "EffectGameObject \'"
-			+ swfPath
+			+ atlasPath
 			+ ":"
 			+ className
 			+ "\' - created in ActorView.addSpecialFrontEffect()");
@@ -698,7 +673,7 @@ class ActorView extends FloorView {
 	}
 
 	function playHitEffect(gmAttack:GMAttack, isAttackeeHero:Bool) {
-		var _loc5_ = DBFacade.buildFullDownloadPath(gmAttack.HitEffectFilepath);
+		var _loc5_ = DBFacade.buildFullDownloadPath(gmAttack.HitEffectAtlasPath);
 		var _loc3_ = Std.isOfType(mParentActorObject, HeroGameObject) ? "db_fx_hitRed" : gmAttack.HitEffect;
 		if (isAttackeeHero) {
 			_loc3_ = gmAttack.HitEffect;
@@ -713,16 +688,16 @@ class ActorView extends FloorView {
 	}
 
 	function playHitEffectToLerpToAttacker(gmAttack:GMAttack, lerpActor:ActorGameObject) {
-		var swfPath:String;
+		var atlasPath:String;
 		var hitEffectName:String;
 		var lerpedFunc:ASFunction;
 		var i:Int;
 		if (ASCompat.stringAsBool(gmAttack.HitEffectToLerpToAttacker)) {
-			swfPath = DBFacade.buildFullDownloadPath(gmAttack.HitEffectLerpFilepath);
+			atlasPath = DBFacade.buildFullDownloadPath(gmAttack.HitEffectLerpAtlasPath);
 			hitEffectName = gmAttack.HitEffectToLerpToAttacker;
 			if (ASCompat.stringAsBool(hitEffectName)) {
-				lerpedFunc = function() {
-					playLerpedEffect(swfPath, hitEffectName, mParentActorObject, lerpActor, gmAttack.HitEffectToLerpSpeed, gmAttack.HitEffectToLerpGlowColor);
+				lerpedFunc = function(param1:brain.clock.GameClock) {
+					playLerpedEffect(atlasPath, hitEffectName, mParentActorObject, lerpActor, gmAttack.HitEffectToLerpSpeed, gmAttack.HitEffectToLerpGlowColor);
 				};
 				i = 0;
 				while (i < 5) {
@@ -734,16 +709,16 @@ class ActorView extends FloorView {
 	}
 
 	function playHitEffectToLerpFromAttacker(gmAttack:GMAttack, lerpActor:ActorGameObject) {
-		var swfPath:String;
+		var atlasPath:String;
 		var hitEffectName:String;
 		var lerpedFunc:ASFunction;
 		var i:Int;
 		if (ASCompat.stringAsBool(gmAttack.HitEffectToLerpFromAttacker)) {
-			swfPath = DBFacade.buildFullDownloadPath(gmAttack.HitEffectLerpFilepath);
+			atlasPath = DBFacade.buildFullDownloadPath(gmAttack.HitEffectLerpAtlasPath);
 			hitEffectName = gmAttack.HitEffectToLerpFromAttacker;
 			if (ASCompat.stringAsBool(hitEffectName)) {
-				lerpedFunc = function() {
-					playLerpedEffect(swfPath, hitEffectName, lerpActor, mParentActorObject, gmAttack.HitEffectToLerpSpeed, gmAttack.HitEffectToLerpGlowColor);
+				lerpedFunc = function(param1:brain.clock.GameClock) {
+					playLerpedEffect(atlasPath, hitEffectName, lerpActor, mParentActorObject, gmAttack.HitEffectToLerpSpeed, gmAttack.HitEffectToLerpGlowColor);
 				};
 				i = 0;
 				while (i < 5) {
@@ -754,16 +729,16 @@ class ActorView extends FloorView {
 		}
 	}
 
-	function playLerpedEffect(swfPath:String, className:String, parentObject:FloorObject = null, lerpToActor:ActorGameObject = null, lerpSpeed:Float = 1,
+	function playLerpedEffect(atlasPath:String, className:String, parentObject:FloorObject = null, lerpToActor:ActorGameObject = null, lerpSpeed:Float = 1,
 			lerpGlowColor:UInt = (13369344 : UInt)) {
 		var _loc7_ = new Vector3D(0, 0);
 		var _loc8_ = 0.5 + Math.random();
-		mParentActorObject.distributedDungeonFloor.effectManager.playLerpedEffect(swfPath, className, _loc7_, parentObject, lerpToActor, lerpSpeed,
+		mParentActorObject.distributedDungeonFloor.effectManager.playLerpedEffect(atlasPath, className, _loc7_, parentObject, lerpToActor, lerpSpeed,
 			lerpGlowColor, false, _loc8_);
 	}
 
 	function playHealEffect() {
-		var _loc2_ = DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf");
+		var _loc2_ = DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library");
 		var _loc5_ = "db_fx_heal";
 		var _loc1_ = mParentActorObject.projectileLaunchOffset;
 		var _loc3_ = 1 / mRoot.scaleX;
@@ -826,7 +801,7 @@ class ActorView extends FloorView {
 		}
 	}
 
-	public function receiveDamage(combatResult:CombatResult, gmAttack:GMAttack) {
+	public function receiveDamage(combatResult:CombatResult, gmAttack:GMAttack, fromServer:Bool = true) {
 		var attackerGameObject:ActorGameObject;
 		var impactSound:String;
 		if (combatResult.damage != 0) {
@@ -837,10 +812,12 @@ class ActorView extends FloorView {
 			if (!attackerGameObject.isOwner) {
 				playHitEffect(gmAttack, attackerGameObject.isHeroType);
 			}
-			if (combatResult.damage != 0) {
-				if (doesCombatResultInvolveUserOrPetOfUser(combatResult) && !isThisAProp(combatResult.attackee)) {
+			if (combatResult.damage != 0 && !isThisAProp(combatResult.attackee)) {
+				if (doesCombatResultInvolveUserOrPetOfUser(combatResult)) {
 					spawnDamageFloater(combatResult.criticalHit != 0, combatResult.damage, isThisIdTheOwner(combatResult.attacker),
 						isThisIdTheOwner(combatResult.attackee), combatResult.effectiveness);
+				} else if (fromServer) {
+					spawnBystanderDamageFloater(combatResult);
 				}
 			}
 			if (ASCompat.stringAsBool(mParentActorObject.actorData.hitSound)) {
@@ -874,10 +851,19 @@ class ActorView extends FloorView {
 		}
 	}
 
+	@:isVar var damageNumbers(get, never):String;
+
+	function get_damageNumbers():String {
+		if (!mDBFacade.featureFlags.getFlagValue("want-damage-floaters") || mDBFacade.uiHideToggle.hidden) {
+			return "none";
+		}
+		return mDBFacade.settingsModel.getValue("damageFloaters");
+	}
+
 	@:isVar var wantDamageFloaters(get, never):Bool;
 
 	function get_wantDamageFloaters():Bool {
-		return mDBFacade.featureFlags.getFlagValue("want-damage-floaters") && !mDBFacade.uiHideToggle.hidden;
+		return damageNumbers != "none";
 	}
 
 	public function spawnDamageFloater(isCriticalHit:Bool, delta:Int, attackerIsOwner:Bool, attackeeIsOwner:Bool, effectiveness:Int, inType:UInt = (0 : UInt),
@@ -885,6 +871,13 @@ class ActorView extends FloorView {
 		if (wantDamageFloaters) {
 			DamageFloater.spawn(mDBFacade, delta, mParentActorObject, (0 : UInt), (24 : UInt), 0.9, 90, attackerIsOwner, attackeeIsOwner, isCriticalHit,
 				effectiveness, inType, floaterType);
+		}
+	}
+
+	function spawnBystanderDamageFloater(combatResult:CombatResult) {
+		if (damageNumbers == "all") {
+			DamageFloater.spawn(mDBFacade, combatResult.damage, mParentActorObject, (0 : UInt), (24 : UInt), 0.9, 90, false, false,
+				combatResult.criticalHit != 0, combatResult.effectiveness, (0 : UInt), "DAMAGE_MOVEMENT_TYPE", true);
 		}
 	}
 

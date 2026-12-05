@@ -7,6 +7,7 @@ import brain.utils.MemoryTracker;
 import facade.DBFacade;
 import dr_floor.FloorObject;
 import gameMasterDictionary.GMBuff;
+import gameMasterDictionary.GMSkinVisualOverride;
 import gameMasterDictionary.StatVector;
 
 class BuffGameObject extends FloorObject {
@@ -22,7 +23,7 @@ class BuffGameObject extends FloorObject {
 
 	public var buffId:UInt = 0;
 
-	public var swfPath:String;
+	public var atlasPath:String;
 
 	public var className:String;
 
@@ -38,15 +39,32 @@ class BuffGameObject extends FloorObject {
 		mParentView = actorView;
 		buffId = id;
 		mData = ASCompat.coerce(facade.gameMaster.buffById.itemFor(buffId), gameMasterDictionary.GMBuff);
-		this.swfPath = DBFacade.buildFullDownloadPath(mData.VFXFilepath);
+		var _loc7_ = mData.VFXAtlasPath;
 		this.className = mData.VFX;
-		if (ASCompat.stringAsBool(this.className)) {
-			this.className = facade.customSkinVisualsOverrideHandler.customSkinVFXVisualsOverrider(mData.VFX, attackerId);
+		var _loc8_ = attackerVisualOverride(facade, attackerId, this.className);
+		if (_loc8_ != null) {
+			this.className = _loc8_.To;
+			if (_loc8_.hasAtlasPath()) {
+				_loc7_ = _loc8_.ToAtlasPath;
+			}
 		}
+		this.atlasPath = DBFacade.buildFullDownloadPath(_loc7_);
 		this.deltaValues = mData.DeltaValues;
 		this.mSortLayer = mData.SortLayer;
 		super(facade, remoteId);
 		position = mActorGameObject.position;
+	}
+
+	static function attackerVisualOverride(facade:DBFacade, attackerId:UInt, vfx:String):GMSkinVisualOverride {
+		if (attackerId == 0 || !ASCompat.stringAsBool(vfx)) {
+			return null;
+		}
+		var _loc4_ = facade.gameObjectManager.getReferenceFromId(attackerId);
+		var _loc5_ = ASCompat.reinterpretAs(_loc4_, ActorGameObject);
+		if (_loc5_ == null || _loc5_.gmSkin == null) {
+			return null;
+		}
+		return _loc5_.gmSkin.visualOverride(GMSkinVisualOverride.CHANNEL_BUFF_VFX, vfx);
 	}
 
 	override public function destroy() {

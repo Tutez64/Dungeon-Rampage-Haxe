@@ -47,7 +47,7 @@ class HeroGameObject extends ActorGameObject implements IHeroGameObject {
 
 	public static inline final LEGENDARY_MOD_COMPREHENSION = (12 : UInt);
 
-	static inline final LEGENDARY_MOD_DEFENSE:Float = 0.5;
+	static inline final LEGENDARY_MOD_DEFENSE:Float = 0.25;
 
 	public static inline final MAX_HEALTH_BOMBS_PER_DUNGEON = (3 : UInt);
 
@@ -176,9 +176,9 @@ class HeroGameObject extends ActorGameObject implements IHeroGameObject {
 		mHeroStateMachine.destroy();
 		mHeroStateMachine = null;
 		var _loc1_:ConsumableWeaponGameObject;
-		final __ax4_iter_323 = mConsumableWeapons;
-		if (checkNullIteratee(__ax4_iter_323))
-			for (_tmp_ in __ax4_iter_323) {
+		final __ax4_iter_330 = mConsumableWeapons;
+		if (checkNullIteratee(__ax4_iter_330))
+			for (_tmp_ in __ax4_iter_330) {
 				_loc1_ = _tmp_;
 				if (_loc1_ != null) {
 					_loc1_.destroy();
@@ -385,9 +385,9 @@ class HeroGameObject extends ActorGameObject implements IHeroGameObject {
 		mCoverModMultiplier = 0;
 		mComprehensionModMultiplier = 0;
 		var _loc1_:WeaponDetails;
-		final __ax4_iter_324 = mWeaponDetails;
-		if (checkNullIteratee(__ax4_iter_324))
-			for (_tmp_ in __ax4_iter_324) {
+		final __ax4_iter_331 = mWeaponDetails;
+		if (checkNullIteratee(__ax4_iter_331))
+			for (_tmp_ in __ax4_iter_331) {
 				_loc1_ = _tmp_;
 				switch (_loc1_.legendarymodifier - 1) {
 					case 0:
@@ -403,13 +403,13 @@ class HeroGameObject extends ActorGameObject implements IHeroGameObject {
 						mBeastMasterModMultiplier += 10 + _loc1_.requiredlevel * 0.9;
 
 					case 9:
-						mBarrierModMultiplier = 0.5;
+						mBarrierModMultiplier = 0.25;
 
 					case 10:
-						mCoverModMultiplier = 0.5;
+						mCoverModMultiplier = 0.25;
 
 					case 11:
-						mComprehensionModMultiplier = 0.5;
+						mComprehensionModMultiplier = 0.25;
 				}
 			}
 	}
@@ -555,9 +555,9 @@ class HeroGameObject extends ActorGameObject implements IHeroGameObject {
 	override function setupConsumables() {
 		var _loc4_:ConsumableWeaponGameObject = null;
 		var _loc2_:ConsumableWeaponGameObject;
-		final __ax4_iter_325 = mConsumableWeapons;
-		if (checkNullIteratee(__ax4_iter_325))
-			for (_tmp_ in __ax4_iter_325) {
+		final __ax4_iter_332 = mConsumableWeapons;
+		if (checkNullIteratee(__ax4_iter_332))
+			for (_tmp_ in __ax4_iter_332) {
 				_loc2_ = _tmp_;
 				if (_loc2_ != null) {
 					_loc2_.destroy();
@@ -566,9 +566,9 @@ class HeroGameObject extends ActorGameObject implements IHeroGameObject {
 		var _loc1_ = (0 : UInt);
 		mConsumableWeapons = new Vector<ConsumableWeaponGameObject>();
 		var _loc3_:ConsumableDetails;
-		final __ax4_iter_326 = mConsumableDetails;
-		if (checkNullIteratee(__ax4_iter_326))
-			for (_tmp_ in __ax4_iter_326) {
+		final __ax4_iter_333 = mConsumableDetails;
+		if (checkNullIteratee(__ax4_iter_333))
+			for (_tmp_ in __ax4_iter_333) {
 				_loc3_ = _tmp_;
 				if (_loc3_.type != 0) {
 					_loc4_ = new ConsumableWeaponGameObject(_loc3_, this, mActorView, mDBFacade, mDistributedDungeonFloor, _loc1_);

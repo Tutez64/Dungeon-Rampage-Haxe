@@ -48,6 +48,18 @@ class SteamInputActionSet {
 		return true;
 	}
 
+	public function loadOptionalDigitalActions(digitalActionNames:Vector<String>, mSteamworks:FRESteamWorks) {
+		var _loc3_:SteamInputAction;
+		final __ax4_iter_102 = tryLoadActionHandles(digitalActionNames, true, mSteamworks);
+		if (checkNullIteratee(__ax4_iter_102))
+			for (_tmp_ in __ax4_iter_102) {
+				_loc3_ = _tmp_;
+				if (_loc3_.actionHandle != "0") {
+					mDigitalActions.push(_loc3_);
+				}
+			}
+	}
+
 	function tryLoadActionHandles(actionNames:Vector<String>, isDigitalAction:Bool, mSteamworks:FRESteamWorks):Vector<SteamInputAction> {
 		var _loc6_:String = null;
 		var _loc4_:SteamInputAction = null;

@@ -2,18 +2,15 @@ package effects;
 
 import brain.assetRepository.AssetLoadingComponent;
 import brain.assetRepository.StarlingAssetMapper;
-import brain.assetRepository.SwfAsset;
 import brain.clock.GameClock;
 import brain.logger.Logger;
 import brain.render.Layer;
-import brain.render.MovieClipRenderController;
 import brain.starling.StarlingLayerManager;
 import brain.workLoop.LayerWorkComponent;
 import facade.DBFacade;
 import dr_floor.FloorView;
 import starling.SwfFallbackDebug;
 import flash.display.DisplayObject;
-import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.geom.Matrix;
 import starling.utils.Pool;
@@ -21,23 +18,19 @@ import starling.utils.Pool;
 class EffectView extends FloorView {
 	var mAssetLoadingComponent:AssetLoadingComponent;
 
-	var mEffect:MovieClip;
-
 	var mEffectClassName:String;
 
-	var mSwfPath:String;
+	var mAtlasPath:String;
 
 	var mLoop:Bool = false;
 
 	var mShouldBePlaying:ShouldBePlaying;
 
-	var mAssetLoadedCallback:ASFunction;
-
 	var mPlayRate:Float = 1;
 
 	var mIconInsert:EffectIconInsert;
 
-	var mUseStarling:Bool = false;
+	var mArtMissing:Bool = false;
 
 	var mStarlingRenderer:StarlingEffectRenderer;
 
@@ -67,24 +60,21 @@ class EffectView extends FloorView {
 
 	var mLastPlayFinishedCallback:ASFunction;
 
-	var mSwfFallbackReason:String = "effect did not attempt the Starling path";
-
 	public var artResolvedCallback:ASFunction;
 
-	public function new(facade:DBFacade, effectGameObject:EffectGameObject, assetLoadedCallback:ASFunction = null) {
+	public var artMissingCallback:ASFunction;
+
+	public function new(facade:DBFacade, effectGameObject:EffectGameObject) {
 		super(facade, effectGameObject, "pool");
 		mAssetLoadingComponent = new AssetLoadingComponent(mDBFacade);
 		mEffectClassName = effectGameObject.className;
-		mSwfPath = effectGameObject.swfPath;
-		mAssetLoadedCallback = assetLoadedCallback;
+		mAtlasPath = effectGameObject.atlasPath;
 		mIconInsert = effectGameObject.iconInsert;
-		var _loc4_ = starlingUnavailableReason(mSwfPath);
-		if (_loc4_ == null) {
-			mUseStarling = true;
+		var _loc3_ = starlingUnavailableReason(mAtlasPath);
+		if (_loc3_ == null) {
 			queueStarlingEffectAssets();
 		} else {
-			mSwfFallbackReason = _loc4_;
-			mAssetLoadingComponent.getSwfAsset(mSwfPath, assetLoaded);
+			artMissing(_loc3_);
 		}
 	}
 
@@ -138,28 +128,32 @@ class EffectView extends FloorView {
 		return true;
 	}
 
-	function starlingUnavailableReason(swfPath:String):String {
+	function starlingUnavailableReason(atlasPath:String):String {
+		if (!ASCompat.stringAsBool(atlasPath)) {
+			return "no atlas path";
+		}
 		if (mDBFacade.assetLoadingComponent == null) {
 			return "no asset loading component";
 		}
 		if (mDBFacade.starlingLayerManager == null) {
 			return "no Starling layer manager (Stage3D not up)";
 		}
-		var _loc2_ = StarlingAssetMapper.isKnownBiome(StarlingAssetMapper.getBiomeKeyFromPath(swfPath));
-		if (!_loc2_ && StarlingAssetMapper.getActorAtlasFile(swfPath, true) == null) {
-			return "no atlas folder or biome key mapped for the effect SWF path";
+		var _loc2_ = StarlingAssetMapper.isKnownBiome(StarlingAssetMapper.getBiomeKeyFromPath(atlasPath));
+		if (!_loc2_ && StarlingAssetMapper.getActorAtlasFile(atlasPath, true) == null) {
+			return "no atlas folder or biome key mapped for the effect path";
 		}
 		return null;
 	}
 
 	function queueStarlingEffectAssets() {
-		var _loc1_ = StarlingAssetMapper.getActorAtlasFile(mSwfPath, true);
+		var _loc1_ = StarlingAssetMapper.getActorAtlasFile(mAtlasPath, true);
 		if (_loc1_ != null) {
-			mDBFacade.assetLoadingComponent.queueStarlingAssets(StarlingAssetMapper.getActorAtlasKeyFromPath(mSwfPath), onStarlingAtlasLoaded, false, [_loc1_]);
-		} else if (StarlingAssetMapper.isPropLibraryPath(mSwfPath)) {
-			mDBFacade.assetLoadingComponent.queueStarlingAssetsForProps(mSwfPath, [mEffectClassName], onStarlingAtlasLoaded);
+			mDBFacade.assetLoadingComponent.queueStarlingAssets(StarlingAssetMapper.getActorAtlasKeyFromPath(mAtlasPath), onStarlingAtlasLoaded, false,
+				[_loc1_]);
+		} else if (StarlingAssetMapper.isPropLibraryPath(mAtlasPath)) {
+			mDBFacade.assetLoadingComponent.queueStarlingAssetsForProps(mAtlasPath, [mEffectClassName], onStarlingAtlasLoaded);
 		} else {
-			mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(mSwfPath, onStarlingAtlasLoaded);
+			mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(mAtlasPath, onStarlingAtlasLoaded);
 		}
 	}
 
@@ -171,7 +165,13 @@ class EffectView extends FloorView {
 	@:isVar public var isArtLoaded(get, never):Bool;
 
 	public function get_isArtLoaded():Bool {
-		return mMovieClipRenderer != null || mStarlingRenderer != null;
+		return mStarlingRenderer != null;
+	}
+
+	@:isVar public var isArtMissing(get, never):Bool;
+
+	public function get_isArtMissing():Bool {
+		return mArtMissing;
 	}
 
 	@:isVar var fallbackCategory(get, never):String;
@@ -184,13 +184,7 @@ class EffectView extends FloorView {
 	@:isVar public var artDurationInSeconds(get, never):Float;
 
 	public function get_artDurationInSeconds():Float {
-		if (mStarlingRenderer != null) {
-			return mStarlingRenderer.artDurationInSeconds;
-		}
-		if (mMovieClipRenderer != null) {
-			return mMovieClipRenderer.durationInSeconds;
-		}
-		return 0;
+		return mStarlingRenderer != null ? mStarlingRenderer.artDurationInSeconds : 0;
 	}
 
 	public function setIconInsert(iconInsert:EffectIconInsert) {
@@ -205,9 +199,6 @@ class EffectView extends FloorView {
 
 	public function setPlayRate(val:Float) {
 		mPlayRate = val;
-		if (mMovieClipRenderer != null) {
-			mMovieClipRenderer.playRate = val;
-		}
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.setPlayRate(val);
 		}
@@ -233,6 +224,12 @@ class EffectView extends FloorView {
 	}
 
 	public function play(loop:Bool, finishedCallback:ASFunction) {
+		if (mArtMissing) {
+			if (!loop && finishedCallback != null) {
+				finishedCallback();
+			}
+			return;
+		}
 		mIsPlaying = true;
 		mLastPlayLoop = loop;
 		mLastPlayFinishedCallback = finishedCallback;
@@ -242,8 +239,6 @@ class EffectView extends FloorView {
 			if (mIsPlaying) {
 				startStarlingSync();
 			}
-		} else if (mMovieClipRenderer != null) {
-			mMovieClipRenderer.play((0 : UInt), loop, finishedCallback);
 		} else {
 			mShouldBePlaying = new ShouldBePlaying(loop, finishedCallback);
 		}
@@ -251,17 +246,12 @@ class EffectView extends FloorView {
 
 	public function stop() {
 		mShouldBePlaying = null;
-		mAssetLoadedCallback = null;
 		mIsPlaying = false;
 		mLastPlayFinishedCallback = null;
 		stopStarlingSync();
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.stop();
 			mStarlingRenderer.setLayer(0);
-		}
-		if (mMovieClipRenderer != null) {
-			mMovieClipRenderer.stop();
-			mMovieClipRenderer.finishedCallback = null;
 		}
 		this.removeFromStage();
 		if (mRoot.parent != null) {
@@ -272,11 +262,12 @@ class EffectView extends FloorView {
 	}
 
 	override public function addToStage() {
-		if (mUseStarling && mDBFacade.starlingLayerManager.getLayer(this.layer) == null) {
-			fallbackToSwf("no Starling layer for layer index " + this.layer);
-		}
 		mOnStage = true;
 		super.addToStage();
+		if (!mArtMissing && mDBFacade.starlingLayerManager.getLayer(this.layer) == null) {
+			artMissing("no Starling layer for layer index " + this.layer);
+			return;
+		}
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.setLayer(this.layer);
 			syncStarlingTransform();
@@ -292,42 +283,33 @@ class EffectView extends FloorView {
 	}
 
 	override public function set_rotationY(rot:Float):Float {
-		if (mUseStarling) {
-			mFlipX = rot != 0;
-		} else {
-			super.rotationY = rot;
-		}
+		mFlipX = rot != 0;
 		return rot;
 	}
 
 	override public function get_rotationY():Float {
-		return mUseStarling ? (mFlipX ? 180 : 0) : super.rotationY;
+		return mFlipX ? 180 : 0;
 	}
 
 	override public function set_rotationX(rot:Float):Float {
-		if (mUseStarling) {
-			mRotationX = rot;
-		} else {
-			super.rotationX = rot;
-		}
-		return rot;
+		return mRotationX = rot;
 	}
 
 	override public function get_rotationX():Float {
-		return mUseStarling ? mRotationX : super.rotationX;
+		return mRotationX;
 	}
 
 	function onStarlingAtlasLoaded() {
 		var _loc5_:String = null;
 		var _loc1_:ShouldBePlaying = null;
-		if (!mUseStarling || mDBFacade == null) {
+		if (mArtMissing || mDBFacade == null) {
 			return;
 		}
-		var _loc2_ = StarlingAssetMapper.getActorAtlasKeyFromPath(mSwfPath);
+		var _loc2_ = StarlingAssetMapper.getActorAtlasKeyFromPath(mAtlasPath);
 		var _loc4_ = mDBFacade.assetLoadingComponent.createAnimationFromAtlas(_loc2_, mEffectClassName);
 		var _loc3_:String = null;
 		if (_loc4_ == null) {
-			_loc5_ = StarlingAssetMapper.isPropLibraryPath(mSwfPath) ? StarlingAssetMapper.getBiomeKeyFromPath(mSwfPath) : null;
+			_loc5_ = StarlingAssetMapper.isPropLibraryPath(mAtlasPath) ? StarlingAssetMapper.getBiomeKeyFromPath(mAtlasPath) : null;
 			_loc4_ = mDBFacade.assetLoadingComponent.createAnimationFromAssetManager(mEffectClassName, _loc5_);
 		}
 		if (_loc4_ == null) {
@@ -340,16 +322,13 @@ class EffectView extends FloorView {
 			}
 		}
 		if (_loc4_ == null) {
-			Logger.warnch("Starling", "EffectView: no Starling effect \'" + mEffectClassName + "\' in atlas \'" + _loc2_ + "\', using SWF");
-			mSwfFallbackReason = "no Starling animation for effect class in atlas \'" + _loc2_ + "\'";
-			mUseStarling = false;
-			mAssetLoadingComponent.getSwfAsset(mSwfPath, assetLoaded);
+			artMissing("no Starling animation for effect class in atlas \'" + _loc2_ + "\'");
 			return;
 		}
 		var _loc6_ = resolveStarlingLayer();
 		if (_loc6_ != 0 && mDBFacade.starlingLayerManager.getLayer(_loc6_) == null) {
 			_loc4_.dispose();
-			fallbackToSwf("anchor\'s layer " + _loc6_ + " has no Starling counterpart");
+			artMissing("anchor\'s layer " + _loc6_ + " has no Starling counterpart");
 			return;
 		}
 		mStarlingRenderer = new StarlingEffectRenderer(mDBFacade, mEffectClassName, _loc6_, _loc4_, _loc3_);
@@ -391,7 +370,7 @@ class EffectView extends FloorView {
 	function loadStarlingIcon() {
 		var iconInsert = mIconInsert;
 		var fullPath = DBFacade.buildFullDownloadPath(iconInsert.iconPath);
-		mAssetLoadingComponent.getSwfAsset(fullPath, function(param1:SwfAsset) {
+		mAssetLoadingComponent.getSwfAsset(fullPath, function(param1:brain.assetRepository.SwfAsset) {
 			if (mStarlingRenderer == null || mIconInsert != iconInsert) {
 				return;
 			}
@@ -455,7 +434,7 @@ class EffectView extends FloorView {
 			}
 			if (_loc5_ != mStarlingRenderer.layerIndex) {
 				if (mDBFacade.starlingLayerManager.getLayer(_loc5_) == null) {
-					fallbackToSwf("anchor\'s layer " + _loc5_ + " has no Starling counterpart");
+					artMissing("anchor\'s layer " + _loc5_ + " has no Starling counterpart");
 					return;
 				}
 				mStarlingRenderer.setLayer(_loc5_);
@@ -486,58 +465,36 @@ class EffectView extends FloorView {
 		return StarlingLayerManager.resolveLayerIndex(mAnchor);
 	}
 
-	function fallbackToSwf(reason:String = null) {
-		if (reason != null) {
-			mSwfFallbackReason = reason;
-		}
-		mUseStarling = false;
+	function artMissing(reason:String) {
+		mArtMissing = true;
 		stopStarlingSync();
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.destroy();
 			mStarlingRenderer = null;
 		}
-		if (mIsPlaying) {
-			mShouldBePlaying = new ShouldBePlaying(mLastPlayLoop, mLastPlayFinishedCallback);
+		SwfFallbackDebug.report(mDBFacade, fallbackCategory, mEffectClassName, mAtlasPath, "nothing drawn: " + reason, false);
+		var _loc2_ = mShouldBePlaying;
+		if (_loc2_ == null && mIsPlaying) {
+			_loc2_ = new ShouldBePlaying(mLastPlayLoop, mLastPlayFinishedCallback);
 		}
-		mAssetLoadingComponent.getSwfAsset(mSwfPath, assetLoaded);
-	}
-
-	function assetLoaded(swfAsset:SwfAsset) {
-		var _loc2_:ShouldBePlaying = null;
-		var _loc3_ = swfAsset.getClass(mEffectClassName);
-		if (_loc3_ == null) {
-			Logger.error("Unable to find class: " + mEffectClassName);
-			return;
+		mShouldBePlaying = null;
+		mIsPlaying = false;
+		mLastPlayFinishedCallback = null;
+		if (artMissingCallback != null) {
+			artMissingCallback();
 		}
-		mEffect = ASCompat.coerce(ASCompat.createInstance(_loc3_, []), flash.display.MovieClip);
-		mMovieClipRenderer = new MovieClipRenderController(mDBFacade, mEffect);
-		mMovieClipRenderer.playRate = mPlayRate;
-		if (mShouldBePlaying != null) {
-			_loc2_ = mShouldBePlaying;
-			mShouldBePlaying = null;
-			mMovieClipRenderer.play((0 : UInt), _loc2_.loop, _loc2_.finishedCallback);
-		}
-		SwfFallbackDebug.report(mDBFacade, fallbackCategory, mEffectClassName, mSwfPath, mSwfFallbackReason);
-		SwfFallbackDebug.applyOutline(mDBFacade, mEffect, fallbackCategory);
-		mRoot.mouseChildren = false;
-		mRoot.mouseEnabled = false;
-		mRoot.addChild(mEffect);
-		if (mAssetLoadedCallback != null) {
-			mAssetLoadedCallback(mEffect);
-		}
-		if (artResolvedCallback != null) {
-			artResolvedCallback();
+		if (_loc2_ != null && !_loc2_.loop && _loc2_.finishedCallback != null) {
+			_loc2_.finishedCallback();
 		}
 	}
 
 	override public function destroy() {
 		mShouldBePlaying = null;
-		mAssetLoadedCallback = null;
 		artResolvedCallback = null;
+		artMissingCallback = null;
 		mIconInsert = null;
 		mAnchor = null;
 		mSortAnchor = null;
-		mEffect = null;
 		stopStarlingSync();
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.destroy();

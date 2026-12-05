@@ -24,6 +24,6 @@ class CombatResultAttackTimelineAction extends AttackTimelineAction {
 			Logger.warn("Tried to execute a combat result on an actor that is not on the dungeon floor.  Actor id: " + Std.string(mCombatResult.attackee));
 			return;
 		}
-		_loc2_.ReceiveCombatResult(mCombatResult);
+		_loc2_.replayCombatResult(mCombatResult);
 	}
 }

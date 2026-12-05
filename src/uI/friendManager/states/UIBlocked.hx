@@ -87,9 +87,9 @@ class UIBlocked extends UIFMState {
 		var idx:UInt;
 		Logger.debug("unblock button clicked");
 		mSelectedFriends.splice(0, (mSelectedFriends.length : UInt));
-		final __ax4_iter_300 = mFriendPopulater.getSelectedToggles();
-		if (checkNullIteratee(__ax4_iter_300))
-			for (_tmp_ in __ax4_iter_300) {
+		final __ax4_iter_306 = mFriendPopulater.getSelectedToggles();
+		if (checkNullIteratee(__ax4_iter_306))
+			for (_tmp_ in __ax4_iter_306) {
 				idx = (ASCompat.toInt(_tmp_) : UInt);
 				mSelectedFriends.push(mListOfBlockedFriends[(idx : Int)].id);
 			}

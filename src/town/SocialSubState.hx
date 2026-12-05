@@ -97,7 +97,7 @@ class SocialSubState extends TownSubState {
 					if (mEventComponent != null) {
 						mEventComponent.addListener("LEADERBOARD_INITIALIZED_EVENT", ASCompat.coerceFunction((function():ASAny {
 							var setPending:ASFunction;
-							return setPending = function() {
+							return setPending = function(param1:flash.events.Event) {
 								mTownStateMachine.leaderboard.alert = mPendingFriendRequest && !mAcknowledgedPendingFriendRequest;
 							};
 						})()));

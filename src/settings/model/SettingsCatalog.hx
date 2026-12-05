@@ -8,6 +8,7 @@ import settings.model.bindings.HudStyleBinding;
 import settings.model.bindings.KeyBindingSettingBinding;
 import settings.model.bindings.LogFileBinding;
 import settings.model.bindings.SoundVolumeBinding;
+import settings.model.bindings.ValueBinding;
 
 class SettingsCatalog {
 	public static final STARTUP_FLAGS:ASObject = buildStartupFlags();
@@ -20,7 +21,7 @@ class SettingsCatalog {
 
 	public function new(dbFacade:DBFacade) {
 		var _loc3_:SettingDefinition;
-		var __ax4_iter_468:Vector<SettingDefinition>;
+		var __ax4_iter_476:Vector<SettingDefinition>;
 
 		mDBFacade = dbFacade;
 		mDefinitions = new Vector<SettingDefinition>();
@@ -37,9 +38,9 @@ class SettingsCatalog {
 		if (checkNullIteratee(_loc4_))
 			for (_tmp_ in _loc4_) {
 				_loc2_ = _tmp_;
-				__ax4_iter_468 = _loc2_.build();
-				if (checkNullIteratee(__ax4_iter_468))
-					for (_tmp_ in __ax4_iter_468) {
+				__ax4_iter_476 = _loc2_.build();
+				if (checkNullIteratee(__ax4_iter_476))
+					for (_tmp_ in __ax4_iter_476) {
 						_loc3_ = _tmp_;
 						mDefinitions.push(_loc3_);
 						mDefinitionsById[_loc3_.id] = _loc3_;
@@ -72,9 +73,9 @@ class SettingsCatalog {
 	public function getDefinitionsForCategory(category:String):Vector<SettingDefinition> {
 		var _loc2_ = new Vector<SettingDefinition>();
 		var _loc3_:SettingDefinition;
-		final __ax4_iter_469 = mDefinitions;
-		if (checkNullIteratee(__ax4_iter_469))
-			for (_tmp_ in __ax4_iter_469) {
+		final __ax4_iter_477 = mDefinitions;
+		if (checkNullIteratee(__ax4_iter_477))
+			for (_tmp_ in __ax4_iter_477) {
 				_loc3_ = _tmp_;
 				if (_loc3_.category == category) {
 					_loc2_.push(_loc3_);
@@ -85,9 +86,9 @@ class SettingsCatalog {
 
 	public function destroy() {
 		var _loc1_:SettingDefinition;
-		final __ax4_iter_470 = mDefinitions;
-		if (checkNullIteratee(__ax4_iter_470))
-			for (_tmp_ in __ax4_iter_470) {
+		final __ax4_iter_478 = mDefinitions;
+		if (checkNullIteratee(__ax4_iter_478))
+			for (_tmp_ in __ax4_iter_478) {
 				_loc1_ = _tmp_;
 				if (_loc1_.binding != null) {
 					_loc1_.binding.destroy();
@@ -113,8 +114,14 @@ class SettingsCatalog {
 			.presetChoice("performance", GraphicsPreset.membersAt(false))
 			.presetChoice("quality", GraphicsPreset.membersAt(true))
 			.derivedChoice("custom");
+		_loc1_.setting("damageFloaters")
+			.defaultsTo("all")
+			.boundTo(new ValueBinding("all"))
+			.choice("none")
+			.choice("mine")
+			.choice("all")
+			.coercedBy(DamageNumbers.coerce);
 		_loc1_.flag("zoom", "want-zoom");
-		_loc1_.flag("damageFloaters", "want-damage-floaters");
 		_loc1_.flag("rarityBackgrounds", "want-dynamic-rarity-backgrounds");
 		_loc1_.flag("busterBackgroundFade", "want-buster-background-fade");
 		return _loc1_;
@@ -141,9 +148,9 @@ class SettingsCatalog {
 		_loc1_.setting("controllerBindings").action(openControllerBindings);
 		_loc1_.flag("controllerRumble", "want-controller-rumble");
 		var _loc2_:String;
-		final __ax4_iter_471 = InputAction.ORDERED;
-		if (checkNullIteratee(__ax4_iter_471))
-			for (_tmp_ in __ax4_iter_471) {
+		final __ax4_iter_479 = InputAction.ORDERED;
+		if (checkNullIteratee(__ax4_iter_479))
+			for (_tmp_ in __ax4_iter_479) {
 				_loc2_ = _tmp_;
 				_loc1_.setting(SettingIds.keyBindingIdFor(_loc2_))
 					.keyBinding(_loc2_)

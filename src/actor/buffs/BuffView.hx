@@ -1,24 +1,18 @@
 package actor.buffs;
 
 import actor.ActorView;
-import brain.assetRepository.AssetLoadingComponent;
-import brain.assetRepository.SwfAsset;
 import brain.clock.GameClock;
-import brain.logger.Logger;
-import brain.render.MovieClipRenderController;
 import brain.render.tweens.TweenHandle;
 import brain.workLoop.LogicalWorkComponent;
 import effects.EffectManager;
 import effects.EffectView;
 import facade.DBFacade;
 import dr_floor.FloorView;
+import starling.SwfFallbackDebug;
 import flash.display.DisplayObject;
-import flash.display.MovieClip;
 
 class BuffView extends FloorView {
-	var mAssetLoadingComponent:AssetLoadingComponent;
-
-	var mBuff:MovieClip;
+	static inline final TINT_HALF_DURATION_WITHOUT_ART:Float = 0.5;
 
 	var mParentGameObject:BuffGameObject;
 
@@ -75,8 +69,10 @@ class BuffView extends FloorView {
 		super(facade, buffGameObject);
 		if (ASCompat.stringAsBool(buffGameObject.className)) {
 			if (!startManagedBuffEffect()) {
-				mAssetLoadingComponent = new AssetLoadingComponent(mDBFacade);
-				mAssetLoadingComponent.getSwfAsset(buffGameObject.swfPath, assetLoaded);
+				SwfFallbackDebug.report(mDBFacade, "BUFF", buffGameObject.className, buffGameObject.atlasPath,
+					"nothing drawn: no dungeon floor effect manager", false);
+				onBuffArtMissing();
+				checkForScaling();
 			}
 		} else {
 			checkForScaling();
@@ -91,13 +87,16 @@ class BuffView extends FloorView {
 			return false;
 		}
 		mEffectManager = _loc1_;
-		mManagedEffectId = _loc1_.playEffect(mParentGameObject.swfPath, mParentGameObject.className, mParentGameObject.position, _loc2_,
-			mSortLayer != "foreground", 1, 0, 0, 0, 0, true, "sorted", true, 1, null, null, "BUFF");
+		mManagedEffectId = _loc1_.playEffect(mParentGameObject.atlasPath, mParentGameObject.className, mParentGameObject.position, _loc2_,
+			mSortLayer != "foreground", 1, 0, 0, 0, 0, true, "sorted", true, 1, null, "BUFF");
 		mEffectView = _loc1_.managedEffectView(mManagedEffectId);
 		if (mEffectView != null) {
 			mEffectView.artResolvedCallback = onBuffArtResolved;
+			mEffectView.artMissingCallback = onBuffArtMissing;
 			if (mEffectView.isArtLoaded) {
 				onBuffArtResolved();
+			} else if (mEffectView.isArtMissing) {
+				onBuffArtMissing();
 			}
 		}
 		checkForScaling();
@@ -111,6 +110,14 @@ class BuffView extends FloorView {
 		mTintStarted = true;
 		var _loc1_ = mEffectView.artDurationInSeconds * 0.5;
 		startTintTweens(_loc1_);
+	}
+
+	function onBuffArtMissing() {
+		if (mDBFacade == null || mTintStarted || mTintColor == -1) {
+			return;
+		}
+		mTintStarted = true;
+		startTintTweens(0.5);
 	}
 
 	function startTintTweens(halfDuration:Float) {
@@ -134,26 +141,6 @@ class BuffView extends FloorView {
 				parentView.applyStatusTint(tintColor, ASCompat.toNumberField(proxy, "amount"));
 			}
 		});
-	}
-
-	function assetLoaded(swfAsset:SwfAsset) {
-		var _loc2_ = swfAsset.getClass(mParentGameObject.className);
-		if (mDBFacade == null) {
-			return;
-		}
-		if (_loc2_ != null) {
-			mBuff = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
-			mMovieClipRenderer = new MovieClipRenderController(mDBFacade, mBuff, finishedCallback);
-			mMovieClipRenderer.play((0 : UInt), true);
-			mParentView.buildBuff(mBuff, mSortLayer);
-			if (mTintColor != -1) {
-				mTintStarted = true;
-				startTintTweens(mMovieClipRenderer.durationInSeconds * 0.5);
-			}
-			checkForScaling();
-		} else {
-			Logger.warn(mParentGameObject.className + " doesn\'t exist !");
-		}
 	}
 
 	function checkForScaling() {
@@ -203,19 +190,12 @@ class BuffView extends FloorView {
 		}
 		if (mEffectView != null) {
 			mEffectView.artResolvedCallback = null;
+			mEffectView.artMissingCallback = null;
 			mEffectView = null;
 		}
 		if (mEffectManager != null) {
 			mEffectManager.endManagedEffect(mManagedEffectId);
 			mEffectManager = null;
-		}
-		if (mAssetLoadingComponent != null) {
-			mAssetLoadingComponent.destroy();
-			mAssetLoadingComponent = null;
-		}
-		if (mMovieClipRenderer != null) {
-			mMovieClipRenderer.destroy();
-			mMovieClipRenderer = null;
 		}
 		if (mTween != null) {
 			mDBFacade.mTween.completeTween(mTween);
@@ -245,20 +225,12 @@ class BuffView extends FloorView {
 			mLogicalWorkComponent.destroy();
 			mLogicalWorkComponent = null;
 		}
-		if (mParentView != null) {
-			mParentView.destroyBuff(mBuff);
-		}
 		super.destroy();
 	}
-
-	public function finishedCallback() {}
 
 	@:isVar var fadeTarget(get, never):DisplayObject;
 
 	function get_fadeTarget():DisplayObject {
-		if (mBuff != null) {
-			return mBuff;
-		}
 		return mEffectView != null ? mEffectView.root : null;
 	}
 

@@ -38,14 +38,14 @@ class StuffWithEquipPicker extends UIObject {
 		mSetSelectedHeroCallback = setSelectedHeroIndexCallback;
 		mGetSelectedHeroCallback = getSelectedHeroIndexCallback;
 		mHeroSlots = new Vector<HeroElement>();
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_0, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_1, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_2, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_3, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_4, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_5, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_6, flash.display.MovieClip), heroTooltipClass, function() {}));
-		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_7, flash.display.MovieClip), heroTooltipClass, function() {}));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_0, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_1, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_2, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_3, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_4, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_5, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_6, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
+		mHeroSlots.push(new HeroElement(mDBFacade, ASCompat.coerce((mRoot : ASAny).hero_slot_7, flash.display.MovieClip), heroTooltipClass, ignoreHeroClick));
 		mShiftLeft = new UIButton(mDBFacade, ASCompat.coerce((mRoot : ASAny).shift_left, flash.display.MovieClip));
 		mShiftLeft.releaseCallback = shiftLeft;
 		mShiftRight = new UIButton(mDBFacade, ASCompat.coerce((mRoot : ASAny).shift_right, flash.display.MovieClip));
@@ -61,6 +61,8 @@ class StuffWithEquipPicker extends UIObject {
 		});
 	}
 
+	static function ignoreHeroClick(heroElement:HeroElement, owned:Bool) {}
+
 	function populateHeroSlots() {
 		var _loc2_ = (0 : UInt);
 		var _loc3_ = mDBFacade.gameMaster.Heroes;
@@ -68,8 +70,7 @@ class StuffWithEquipPicker extends UIObject {
 		_loc2_ = (0 : UInt);
 		while (_loc2_ < (mHeroSlots.length:UInt)) {
 			mHeroSlots[(_loc2_ : Int)].clear();
-			if (_loc1_ < (_loc3_.length:UInt)
-				&& (!_loc3_[(_loc1_ : Int)].Hidden || mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false))) {
+			if (_loc1_ < (_loc3_.length:UInt)) {
 				mHeroSlots[(_loc2_ : Int)].gmHero = _loc3_[(_loc1_ : Int)];
 			} else {
 				mHeroSlots[(_loc2_ : Int)].enabled = false;
@@ -160,9 +161,9 @@ class StuffWithEquipPicker extends UIObject {
 
 	public function resetMenuNavigation() {
 		var _loc1_:UIObject;
-		final __ax4_iter_494 = mHeroSlots;
-		if (checkNullIteratee(__ax4_iter_494))
-			for (_tmp_ in __ax4_iter_494) {
+		final __ax4_iter_502 = mHeroSlots;
+		if (checkNullIteratee(__ax4_iter_502))
+			for (_tmp_ in __ax4_iter_502) {
 				_loc1_ = _tmp_;
 				_loc1_.clearNavigationAndInteractions();
 			}

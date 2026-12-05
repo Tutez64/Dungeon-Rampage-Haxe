@@ -53,7 +53,7 @@ class LoadingPrewarm {
 
 	static inline final COMMON_HITS = 4;
 
-	static inline final FX_LIBRARY = "Resources/Art2D/FX/db_fx_library.swf";
+	static inline final FX_LIBRARY = "Resources/Art2D/FX/db_fx_library";
 
 	static var sLoading:LoadingPrewarm;
 
@@ -100,6 +100,8 @@ class LoadingPrewarm {
 	var mDone:Bool = false;
 
 	var mTrailOverrides:Array<ASAny> = [];
+
+	var mAttacksAdded:ASObject = {};
 
 	var mLookKey:String;
 
@@ -208,7 +210,7 @@ class LoadingPrewarm {
 		if (checkNullIteratee(__ax4_iter_48))
 			for (_tmp_ in __ax4_iter_48) {
 				_loc4_ = _tmp_;
-				_loc3_ = StarlingAssetMapper.getActorAtlasKeyFromPath(_loc4_.swfPath);
+				_loc3_ = StarlingAssetMapper.getActorAtlasKeyFromPath(_loc4_.atlasPath);
 				if (_loc2_ != null && _loc3_ != null) {
 					_loc2_.markStarlingKeyUsed(_loc3_);
 				}
@@ -335,6 +337,7 @@ class LoadingPrewarm {
 		mOnRelease = null;
 		mJobs = new Vector<PrewarmJob>();
 		mJobsByKey = {};
+		mAttacksAdded = {};
 		if (callBack && _loc2_ != null) {
 			_loc2_();
 		}
@@ -355,7 +358,7 @@ class LoadingPrewarm {
 		var _loc10_ = mDBFacade.gameMaster;
 		var _loc2_ = mDBFacade.dbAccountInfo;
 		var _loc8_ = _loc2_ != null ? _loc2_.activeAvatarInfo : null;
-		var _loc13_ = DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf");
+		var _loc13_ = DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library");
 		if (_loc8_ != null && _loc2_.inventoryInfo != null) {
 			_loc14_ = [];
 			__ax4_iter_49 = _loc2_.inventoryInfo.getEquipedItemsOnAvatar(_loc8_.id);
@@ -404,8 +407,8 @@ class LoadingPrewarm {
 				_loc3_ = ASCompat.coerce(_loc10_.npcById.itemFor(_loc16_), gameMasterDictionary.GMNpc);
 				if (_loc3_ != null
 					&& ASCompat.stringAsBool(_loc3_.ViolentDeathClassName)
-					&& ASCompat.stringAsBool(_loc3_.ViolentDeathFilePath)) {
-					addEffect(DBFacade.buildFullDownloadPath(_loc3_.ViolentDeathFilePath), _loc3_.ViolentDeathClassName, 3);
+					&& ASCompat.stringAsBool(_loc3_.ViolentDeathAtlasPath)) {
+					addEffect(DBFacade.buildFullDownloadPath(_loc3_.ViolentDeathAtlasPath), _loc3_.ViolentDeathClassName, 3);
 				}
 			}
 		var _loc12_:String;
@@ -539,12 +542,20 @@ class LoadingPrewarm {
 		if (!ASCompat.stringAsBool(attackConstant)) {
 			return;
 		}
+		var _loc6_ = attackConstant + (heroSide ? "|hero|" : "|npc|") + mTrailOverrides.join(",");
+		if (ASCompat.toBool(mAttacksAdded[_loc6_])) {
+			return;
+		}
+		mAttacksAdded[_loc6_] = true;
 		var _loc5_ = ASCompat.coerce(mDBFacade.gameMaster.attackByConstant.itemFor(attackConstant), gameMasterDictionary.GMAttack);
 		if (_loc5_ == null) {
 			return;
 		}
-		if (ASCompat.stringAsBool(_loc5_.HitEffectFilepath)) {
-			_loc3_ = DBFacade.buildFullDownloadPath(_loc5_.HitEffectFilepath);
+		if (ASCompat.stringAsBool(_loc5_.AttackOnHit)) {
+			addAttack(_loc5_.AttackOnHit, heroSide);
+		}
+		if (ASCompat.stringAsBool(_loc5_.HitEffectAtlasPath)) {
+			_loc3_ = DBFacade.buildFullDownloadPath(_loc5_.HitEffectAtlasPath);
 			if (ASCompat.stringAsBool(_loc5_.HitEffect)) {
 				addEffect(_loc3_, _loc5_.HitEffect, heroSide ? 12 : 2);
 			}
@@ -552,16 +563,16 @@ class LoadingPrewarm {
 				addEffect(_loc3_, "db_fx_hitRed", 4);
 			}
 		}
-		var _loc6_:ASObject = mDBFacade.timelineFactory != null ? mDBFacade.timelineFactory.getTimelineJson(_loc5_.AttackTimeline) : null;
-		if (_loc6_ == null || _loc6_.frames == null) {
+		var _loc7_:ASObject = mDBFacade.timelineFactory != null ? mDBFacade.timelineFactory.getTimelineJson(_loc5_.AttackTimeline) : null;
+		if (_loc7_ == null || _loc7_.frames == null) {
 			return;
 		}
-		var _loc7_:ASObject;
-		final __ax4_iter_59:ASAny = _loc6_.frames;
+		var _loc8_:ASObject;
+		final __ax4_iter_59:ASAny = _loc7_.frames;
 		if (checkNullIteratee(__ax4_iter_59))
 			for (_tmp_ in __ax4_iter_59) {
-				_loc7_ = _tmp_;
-				__ax4_iter_60 = _loc7_.actions;
+				_loc8_ = _tmp_;
+				__ax4_iter_60 = _loc8_.actions;
 				if (checkNullIteratee(__ax4_iter_60))
 					for (_tmp_ in __ax4_iter_60) {
 						_loc4_ = _tmp_;
@@ -572,16 +583,19 @@ class LoadingPrewarm {
 							&& (_loc4_.type == "effect" || _loc4_.type == "attackEffect")) {
 							addEffectNames(DBFacade.buildFullDownloadPath(_loc4_.path), ASCompat.toString(_loc4_.name), heroSide);
 						}
+						if (_loc4_ != null && _loc4_.type == "queueAttack" && ASCompat.toBool(_loc4_.attackName)) {
+							addAttack(ASCompat.toString(_loc4_.attackName), heroSide);
+						}
 					}
 			}
 	}
 
-	function addEffectNames(swfPath:String, name:String, heroSide:Bool) {
+	function addEffectNames(atlasPath:String, name:String, heroSide:Bool) {
 		var _loc6_:String;
 		var __ax4_iter_62:Array<ASAny>;
 		var _loc5_:String = null;
 		if (name.indexOf("_angle") < 0) {
-			addEffect(swfPath, name, heroSide ? 4 : 4);
+			addEffect(atlasPath, name, heroSide ? 4 : 4);
 			return;
 		}
 		var _loc4_:String;
@@ -595,23 +609,23 @@ class LoadingPrewarm {
 					for (_tmp_ in __ax4_iter_62) {
 						_loc6_ = _tmp_;
 						if (_loc5_.indexOf("swing_angle") >= 0) {
-							addEffect(swfPath, _loc5_ + _loc6_ + "_right", heroSide ? 2 : 1);
-							addEffect(swfPath, _loc5_ + _loc6_ + "_left", heroSide ? 2 : 1);
+							addEffect(atlasPath, _loc5_ + _loc6_ + "_right", heroSide ? 2 : 1);
+							addEffect(atlasPath, _loc5_ + _loc6_ + "_left", heroSide ? 2 : 1);
 						} else {
-							addEffect(swfPath, _loc5_ + _loc6_, heroSide ? 2 : 1);
+							addEffect(atlasPath, _loc5_ + _loc6_, heroSide ? 2 : 1);
 						}
 					}
 			}
 	}
 
-	function addEffect(swfPath:String, className:String, count:Int) {
-		var _loc5_ = swfPath + "|" + className;
+	function addEffect(atlasPath:String, className:String, count:Int) {
+		var _loc5_ = atlasPath + "|" + className;
 		var _loc4_ = ASCompat.coerce(mJobsByKey[_loc5_], PrewarmJob);
 		if (_loc4_ != null) {
 			_loc4_.count = ASCompat.floatToInt(Math.max(_loc4_.count, count));
 			return;
 		}
-		_loc4_ = new PrewarmJob(swfPath, className, count);
+		_loc4_ = new PrewarmJob(atlasPath, className, count);
 		mJobsByKey[_loc5_] = _loc4_;
 		mJobs.push(_loc4_);
 	}
@@ -645,7 +659,7 @@ private class PrewarmJob {
 
 	static inline final NEVER = 2;
 
-	public var swfPath:String;
+	public var atlasPath:String;
 
 	public var name:String;
 
@@ -667,8 +681,8 @@ private class PrewarmJob {
 
 	var mRootEnd:Int = 0;
 
-	public function new(swfPath:String, name:String, count:Int) {
-		this.swfPath = swfPath;
+	public function new(atlasPath:String, name:String, count:Int) {
+		this.atlasPath = atlasPath;
 		this.name = name;
 		this.count = count;
 	}
@@ -721,11 +735,11 @@ private class PrewarmJob {
 
 	function residency(dbFacade:DBFacade):Int {
 		var _loc2_ = dbFacade.assetLoadingComponent;
-		var _loc3_ = StarlingAssetMapper.getActorAtlasKeyFromPath(swfPath);
+		var _loc3_ = StarlingAssetMapper.getActorAtlasKeyFromPath(atlasPath);
 		if (_loc2_ == null
 			|| _loc3_ == null
 			|| dbFacade.starlingLayerManager == null
-			|| StarlingAssetMapper.getActorAtlasFile(swfPath, true) == null) {
+			|| StarlingAssetMapper.getActorAtlasFile(atlasPath, true) == null) {
 			return 2;
 		}
 		if (!_loc2_.isStarlingKeyResident(_loc3_)) {
@@ -735,7 +749,7 @@ private class PrewarmJob {
 	}
 
 	function checkoutEffect(dbFacade:DBFacade):Bool {
-		var _loc3_ = ASCompat.reinterpretAs(dbFacade.effectPool.checkout(dbFacade, swfPath, name, null, null), EffectGameObject);
+		var _loc3_ = ASCompat.reinterpretAs(dbFacade.effectPool.checkout(dbFacade, atlasPath, name, null), EffectGameObject);
 		if (_loc3_ == null) {
 			return false;
 		}

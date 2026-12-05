@@ -21,6 +21,10 @@ class SteamController {
 
 	var mHeldDigitalButtons:ASDictionary<ASAny, ASAny> = new ASDictionary();
 
+	public var chatScrollOpen:Bool = false;
+
+	var mBusterGate:BusterChatScrollGate = new BusterChatScrollGate();
+
 	public function new(inControllerHandle:String, inGameControlsActionSet:SteamInputActionSet, inMenuControlsActionSet:SteamInputActionSet) {
 		controllerHandle = inControllerHandle;
 		mInGameControlsActionSet = inGameControlsActionSet;
@@ -70,6 +74,7 @@ class SteamController {
 
 	public function handleDisconnect() {
 		flushInput();
+		mBusterGate.reset();
 	}
 
 	public function readInput(mSteamworks:FRESteamWorks) {
@@ -99,19 +104,20 @@ class SteamController {
 	}
 
 	function readDigitalActions(mSteamworks:FRESteamWorks) {
+		var _loc6_ = false;
 		var _loc5_ = false;
 		var _loc3_ = new Vector<SteamInputAction>();
-		var _loc6_:SteamInputAction;
-		final __ax4_iter_103 = mInGameControlsActionSet.digitalActionHandles;
-		if (checkNullIteratee(__ax4_iter_103))
-			for (_tmp_ in __ax4_iter_103) {
-				_loc6_ = _tmp_;
-				_loc3_.push(_loc6_);
-			}
-		var _loc2_:SteamInputAction;
-		final __ax4_iter_104 = mMenuControlsActionSet.digitalActionHandles;
+		var _loc7_:SteamInputAction;
+		final __ax4_iter_104 = mInGameControlsActionSet.digitalActionHandles;
 		if (checkNullIteratee(__ax4_iter_104))
 			for (_tmp_ in __ax4_iter_104) {
+				_loc7_ = _tmp_;
+				_loc3_.push(_loc7_);
+			}
+		var _loc2_:SteamInputAction;
+		final __ax4_iter_105 = mMenuControlsActionSet.digitalActionHandles;
+		if (checkNullIteratee(__ax4_iter_105))
+			for (_tmp_ in __ax4_iter_105) {
 				_loc2_ = _tmp_;
 				_loc3_.push(_loc2_);
 			}
@@ -119,9 +125,51 @@ class SteamController {
 		if (checkNullIteratee(_loc3_))
 			for (_tmp_ in _loc3_) {
 				_loc4_ = _tmp_;
-				_loc5_ = mSteamworks.getDigitalActionButtonState(controllerHandle, _loc4_.actionHandle);
-				writeDigitalActionState(_loc4_.actionName, _loc5_);
+				_loc6_ = mSteamworks.getDigitalActionButtonState(controllerHandle, _loc4_.actionHandle);
+				if (_loc4_.actionName == "use_dungeon_buster") {
+					_loc5_ = chatScrollOpen
+						&& mBusterGate.isPressStart(_loc6_)
+						&& sharesChatScrollDownButton(mSteamworks, _loc4_.actionHandle);
+					_loc6_ = mBusterGate.filter(_loc6_, _loc5_);
+				}
+				writeDigitalActionState(_loc4_.actionName, _loc6_);
 			}
+	}
+
+	function sharesChatScrollDownButton(mSteamworks:FRESteamWorks, actionHandle:String):Bool {
+		var _loc3_:ASObject;
+		var _loc8_:String = null;
+		var _loc7_:SteamInputAction;
+		final __ax4_iter_106 = mInGameControlsActionSet.digitalActionHandles;
+		if (checkNullIteratee(__ax4_iter_106))
+			for (_tmp_ in __ax4_iter_106) {
+				_loc7_ = _tmp_;
+				if (_loc7_.actionName == "chat_scroll_down") {
+					_loc8_ = _loc7_.actionHandle;
+				}
+			}
+		if (_loc8_ == null) {
+			return false;
+		}
+		if (!mSteamworks.getDigitalActionButtonState(controllerHandle, _loc8_)) {
+			return false;
+		}
+		var _loc4_ = mInGameControlsActionSet.actionSetHandle;
+		var _loc9_ = mSteamworks.getDigitalActionOrigins(controllerHandle, _loc4_, _loc8_);
+		var _loc5_ = mSteamworks.getDigitalActionOrigins(controllerHandle, _loc4_, actionHandle);
+		var _loc6_:ASObject;
+		if (checkNullIteratee(_loc5_))
+			for (_tmp_ in _loc5_) {
+				_loc6_ = _tmp_;
+				if (checkNullIteratee(_loc9_))
+					for (_tmp_ in _loc9_) {
+						_loc3_ = _tmp_;
+						if (ASCompat.toString(_loc6_) == ASCompat.toString(_loc3_)) {
+							return true;
+						}
+					}
+			}
+		return false;
 	}
 
 	function writeDigitalActionState(actionName:String, isDown:Bool) {

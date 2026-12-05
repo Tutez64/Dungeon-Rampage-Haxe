@@ -20,9 +20,9 @@ class KeyBindings {
 		mAlternate = {};
 		mChangeListeners = new Vector<ASFunction>();
 		var _loc2_:String;
-		final __ax4_iter_418 = InputAction.ORDERED;
-		if (checkNullIteratee(__ax4_iter_418))
-			for (_tmp_ in __ax4_iter_418) {
+		final __ax4_iter_429 = InputAction.ORDERED;
+		if (checkNullIteratee(__ax4_iter_429))
+			for (_tmp_ in __ax4_iter_429) {
 				_loc2_ = _tmp_;
 				resetToDefault(_loc2_);
 			}
@@ -119,9 +119,9 @@ class KeyBindings {
 			return null;
 		}
 		var _loc2_:String;
-		final __ax4_iter_419 = InputAction.ORDERED;
-		if (checkNullIteratee(__ax4_iter_419))
-			for (_tmp_ in __ax4_iter_419) {
+		final __ax4_iter_430 = InputAction.ORDERED;
+		if (checkNullIteratee(__ax4_iter_430))
+			for (_tmp_ in __ax4_iter_430) {
 				_loc2_ = _tmp_;
 				if (matches(_loc2_, keyCode)) {
 					return _loc2_;
@@ -147,9 +147,9 @@ class KeyBindings {
 			return 0;
 		}
 		var _loc2_:String;
-		final __ax4_iter_420 = InputAction.ORDERED;
-		if (checkNullIteratee(__ax4_iter_420))
-			for (_tmp_ in __ax4_iter_420) {
+		final __ax4_iter_431 = InputAction.ORDERED;
+		if (checkNullIteratee(__ax4_iter_431))
+			for (_tmp_ in __ax4_iter_431) {
 				_loc2_ = _tmp_;
 				if (getPrimary(_loc2_) == _loc3_ || getAlternate(_loc2_) == _loc3_) {
 					return 0;

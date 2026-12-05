@@ -3,8 +3,6 @@ package gameMasterDictionary;
 import dBGlobals.As3Compat;
 
 class GMDoober extends GMItem {
-	public var SwfFilePath:String;
-
 	public var SharedReward:String;
 
 	public var ScaleVisual:Float = Math.NaN;
@@ -27,6 +25,8 @@ class GMDoober extends GMItem {
 
 	public var ChestId:UInt = 0;
 
+	public var AtlasPath:String;
+
 	public var AssetClassName:String;
 
 	public function new(jsonAsset:ASObject = /*undefined*/ null) {
@@ -39,7 +39,7 @@ class GMDoober extends GMItem {
 		}
 		InstantReward = jsonAsset.InstantReward;
 		AssetClassName = jsonAsset.AssetClassName;
-		SwfFilePath = jsonAsset.SwfFilepath;
+		AtlasPath = jsonAsset.AtlasPath;
 		PickupSound = jsonAsset.PickupSound;
 		PickupVolume = ASCompat.toNumber(jsonAsset.PickupVol);
 		Exp = (ASCompat.toInt(jsonAsset.Exp) : UInt);

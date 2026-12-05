@@ -26,6 +26,8 @@ class ColliderTimelineAction extends AttackTimelineAction {
 
 	var mHitDelayPerObject:UInt = 0;
 
+	var mInCollisionPass:Bool = false;
+
 	public function new(weapon:WeaponGameObject, actorGameObject:ActorGameObject, actorView:ActorView, dbFacade:DBFacade,
 			distributedDungeonFloor:DistributedDungeonFloor, combatResultCallback:ASFunction, headingOffset:Vector3D, globalOffset:Vector3D,
 			lifeTime:UInt = (0 : UInt), hitDelayPerObject:UInt = (0 : UInt)) {
@@ -41,11 +43,34 @@ class ColliderTimelineAction extends AttackTimelineAction {
 
 	override public function execute(timeline:ScriptTimeline) {
 		super.execute(timeline);
+		releaseCollider();
 		mCombatGameObject = buildCombatGameObject(mLifeTime, mHitDelayPerObject);
 		perFrameUpCall(timeline);
 		if (mLifeTime > 0) {
 			timeline.addContinuousCollision(this);
 		}
+	}
+
+	@:isVar public var lifeTime(get, never):UInt;
+
+	public function get_lifeTime():UInt {
+		return mLifeTime;
+	}
+
+	override public function stop() {
+		releaseCollider();
+	}
+
+	public function releaseCollider() {
+		if (mCombatGameObject == null) {
+			return;
+		}
+		if (mInCollisionPass) {
+			mCombatGameObject.expire();
+			return;
+		}
+		mCombatGameObject.destroy();
+		mCombatGameObject = null;
 	}
 
 	function buildCombatGameObject(lifetime:UInt, hitDelayPerObj:UInt):CombatGameObject {
@@ -64,16 +89,38 @@ class ColliderTimelineAction extends AttackTimelineAction {
 	}
 
 	public function perFrameUpCall(timeline:ScriptTimeline):Bool {
-		if (mCombatGameObject != null) {
-			mCombatGameObject.position = returnPositionForCollision();
-			mCombatGameObject.perFrameUpCall(timeline.currentFrame);
-			if (!mCombatGameObject.isAlive()) {
-				mCombatGameObject.destroy();
-				mCombatGameObject = null;
-				return false;
-			}
-			return true;
+		var _loc2_ = mCombatGameObject;
+		if (_loc2_ == null) {
+			return false;
 		}
-		return false;
+		_loc2_.position = returnPositionForCollision();
+		mInCollisionPass = true;
+		{
+			try {
+				_loc2_.perFrameUpCall(timeline.currentFrame);
+			} catch (__finallyError0:Dynamic) {
+				{
+					mInCollisionPass = false;
+				};
+				ASCompat.rethrowKeepingStack(__finallyError0);
+				throw __finallyError0;
+			};
+			{
+				mInCollisionPass = false;
+			};
+		}
+		if (!_loc2_.isAlive()) {
+			_loc2_.destroy();
+			if (mCombatGameObject == _loc2_) {
+				mCombatGameObject = null;
+			}
+			return mCombatGameObject != null;
+		}
+		return true;
+	}
+
+	override public function destroy() {
+		releaseCollider();
+		super.destroy();
 	}
 }

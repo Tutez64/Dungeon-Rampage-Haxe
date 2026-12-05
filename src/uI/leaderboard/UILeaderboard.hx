@@ -326,9 +326,9 @@ class UILeaderboard {
 				_loc6_.clearDownNavigation();
 			}
 		var _loc4_:LeaderboardFriendSlot;
-		final __ax4_iter_146 = mFriendSlots;
-		if (checkNullIteratee(__ax4_iter_146))
-			for (_tmp_ in __ax4_iter_146) {
+		final __ax4_iter_152 = mFriendSlots;
+		if (checkNullIteratee(__ax4_iter_152))
+			for (_tmp_ in __ax4_iter_152) {
 				_loc4_ = _tmp_;
 				_loc4_.friendPicButton.clearLeftNavigation();
 				_loc4_.friendPicButton.clearRightNavigation();
@@ -394,7 +394,7 @@ class UILeaderboard {
 		var _loc4_ = mFriendSlots[_loc5_].friendPicButton;
 		mDBFacade.menuNavigationController.setFocusedUiObject(_loc4_);
 		if (_loc4_.navigationSelectedInteraction != null) {
-			_loc4_.navigationSelectedInteraction();
+			ASCompat.asFunction(_loc4_.navigationSelectedInteraction)();
 		}
 	}
 
@@ -422,9 +422,9 @@ class UILeaderboard {
 
 	public function setupTooltipNavigation(friendPicButton:UIButton, firstButton:UIButton, secondButton:UIButton = null) {
 		var _loc5_:LeaderboardFriendSlot;
-		final __ax4_iter_147 = mFriendSlots;
-		if (checkNullIteratee(__ax4_iter_147))
-			for (_tmp_ in __ax4_iter_147) {
+		final __ax4_iter_153 = mFriendSlots;
+		if (checkNullIteratee(__ax4_iter_153))
+			for (_tmp_ in __ax4_iter_153) {
 				_loc5_ = _tmp_;
 				resetFriendSlotUpNavigation(_loc5_.friendPicButton);
 			}
@@ -469,9 +469,9 @@ class UILeaderboard {
 			_loc4_++;
 		}
 		var _loc2_:LeaderboardFriendSlot;
-		final __ax4_iter_148 = mFriendSlots;
-		if (checkNullIteratee(__ax4_iter_148))
-			for (_tmp_ in __ax4_iter_148) {
+		final __ax4_iter_154 = mFriendSlots;
+		if (checkNullIteratee(__ax4_iter_154))
+			for (_tmp_ in __ax4_iter_154) {
 				_loc2_ = _tmp_;
 				resetFriendSlotUpNavigation(_loc2_.friendPicButton);
 			}
@@ -663,9 +663,9 @@ class UILeaderboard {
 			mDBFacade.menuNavigationController.setFocusedUiObject(mFriendSlots[(mCurrentPopupIndex : Int)].friendPicButton);
 		}
 		var _loc1_:LeaderboardFriendSlot;
-		final __ax4_iter_149 = mFriendSlots;
-		if (checkNullIteratee(__ax4_iter_149))
-			for (_tmp_ in __ax4_iter_149) {
+		final __ax4_iter_155 = mFriendSlots;
+		if (checkNullIteratee(__ax4_iter_155))
+			for (_tmp_ in __ax4_iter_155) {
 				_loc1_ = _tmp_;
 				resetFriendSlotUpNavigation(_loc1_.friendPicButton);
 			}
@@ -784,9 +784,9 @@ class UILeaderboard {
 
 	public function callStopOnPopupTimeToLiveTask(event:MouseEvent = null) {
 		var _loc2_:LeaderboardFriendSlot;
-		final __ax4_iter_150 = mFriendSlots;
-		if (checkNullIteratee(__ax4_iter_150))
-			for (_tmp_ in __ax4_iter_150) {
+		final __ax4_iter_156 = mFriendSlots;
+		if (checkNullIteratee(__ax4_iter_156))
+			for (_tmp_ in __ax4_iter_156) {
 				_loc2_ = _tmp_;
 				_loc2_.stopPopupTimeToLiveTask();
 			}
@@ -796,9 +796,9 @@ class UILeaderboard {
 		initialized = false;
 		mDBFacade = null;
 		var _loc2_:LeaderboardFriendSlot;
-		final __ax4_iter_151 = mFriendSlots;
-		if (checkNullIteratee(__ax4_iter_151))
-			for (_tmp_ in __ax4_iter_151) {
+		final __ax4_iter_157 = mFriendSlots;
+		if (checkNullIteratee(__ax4_iter_157))
+			for (_tmp_ in __ax4_iter_157) {
 				_loc2_ = _tmp_;
 				_loc2_.destroy();
 				_loc2_ = null;
@@ -816,16 +816,16 @@ class UILeaderboard {
 		}
 		mAlertRenderer = null;
 		var _loc3_:FriendInfo;
-		final __ax4_iter_152 = mOnlineFriends;
-		if (checkNullIteratee(__ax4_iter_152))
-			for (_tmp_ in __ax4_iter_152) {
+		final __ax4_iter_158 = mOnlineFriends;
+		if (checkNullIteratee(__ax4_iter_158))
+			for (_tmp_ in __ax4_iter_158) {
 				_loc3_ = _tmp_;
 				_loc3_ = null;
 			}
 		var _loc1_:FriendInfo;
-		final __ax4_iter_153 = mOfflineFriends;
-		if (checkNullIteratee(__ax4_iter_153))
-			for (_tmp_ in __ax4_iter_153) {
+		final __ax4_iter_159 = mOfflineFriends;
+		if (checkNullIteratee(__ax4_iter_159))
+			for (_tmp_ in __ax4_iter_159) {
 				_loc1_ = _tmp_;
 				_loc1_ = null;
 			}

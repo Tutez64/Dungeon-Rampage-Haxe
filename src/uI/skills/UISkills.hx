@@ -543,23 +543,21 @@ class UISkills {
 		var _loc3_ = 0;
 		var _loc1_ = mDBFacade.gameMaster.Offers;
 		var _loc4_:GMHero;
-		final __ax4_iter_547 = mDBFacade.gameMaster.Heroes;
-		if (checkNullIteratee(__ax4_iter_547))
-			for (_tmp_ in __ax4_iter_547) {
+		final __ax4_iter_555 = mDBFacade.gameMaster.Heroes;
+		if (checkNullIteratee(__ax4_iter_555))
+			for (_tmp_ in __ax4_iter_555) {
 				_loc4_ = _tmp_;
-				if (!(_loc4_.Hidden && !mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false))) {
-					mHeroIds.push(_loc4_.Id);
-					_loc3_ = 0;
-					while (_loc3_ < _loc1_.length) {
-						_loc2_ = _loc1_[_loc3_];
-						if (_loc2_.Tab == "HERO" && _loc2_.Location == "STORE" && !_loc2_.IsBundle && _loc2_.SaleTargetOffer == null && !_loc2_.IsCoinAltOffer) {
-							if (_loc2_.Details[0].HeroId == _loc4_.Id) {
-								mHeroOffers.add(_loc4_.Id, _loc2_);
-								break;
-							}
+				mHeroIds.push(_loc4_.Id);
+				_loc3_ = 0;
+				while (_loc3_ < _loc1_.length) {
+					_loc2_ = _loc1_[_loc3_];
+					if (_loc2_.Tab == "HERO" && _loc2_.Location == "STORE" && !_loc2_.IsBundle && _loc2_.SaleTargetOffer == null && !_loc2_.IsCoinAltOffer) {
+						if (_loc2_.Details[0].HeroId == _loc4_.Id) {
+							mHeroOffers.add(_loc4_.Id, _loc2_);
+							break;
 						}
-						_loc3_++;
 					}
+					_loc3_++;
 				}
 			}
 		ASCompat.ASVector.sort(mHeroIds, heroIdSort);

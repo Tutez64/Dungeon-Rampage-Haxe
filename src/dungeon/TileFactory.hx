@@ -1,6 +1,7 @@
 package dungeon;
 
 import brain.logger.Logger;
+import brain.render.RendererFactorySelector;
 import brain.utils.MemoryTracker;
 import collections.Map;
 import distributedObjects.DistributedDungeonFloor;
@@ -36,12 +37,9 @@ class TileFactory {
 
 	var mTileLibraryJson:ASObject;
 
-	var mNpcForceFlashByTilePosition:Map;
-
 	public function new(facade:DBFacade, libraryJson:Array<ASAny>, tileLibraryJson:ASObject) {
 		mDBFacade = facade;
 		mTileLibraryJson = tileLibraryJson;
-		mNpcForceFlashByTilePosition = new Map();
 		loadTileLibrary();
 		loadTileTriggersAndTriggerables();
 		mPropFactory = new PropFactory(mDBFacade, libraryJson);
@@ -56,7 +54,6 @@ class TileFactory {
 		mStarlingViewFactory.destroy();
 		mStarlingViewFactory = null;
 		mFactoriesReady = null;
-		mNpcForceFlashByTilePosition = null;
 		mTriggerToTriggerable.clear();
 		mTriggerToTriggerable = null;
 		mTriggerableEventsById.clear();
@@ -127,21 +124,21 @@ class TileFactory {
 		addToGrid(_loc8_);
 		tileInitialized(_loc8_);
 		buildBackground(_loc7_.LEBackground, _loc8_, distributedDungeonFloor);
-		final __ax4_iter_456:ASAny = _loc7_.LEObjects;
-		if (checkNullIteratee(__ax4_iter_456))
-			for (_tmp_ in __ax4_iter_456) {
+		final __ax4_iter_464:ASAny = _loc7_.LEObjects;
+		if (checkNullIteratee(__ax4_iter_464))
+			for (_tmp_ in __ax4_iter_464) {
 				_loc6_ = _tmp_;
 				buildingProp(_loc6_, _loc8_, distributedDungeonFloor);
 			}
-		final __ax4_iter_457:ASAny = _loc7_.LETriggers;
-		if (checkNullIteratee(__ax4_iter_457))
-			for (_tmp_ in __ax4_iter_457) {
+		final __ax4_iter_465:ASAny = _loc7_.LETriggers;
+		if (checkNullIteratee(__ax4_iter_465))
+			for (_tmp_ in __ax4_iter_465) {
 				_loc6_ = _tmp_;
 				buildingProp(_loc6_, _loc8_, distributedDungeonFloor);
 			}
-		final __ax4_iter_458 = mLocalProximityTriggers;
-		if (checkNullIteratee(__ax4_iter_458))
-			for (_tmp_ in __ax4_iter_458) {
+		final __ax4_iter_466 = mLocalProximityTriggers;
+		if (checkNullIteratee(__ax4_iter_466))
+			for (_tmp_ in __ax4_iter_466) {
 				_loc6_ = _tmp_;
 				analyzeLocalProximityTrigger(_loc6_, _loc8_, distributedDungeonFloor);
 			}
@@ -153,11 +150,8 @@ class TileFactory {
 			case "LEProp":
 				buildProp(propJsonObj, tile, distributedDungeonFloor);
 
-			case "LEHeroSpawnProp" | "LENPCGenerator" | "LECollectable" | "LETriggerGate" | "LETriggerableCamera" | "LENPCGeneratorWithAllSpawnsDeadTrigger":
-				tile.ignoredAProp();
-
-			case "LENPC":
-				recordNpcForceFlash(propJsonObj, tile.position);
+			case "LEHeroSpawnProp" | "LENPCGenerator" | "LECollectable" | "LETriggerGate" | "LETriggerableCamera" | "LENPCGeneratorWithAllSpawnsDeadTrigger" |
+				"LENPC":
 				tile.ignoredAProp();
 
 			case "LETriggerable":
@@ -201,80 +195,46 @@ class TileFactory {
 		}
 	}
 
-	function recordNpcForceFlash(npcJsonObj:ASObject, tilePosition:Vector3D) {
-		var _loc4_ = tilePosition.x + "," + tilePosition.y;
-		var _loc3_:Array<ASAny> = ASCompat.dynamicAs(mNpcForceFlashByTilePosition.itemFor(_loc4_), Array);
-		if (_loc3_ == null) {
-			_loc3_ = [];
-			mNpcForceFlashByTilePosition.add(_loc4_, _loc3_);
-		}
-		_loc3_.push({
-			"constant": npcJsonObj.constant,
-			"x": npcJsonObj.x,
-			"y": npcJsonObj.y,
-			"forceFlash": npcJsonObj.forceFlash == true
-		});
-	}
-
-	public function getForceFlashForNpc(constant:String, tilePosition:Vector3D, localX:Float, localY:Float):Bool {
-		var _loc7_ = tilePosition.x + "," + tilePosition.y;
-		var _loc6_:Array<ASAny> = ASCompat.dynamicAs(mNpcForceFlashByTilePosition.itemFor(_loc7_), Array);
-		if (_loc6_ == null) {
-			return false;
-		}
-		var _loc5_:ASObject;
-		if (checkNullIteratee(_loc6_))
-			for (_tmp_ in _loc6_) {
-				_loc5_ = _tmp_;
-				if (_loc5_.constant == constant
-					&& Math.abs(ASCompat.toNumberField(_loc5_, "x") - localX) < 0.5
-					&& Math.abs(ASCompat.toNumberField(_loc5_, "y") - localY) < 0.5) {
-					return _loc5_.forceFlash == true;
-				}
-			}
-		return false;
-	}
-
 	function buildBackground(propJsonObj:ASObject, tile:Tile, distributedDungeonFloor:DistributedDungeonFloor) {
-		var _loc6_:Float;
-		var _loc10_ = Math.NaN;
-		var _loc11_ = Math.NaN;
-		var _loc5_ = Math.NaN;
-		var _loc8_ = Math.NaN;
-		var _loc9_:Prop = null;
-		var _loc4_ = Prop.validatePropConstant(propJsonObj, mDBFacade);
-		if (!_loc4_) {
+		var selector:RendererFactorySelector;
+		var backendType:String;
+		var x:Float;
+		var y:Float;
+		var scaleY:Float;
+		var scaleX:Float;
+		var rotation:Float;
+		var valid = Prop.validatePropConstant(propJsonObj, mDBFacade);
+		if (!valid) {
 			Logger.warn("invalid background constant: " + Std.string(propJsonObj.constant));
 			return;
 		}
-		var _loc12_ = mDBFacade.rendererFactorySelector;
-		var _loc7_ = _loc12_.getLayerBackend(5);
-		if (_loc7_ == "starling" && _loc12_.starlingFactory != null && _loc12_.starlingFactory.backend.isReady) {
-			_loc10_ = ASCompat.toNumber(tile.position.x + (propJsonObj.x ?? 0));
-			_loc11_ = ASCompat.toNumber(tile.position.y + (propJsonObj.y ?? 0));
-			_loc5_ = 1.0022222222222221;
-			_loc6_ = 1.0022222222222221;
-			_loc8_ = 0;
-			if (ASCompat.toBool(propJsonObj.flip)) {
-				_loc5_ = -_loc5_;
-			}
-			if (ASCompat.toBool(propJsonObj.rotation)) {
-				_loc8_ = ASCompat.toNumber(propJsonObj.rotation);
-			}
-			starlingViewFactory.buildViewFromAsset(propJsonObj.constant, _loc10_, _loc11_, _loc5_, _loc6_, _loc8_, tile.isOnStage, tile.isFiller());
-			tile.addBackgroundNavCollisions(propJsonObj, mPropFactory.getNavCollisionJson(propJsonObj.constant), distributedDungeonFloor.box2DWorld);
-		} else {
+		tile.addBackgroundNavCollisions(propJsonObj, mPropFactory.getNavCollisionJson(propJsonObj.constant), distributedDungeonFloor.box2DWorld);
+		selector = mDBFacade.rendererFactorySelector;
+		backendType = selector.getLayerBackend(5);
+		if (backendType != "starling" || selector.starlingFactory == null || !selector.starlingFactory.backend.isReady) {
 			SwfFallbackDebug.report(mDBFacade, "TILE", propJsonObj.constant, null,
-				"ground layer backend is \'"
-				+ _loc7_
+				"nothing drawn: ground layer backend is \'"
+				+ backendType
 				+ "\'"
 				+
-				(_loc12_.starlingFactory == null ? " (no Starling factory)" : (!_loc12_.starlingFactory.backend.isReady ? " (Starling backend not ready)" : "")));
-			_loc9_ = Prop.parseFromTileJson(propJsonObj, tile, mDBFacade);
-			_loc9_.view.root.scaleX = _loc9_.view.root.scaleY = 1.0022222222222221;
-			_loc9_.layer = 5;
-			_loc9_.distributedDungeonFloor = distributedDungeonFloor;
-			tile.background = _loc9_;
+				(selector.starlingFactory == null ? " (no Starling factory)" : (!selector.starlingFactory.backend.isReady ? " (Starling backend not ready)" : "")),
+				true);
+			return;
 		}
+		x = ASCompat.toNumber(tile.position.x + (propJsonObj.x ?? 0));
+		y = ASCompat.toNumber(tile.position.y + (propJsonObj.y ?? 0));
+		scaleX = 1.0022222222222221;
+		scaleY = 1.0022222222222221;
+		rotation = 0;
+		if (ASCompat.toBool(propJsonObj.flip)) {
+			scaleX = -scaleX;
+		}
+		if (ASCompat.toBool(propJsonObj.rotation)) {
+			rotation = ASCompat.toNumber(propJsonObj.rotation);
+		}
+		starlingViewFactory.buildViewFromAsset(propJsonObj.constant, x, y, scaleX, scaleY, rotation, tile.isOnStage, tile.isFiller(),
+			function(param1:starling.StarlingView) {
+				tile.backgroundView = param1;
+			});
 	}
 }

@@ -4,6 +4,7 @@ import brain.event.EventListeners;
 import brain.facade.Facade;
 import brain.logger.Logger;
 import brain.utils.MemoryTracker;
+import flash.display.DisplayObject;
 import flash.events.Event;
 import flash.events.KeyboardEvent;
 import flash.events.MouseEvent;
@@ -26,6 +27,8 @@ class InputManager {
 	var mNumberOfKeysReleased:Int = 0;
 
 	var mMouseWheelDelta:Int = 0;
+
+	var mMouseWheelOwners:Vector<DisplayObject> = new Vector();
 
 	public var lastKey:Int = 0;
 
@@ -199,8 +202,36 @@ class InputManager {
 		}
 	}
 
+	public function addMouseWheelOwner(owner:DisplayObject) {
+		if (owner != null && mMouseWheelOwners.indexOf(owner) < 0) {
+			mMouseWheelOwners.push(owner);
+		}
+	}
+
+	public function removeMouseWheelOwner(owner:DisplayObject) {
+		var _loc2_ = mMouseWheelOwners.indexOf(owner);
+		if (_loc2_ >= 0) {
+			mMouseWheelOwners.splice(_loc2_, (1 : UInt));
+		}
+	}
+
+	function isOverMouseWheelOwner(target:DisplayObject):Bool {
+		var _loc2_:DisplayObject = null;
+		if (mMouseWheelOwners.length == 0) {
+			return false;
+		}
+		_loc2_ = target;
+		while (_loc2_ != null) {
+			if (mMouseWheelOwners.indexOf(_loc2_) >= 0) {
+				return true;
+			}
+			_loc2_ = _loc2_.parent;
+		}
+		return false;
+	}
+
 	function onMouseWheel(e:MouseEvent) {
-		if (!disableInputs) {
+		if (!disableInputs && !isOverMouseWheelOwner(ASCompat.dynamicAs(e.target, DisplayObject))) {
 			mouseWheel = true;
 			mMouseWheelDelta = e.delta;
 		}

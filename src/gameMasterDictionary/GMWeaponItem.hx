@@ -112,6 +112,8 @@ class GMWeaponItem extends GMInventoryBase {
 
 	public var HoldDescription:String;
 
+	public var Hidden:Bool = false;
+
 	public var DoNotDrop:Bool = false;
 
 	public var ControllerTimeTillEnd:Float = Math.NaN;
@@ -132,6 +134,7 @@ class GMWeaponItem extends GMInventoryBase {
 		ClassType = jsonAsset.ClassType;
 		MasterType = jsonAsset.Mastertype;
 		DoNotDrop = ASCompat.toBool(jsonAsset.DoNotDrop);
+		Hidden = jsonAsset.Hidden == true;
 		Power = (ASCompat.toInt(jsonAsset.Power) : UInt);
 		Speed = ASCompat.toNumber(jsonAsset.Speed);
 		ScalingFactor = ASCompat.toNumber(jsonAsset.ScalingFactor);

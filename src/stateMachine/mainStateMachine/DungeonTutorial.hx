@@ -59,6 +59,8 @@ class DungeonTutorial {
 
 	static inline final TUTORIAL_SWF = "Resources/Art2D/UI/db_UI_screens.swf";
 
+	static inline final DOOBERS_SWF = "Resources/Art2D/UI/db_UI_doobers.swf";
+
 	static inline final CARD_SCALE:Float = 1;
 
 	static inline final LOOT_CARD_SCALE:Float = 1.1764705882352942;
@@ -354,13 +356,13 @@ class DungeonTutorial {
 
 	function getAttackGlyphFilePaths():Array<ASAny> {
 		var _loc1_:Array<ASAny> = [];
-		if (!mDBFacade.steamInputManager.isSteamInputReady) {
+		if (!mDBFacade.steamInputManager.wantsControllerPrompts) {
 			return _loc1_;
 		}
 		var _loc2_:String;
-		final __ax4_iter_129 = ATTACK_ACTIONS;
-		if (checkNullIteratee(__ax4_iter_129))
-			for (_tmp_ in __ax4_iter_129) {
+		final __ax4_iter_135 = ATTACK_ACTIONS;
+		if (checkNullIteratee(__ax4_iter_135))
+			for (_tmp_ in __ax4_iter_135) {
 				_loc2_ = _tmp_;
 				_loc1_.push(mDBFacade.steamInputManager.getGlyphFilePathForAction(_loc2_));
 			}
@@ -723,7 +725,7 @@ class DungeonTutorial {
 				ASCompat.setProperty((mLootSharingPopup : ASAny).check, "visible", false);
 				mLootSharingCloseButton = new UIButton(mDBFacade, ASCompat.coerce((mLootSharingPopup : ASAny).close, flash.display.MovieClip));
 				mLootSharingCloseButton.releaseCallback = finishLootSharingTutorial;
-				mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/Doobers/db_items_doobers.swf"),
+				mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_doobers.swf"),
 					function(param1:brain.assetRepository.SwfAsset) {
 						var xpStar:MovieClip;
 						var dbStar:MovieClip;
@@ -794,6 +796,10 @@ class DungeonTutorial {
 		}
 		mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_screens.swf"),
 			function(param1:brain.assetRepository.SwfAsset) {
+				var destXCaseRight:Float;
+				var destXCaseLeft:Float;
+				var destX:Float;
+				var destY:Float;
 				var swfAsset = param1;
 				var popupClass = swfAsset.getClass(className);
 				if (popupClass == null) {
@@ -807,40 +813,32 @@ class DungeonTutorial {
 					mLogicalWorkComponent.clear();
 					finishSuperWeakTutorial(className, isRight);
 				};
-				mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/Doobers/db_items_doobers.swf"),
-					function(param1:brain.assetRepository.SwfAsset) {
-						var destXCaseRight:Float;
-						var destXCaseLeft:Float;
-						var destX:Float;
-						var destY:Float;
-						var swfAsset2 = param1;
-						mSceneGraphComponent.addChild(mSuperWeakPopup, (105 : UInt));
-						destXCaseRight = mDBFacade.viewWidth - mSuperWeakPopup.width / 1.6;
-						destXCaseLeft = mSuperWeakPopup.width / 3;
-						destX = isRight ? destXCaseRight : destXCaseLeft;
-						destY = mDBFacade.viewHeight * 0.5;
-						mSuperWeakPopup.x = destX;
-						mSuperWeakPopup.y = destY;
-						mDBFacade.mTween.createTimeline({
-							"tweens": [
-								mDBFacade.mTween.tweenMaxTo(mSuperWeakPopup, 0.3333333333333333, {
-									"x": destX + 20,
-									"y": destY
-								}),
-								mDBFacade.mTween.tweenMaxTo(mSuperWeakPopup, 0.08333333333333333, {
-									"x": destX,
-									"y": destY
-								})
-							],
-							"align": "sequence"
-						});
-						mLogicalWorkComponent.clear();
-						mLogicalWorkComponent.doLater(5, function(param1:GameClock) {
-							if (!mSuperWeakTutorialDone) {
-								finishSuperWeakTutorial(className, isRight);
-							}
-						});
-					});
+				mSceneGraphComponent.addChild(mSuperWeakPopup, (105 : UInt));
+				destXCaseRight = mDBFacade.viewWidth - mSuperWeakPopup.width / 1.6;
+				destXCaseLeft = mSuperWeakPopup.width / 3;
+				destX = isRight ? destXCaseRight : destXCaseLeft;
+				destY = mDBFacade.viewHeight * 0.5;
+				mSuperWeakPopup.x = destX;
+				mSuperWeakPopup.y = destY;
+				mDBFacade.mTween.createTimeline({
+					"tweens": [
+						mDBFacade.mTween.tweenMaxTo(mSuperWeakPopup, 0.3333333333333333, {
+							"x": destX + 20,
+							"y": destY
+						}),
+						mDBFacade.mTween.tweenMaxTo(mSuperWeakPopup, 0.08333333333333333, {
+							"x": destX,
+							"y": destY
+						})
+					],
+					"align": "sequence"
+				});
+				mLogicalWorkComponent.clear();
+				mLogicalWorkComponent.doLater(5, function(param1:GameClock) {
+					if (!mSuperWeakTutorialDone) {
+						finishSuperWeakTutorial(className, isRight);
+					}
+				});
 			});
 	}
 
@@ -1230,8 +1228,8 @@ class DungeonTutorial {
 				Locale.setText(ASCompat.coerce((mBusterPopup : ASAny).title, flash.text.TextField), "TUTORIAL_BUSTER_TITLE");
 				ASCompat.setProperty((mBusterPopup : ASAny).check, "visible", false);
 				showControllerPrompts(mBusterPopup,
-					mDBFacade.steamInputManager.isSteamInputReady ? [mDBFacade.steamInputManager.getGlyphFilePathForAction("use_dungeon_buster")] : [], 56,
-					false);
+					mDBFacade.steamInputManager.wantsControllerPrompts ? [mDBFacade.steamInputManager.getGlyphFilePathForAction("use_dungeon_buster")] : [],
+					56, false);
 				mBusterCloseButton = new UIButton(mDBFacade, ASCompat.coerce((mBusterPopup : ASAny).close, flash.display.MovieClip));
 				mBusterCloseButton.releaseCallback = finishBusterTutorial;
 				mSceneGraphComponent.addChild(mBusterPopup, (105 : UInt));

@@ -30,6 +30,8 @@ class TownStateMachine extends StateMachine {
 
 	var mMapSwfAsset:SwfAsset;
 
+	var mMainMenuSwfAsset:SwfAsset;
+
 	var mHomeState:HomeState;
 
 	var mInventoryState:InventoryTownSubState;
@@ -85,14 +87,16 @@ class TownStateMachine extends StateMachine {
 		mUILeaderboard = null;
 		mMapSwfAsset = null;
 		mTownSwfAsset = null;
+		mMainMenuSwfAsset = null;
 		mCreditsState = null;
 		mDBFacade = null;
 		super.destroy();
 	}
 
-	public function setSwfs(townAsset:SwfAsset, mapSwf:SwfAsset) {
+	public function setSwfs(townAsset:SwfAsset, mapSwf:SwfAsset, mainMenuSwf:SwfAsset) {
 		mTownSwfAsset = townAsset;
 		mMapSwfAsset = mapSwf;
+		mMainMenuSwfAsset = mainMenuSwf;
 		setMovieClipsOnStates();
 	}
 
@@ -110,7 +114,7 @@ class TownStateMachine extends StateMachine {
 
 	function setMovieClipsOnStates() {
 		var _loc3_:Dynamic = null;
-		var _loc7_ = mTownSwfAsset.getClass("UI_town_home");
+		var _loc7_ = mMainMenuSwfAsset.getClass("UI_town_home");
 		mHomeState.rootMovieClip = ASCompat.dynamicAs(ASCompat.createInstance(_loc7_, []), MovieClip);
 		var _loc4_ = mTownSwfAsset.getClass("UI_town_tavern");
 		mTavernState.rootMovieClip = ASCompat.dynamicAs(ASCompat.createInstance(_loc4_, []), MovieClip);

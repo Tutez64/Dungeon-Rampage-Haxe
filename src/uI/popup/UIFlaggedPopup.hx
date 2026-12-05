@@ -4,10 +4,15 @@ import brain.assetRepository.SwfAsset;
 import brain.logger.Logger;
 import facade.DBFacade;
 import facade.Locale;
+import gameMasterDictionary.GMOffer;
 import flash.net.URLRequest;
 import flash.text.TextFormat;
 
 class UIFlaggedPopup extends DBUITwoButtonPopup {
+	public static inline final ACKNOWLEDGED_ATTRIBUTE = "seenFlaggedPopup";
+
+	var mRestrictionSignature:String;
+
 	public function new(dbFacade:DBFacade, isFlaggedDueToFamilySharingOwnerIsFlag:Bool, isFlaggedDueToFamilySharingOwnerName:String,
 			isFlaggedUntilAfterDate:String) {
 		var _loc7_:String = null;
@@ -16,6 +21,7 @@ class UIFlaggedPopup extends DBUITwoButtonPopup {
 		var _loc8_:ASFunction = null;
 		var _loc10_:String = null;
 		var _loc6_:ASFunction = null;
+		mRestrictionSignature = restrictionSignature(true, isFlaggedDueToFamilySharingOwnerIsFlag, isFlaggedUntilAfterDate);
 		if (isFlaggedDueToFamilySharingOwnerIsFlag) {
 			_loc7_ = Locale.getString("FLAGGED_POPUP_TITLE");
 			_loc9_ = Locale.getString("FLAGGED_POPUP_MESSAGE_FAMILY_SHARING_OWNER") + "" + isFlaggedDueToFamilySharingOwnerName;
@@ -41,6 +47,27 @@ class UIFlaggedPopup extends DBUITwoButtonPopup {
 		super(dbFacade, "ACCOUNT_FLAGGED_POPUP", _loc7_, _loc9_, _loc5_, _loc8_, _loc10_, _loc6_);
 	}
 
+	public static function restrictionSignature(isFlagged:Bool, isFlaggedDueToFamilySharingOwnerIsFlag:Bool, isFlaggedUntilAfterDate:String):String {
+		if (!isFlagged) {
+			return "";
+		}
+		if (isFlaggedDueToFamilySharingOwnerIsFlag) {
+			return "owner";
+		}
+		if (isFlaggedUntilAfterDate != "" && isFlaggedUntilAfterDate != null) {
+			return "until:" + isFlaggedUntilAfterDate;
+		}
+		return "indefinite";
+	}
+
+	public static function shouldShow(currentSignature:String, acknowledgedSignature:String):Bool {
+		return currentSignature != "" && currentSignature != acknowledgedSignature;
+	}
+
+	public static function shouldClearAcknowledgement(currentSignature:String, acknowledgedSignature:String):Bool {
+		return currentSignature == "" && acknowledgedSignature != null && acknowledgedSignature != "";
+	}
+
 	function readGameRules() {
 		var _loc2_:URLRequest = null;
 		var _loc1_ = mDBFacade.mSteamworks.isOverlayEnabled();
@@ -57,6 +84,15 @@ class UIFlaggedPopup extends DBUITwoButtonPopup {
 
 	function closePopupAction() {
 		this.destroy();
+	}
+
+	override function close(callback:ASFunction, offer:GMOffer = null) {
+		if (mDBFacade != null
+			&& mDBFacade.dbAccountInfo != null
+			&& mDBFacade.dbAccountInfo.getAttribute("seenFlaggedPopup") != mRestrictionSignature) {
+			mDBFacade.dbAccountInfo.alterAttribute("seenFlaggedPopup", mRestrictionSignature);
+		}
+		super.close(callback, offer);
 	}
 
 	override function setupUI(swfAsset:SwfAsset, titleText:String, content:ASAny, allowClose:Bool, closeCallback:ASFunction) {

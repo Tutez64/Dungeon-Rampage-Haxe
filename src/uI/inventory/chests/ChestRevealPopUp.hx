@@ -270,7 +270,7 @@ class ChestRevealPopUp extends DBUIPopup {
 	}
 
 	public function updateRevealLoot(details:ASAny) {
-		var __ax4_iter_437:Vector<GMOfferDetail>;
+		var __ax4_iter_448:Vector<GMOfferDetail>;
 		var offerId:UInt = 0;
 		var weaponId:UInt = 0;
 		var swfPath:String = null;
@@ -338,9 +338,9 @@ class ChestRevealPopUp extends DBUIPopup {
 				mItemType = (2 : UInt);
 				mRevealedItemId = offerId;
 			} else if (mRevealedGMOffer.Details != null && mRevealedGMOffer.Details.length > 0) {
-				__ax4_iter_437 = mRevealedGMOffer.Details;
-				if (checkNullIteratee(__ax4_iter_437))
-					for (_tmp_ in __ax4_iter_437) {
+				__ax4_iter_448 = mRevealedGMOffer.Details;
+				if (checkNullIteratee(__ax4_iter_448))
+					for (_tmp_ in __ax4_iter_448) {
 						offerDetail = _tmp_;
 						if (offerDetail.StackableId != 0) {
 							gmStackable = ASCompat.coerce(mDBFacade.gameMaster.stackableById.itemFor(offerDetail.StackableId),
@@ -549,11 +549,11 @@ class ChestRevealPopUp extends DBUIPopup {
 					.getChildByName("star"
 					+ Std.string(j)),
 					flash.display.MovieClip);
-				defenseStarMC = ASCompat.coerce(cast((mItemInfoCardMC : ASAny).pet_stats.pet_stats_power, flash.display.DisplayObjectContainer)
+				defenseStarMC = ASCompat.coerce(cast((mItemInfoCardMC : ASAny).pet_stats.pet_stats_defense, flash.display.DisplayObjectContainer)
 					.getChildByName("star"
 					+ Std.string(j)),
 					flash.display.MovieClip);
-				speedStarMC = ASCompat.coerce(cast((mItemInfoCardMC : ASAny).pet_stats.pet_stats_power, flash.display.DisplayObjectContainer)
+				speedStarMC = ASCompat.coerce(cast((mItemInfoCardMC : ASAny).pet_stats.pet_stats_speed, flash.display.DisplayObjectContainer)
 					.getChildByName("star"
 					+ Std.string(j)),
 					flash.display.MovieClip);
@@ -780,7 +780,7 @@ class ChestRevealPopUp extends DBUIPopup {
 
 	override public function destroy() {
 		var _loc1_:UIModifier;
-		var __ax4_iter_438:Vector<UIModifier>;
+		var __ax4_iter_449:Vector<UIModifier>;
 		if (mDBFacade == null) {
 			return;
 		}
@@ -794,9 +794,9 @@ class ChestRevealPopUp extends DBUIPopup {
 		mHoldTooltip = null;
 		mHoldIcon = null;
 		if (mModifiersList.length > 0) {
-			__ax4_iter_438 = mModifiersList;
-			if (checkNullIteratee(__ax4_iter_438))
-				for (_tmp_ in __ax4_iter_438) {
+			__ax4_iter_449 = mModifiersList;
+			if (checkNullIteratee(__ax4_iter_449))
+				for (_tmp_ in __ax4_iter_449) {
 					_loc1_ = _tmp_;
 					_loc1_.destroy();
 				}

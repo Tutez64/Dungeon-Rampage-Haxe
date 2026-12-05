@@ -119,9 +119,9 @@ class BitmapFont implements ITextCompositor {
 			_type = "standard";
 		}
 		var _loc11_:compat.XML;
-		final __ax4_iter_126 = fontXml.child("chars").child("char");
-		if (checkNullIteratee(__ax4_iter_126))
-			for (_tmp_ in __ax4_iter_126) {
+		final __ax4_iter_132 = fontXml.child("chars").child("char");
+		if (checkNullIteratee(__ax4_iter_132))
+			for (_tmp_ in __ax4_iter_132) {
 				_loc11_ = _tmp_;
 				_loc14_ = ASCompat.parseInt(_loc11_.attribute("id"));
 				_loc4_ = Std.parseFloat(_loc11_.attribute("xoffset")) / _loc6_;
@@ -137,9 +137,9 @@ class BitmapFont implements ITextCompositor {
 				addChar(_loc14_, _loc8_);
 			}
 		var _loc12_:compat.XML;
-		final __ax4_iter_127 = fontXml.child("kernings").child("kerning");
-		if (checkNullIteratee(__ax4_iter_127))
-			for (_tmp_ in __ax4_iter_127) {
+		final __ax4_iter_133 = fontXml.child("kernings").child("kerning");
+		if (checkNullIteratee(__ax4_iter_133))
+			for (_tmp_ in __ax4_iter_133) {
 				_loc12_ = _tmp_;
 				_loc16_ = ASCompat.parseInt(_loc12_.attribute("first"));
 				_loc10_ = ASCompat.parseInt(_loc12_.attribute("second"));
@@ -163,9 +163,9 @@ class BitmapFont implements ITextCompositor {
 			out = new Vector<Int>((0 : UInt));
 		}
 		var _loc2_:ASAny;
-		final __ax4_iter_128 = _chars;
-		if (checkNullIteratee(__ax4_iter_128))
-			for (_tmp_ in __ax4_iter_128.keys()) {
+		final __ax4_iter_134 = _chars;
+		if (checkNullIteratee(__ax4_iter_134))
+			for (_tmp_ in __ax4_iter_134.keys()) {
 				_loc2_ = _tmp_;
 				out[out.length] = ASCompat.toInt(_loc2_);
 			}

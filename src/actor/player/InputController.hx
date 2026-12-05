@@ -82,7 +82,7 @@ class InputController {
 			return;
 		}
 		var _loc3_:Float = mDBFacade.inputManager.mouseWheelDelta;
-		if (_loc3_ != 0) {
+		if (_loc3_ != 0 && !isMenuOpen()) {
 			_loc5_ = _loc3_ > 0;
 			mHeroGameObject.PlayerAttack.scrollWeapons(_loc5_);
 		}
@@ -108,6 +108,10 @@ class InputController {
 		if (canMoveR(mInputType) && (_loc4_.x != 0 || _loc4_.y != 0)) {
 			mHeroGameObject.heading = _loc2_;
 		}
+	}
+
+	function isMenuOpen():Bool {
+		return mDBFacade.menuNavigationController != null && mDBFacade.menuNavigationController.layerDepth > 0;
 	}
 
 	function holdStill() {

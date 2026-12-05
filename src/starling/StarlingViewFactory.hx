@@ -7,15 +7,13 @@ import brain.starling.*;
 import collections.Map;
 import facade.DBFacade;
 import gameMasterDictionary.GMProp;
-import flash.display.BitmapData;
-import flash.display.DisplayObject;
-import flash.display.MovieClip;
-import flash.geom.Matrix;
 import starling.display.Image;
 import starling.extensions.animate.Animation;
 import starling.textures.Texture;
 
 class StarlingViewFactory {
+	static inline final DEFAULT_TARGET_LAYER = -1;
+
 	var mFacade:DBFacade;
 
 	var mAssetLoadingComponent:AssetLoadingComponent;
@@ -73,45 +71,36 @@ class StarlingViewFactory {
 	}
 
 	public function buildViewFromAsset(inMovieClipKey:String, inX:Float, inY:Float, inScaleX:Float, inScaleY:Float, inRotation:Float, inIsOnStage:Bool,
-			inIsFiller:Bool = false) {
-		var swfPath:String;
+			inIsFiller:Bool = false, inOnPlaced:ASFunction = null) {
+		var atlasPath:String;
 		var assetClassName:String;
 		var gmProp = ASCompat.dynamicAs(mFacade.gameMaster.propByConstant.itemFor(inMovieClipKey), GMProp);
 		if (gmProp == null) {
 			Logger.warn("createProp constant not found in GM data: " + inMovieClipKey);
 			return;
 		}
-		swfPath = DBFacade.buildFullDownloadPath(gmProp.SwfFilepath);
+		atlasPath = DBFacade.buildFullDownloadPath(gmProp.AtlasPath);
 		assetClassName = gmProp.AssetClassName;
-		assetLoadingComponent.queueStarlingAssetsForPath(swfPath, function() {
+		assetLoadingComponent.queueStarlingAssetsForPath(atlasPath, function() {
 			if (mDisposed || mAssetLoadingComponent == null) {
 				return;
 			}
-			var _loc1_ = mAssetLoadingComponent.getTextureFromAssetManager(assetClassName, StarlingAssetMapper.getBiomeKeyFromPath(swfPath));
-			if (_loc1_ == null) {
-				SwfFallbackDebug.report(mFacade, "TILE", inMovieClipKey + " (" + assetClassName + ")", swfPath,
-					"no Starling texture for tile background in the floor biome atlas");
-				loadSwfAsset(swfPath, assetClassName, inMovieClipKey, inX, inY, inScaleX, inScaleY, inRotation, inIsOnStage, inIsFiller);
-			} else {
-				placeBackground(onTextureAssetLoaded(_loc1_, inMovieClipKey, inX, inY, inScaleX, inScaleY, inRotation, inIsOnStage, 5, "none"), inIsFiller);
+			var _loc2_ = mAssetLoadingComponent.getTextureFromAssetManager(assetClassName, StarlingAssetMapper.getBiomeKeyFromPath(atlasPath));
+			if (_loc2_ == null) {
+				SwfFallbackDebug.report(mFacade, "TILE", inMovieClipKey + " (" + assetClassName + ")", atlasPath,
+					"nothing drawn: no Starling texture for tile background in the floor biome atlas", true);
+				return;
+			}
+			var _loc1_ = onTextureAssetLoaded(_loc2_, inMovieClipKey, inX, inY, inScaleX, inScaleY, inRotation, inIsOnStage, 5, "none");
+			placeBackground(_loc1_, inIsFiller);
+			if (inOnPlaced != null) {
+				inOnPlaced(_loc1_);
 			}
 		}, true);
 	}
 
-	function loadSwfAsset(swfPath:String, assetClassName:String, inMovieClipKey:String, inX:Float, inY:Float, inScaleX:Float, inScaleY:Float,
-			inRotation:Float, inIsOnStage:Bool, inIsFiller:Bool) {
-		mAssetLoadingComponent.getSwfAsset(swfPath, function(param1:brain.assetRepository.SwfAsset) {
-			if (mDisposed) {
-				return;
-			}
-			var _loc2_ = param1.getClass(assetClassName);
-			var _loc3_ = ASCompat.dynamicAs(ASCompat.createInstance(_loc2_, []), MovieClip);
-			placeBackground(onAssetLoaded(_loc3_, inMovieClipKey, inX, inY, inScaleX, inScaleY, inRotation, inIsOnStage), inIsFiller);
-		});
-	}
-
 	public function onTextureAssetLoaded(inTexture:Texture, inMovieClipKey:String, inX:Float, inY:Float, inScaleX:Float, inScaleY:Float, inRotation:Float,
-			inIsOnStage:Bool, inTargetLayer:Int = 10, inBlendMode:String = null):StarlingView {
+			inIsOnStage:Bool, inTargetLayer:Int = -1, inBlendMode:String = null):StarlingView {
 		inTargetLayer = resolveTargetLayer(inTargetLayer, "onTextureAssetLoaded");
 		var _loc13_ = new StarlingView(mFacade, inMovieClipKey);
 		var _loc11_:Image = new StarlingSceneryImage(inTexture);
@@ -138,7 +127,7 @@ class StarlingViewFactory {
 	}
 
 	public function onAnimationLoaded(inAnimation:Animation, inMovieClipKey:String, inX:Float, inY:Float, inScaleX:Float, inScaleY:Float, inRotation:Float,
-			inIsOnStage:Bool, inTargetLayer:Int = 10, inBlendMode:String = null):StarlingView {
+			inIsOnStage:Bool, inTargetLayer:Int = -1, inBlendMode:String = null):StarlingView {
 		inTargetLayer = resolveTargetLayer(inTargetLayer, "onAnimationLoaded");
 		var _loc11_ = new StarlingView(mFacade, inMovieClipKey);
 		if (inBlendMode != null) {
@@ -154,49 +143,10 @@ class StarlingViewFactory {
 		return _loc11_;
 	}
 
-	public function onAssetLoaded(inMovieClip:MovieClip, inMovieClipKey:String, inX:Float, inY:Float, inScaleX:Float, inScaleY:Float, inRotation:Float,
-			inIsOnStage:Bool, inBlendMode:String = null):StarlingView {
-		var _loc13_:DisplayObject;
-		final __ax4_iter_386 = StarlingHelper.findNavCollisions(inMovieClip);
-		if (checkNullIteratee(__ax4_iter_386))
-			for (_tmp_ in __ax4_iter_386) {
-				_loc13_ = ASCompat.coerce(_tmp_, flash.display.DisplayObject);
-				_loc13_.parent.removeChild(_loc13_);
-			}
-		var _loc12_:DisplayObject;
-		final __ax4_iter_387 = StarlingHelper.findCombatCollisions(inMovieClip);
-		if (checkNullIteratee(__ax4_iter_387))
-			for (_tmp_ in __ax4_iter_387) {
-				_loc12_ = ASCompat.coerce(_tmp_, flash.display.DisplayObject);
-				_loc12_.parent.removeChild(_loc12_);
-			}
-		var _loc15_ = inMovieClip.getBounds(inMovieClip);
-		var _loc16_ = new BitmapData(Math.ceil(_loc15_.width), Math.ceil(_loc15_.height), true, (0 : UInt));
-		var _loc14_ = new Matrix();
-		_loc14_.translate(-_loc15_.x, -_loc15_.y);
-		_loc16_.draw(inMovieClip, _loc14_);
-		SwfFallbackDebug.markFallbackBitmap(mFacade, _loc16_, "TILE");
-		var _loc11_ = starlingLayerManager.sourceCache.getOrCreate(inMovieClipKey, _loc16_);
-		var _loc17_ = new StarlingView(mFacade, inMovieClipKey);
-		var _loc10_:Image = new StarlingSceneryImage(_loc11_);
-		_loc10_.name = inMovieClipKey;
-		_loc10_.scaleX = inScaleX;
-		_loc10_.scaleY = inScaleY;
-		_loc10_.touchable = false;
-		_loc10_.pixelSnapping = false;
-		if (inBlendMode != null) {
-			_loc10_.blendMode = inBlendMode;
-		}
-		_loc10_.visible = true;
-		_loc17_.image = _loc10_;
-		_loc17_.x = inX + _loc15_.x * inScaleX;
-		_loc17_.y = inY + _loc15_.y * inScaleY;
-		_loc17_.rotation = inRotation;
-		addChildToLayer(_loc17_, 5);
-		return _loc17_;
-	}
-
 	function resolveTargetLayer(inTargetLayer:Int, inCallerName:String):Int {
+		if (inTargetLayer == -1) {
+			inTargetLayer = 10;
+		}
 		if (starlingLayerManager.getLayer(inTargetLayer) == null) {
 			Logger.warn(inCallerName + ": no Starling layer for index " + inTargetLayer + ", falling back to SORTED");
 			return 20;

@@ -86,12 +86,18 @@ class ChoiceSettingRow extends SettingRow {
 		nudgeUp();
 	}
 
+	override public function onSelected(fromController:Bool = false) {}
+
 	override public function nudgeDown() {
 		cycle(-1);
 	}
 
 	override public function nudgeUp() {
 		cycle(1);
+	}
+
+	override public function get_leftLeavesPanel():Bool {
+		return selectableChoices.length == 0 || indexOfCurrentChoice() == 0;
 	}
 
 	override public function destroy() {

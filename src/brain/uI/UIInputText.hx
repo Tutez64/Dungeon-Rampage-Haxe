@@ -22,6 +22,10 @@ class UIInputText extends UIObject {
 
 	var mShowingDefaultText:Bool = false;
 
+	var mHasFocus:Bool = false;
+
+	var mDefaultTextPending:Bool = false;
+
 	var mChangeCallback:ASFunction;
 
 	var mEnterCallback:ASFunction;
@@ -157,11 +161,21 @@ class UIInputText extends UIObject {
 
 	public function set_defaultText(value:String):String {
 		mDefaultText = value;
+		if (mHasFocus && mTextField.stage != null && mTextField.stage.focus == mTextField) {
+			mTextField.text = "";
+			mDefaultTextPending = true;
+			return value;
+		}
+		showDefaultText();
+		return value;
+	}
+
+	function showDefaultText() {
+		mDefaultTextPending = false;
 		mTextField.text = mDefaultText;
 		TextUtil.addOverhangSlack(mTextField);
 		mTextField.textColor = mDefaultTextColor;
 		mShowingDefaultText = true;
-		return value;
 	}
 
 	@:isVar public var text(get, set):String;
@@ -178,6 +192,8 @@ class UIInputText extends UIObject {
 	}
 
 	function onFocusIn(event:FocusEvent) {
+		mHasFocus = true;
+		mDefaultTextPending = false;
 		if (mShowingDefaultText) {
 			this.clear();
 			mShowingDefaultText = false;
@@ -189,6 +205,11 @@ class UIInputText extends UIObject {
 	}
 
 	function onFocusOut(event:FocusEvent) {
+		mHasFocus = false;
+		if (mDefaultTextPending && mTextField.text == "") {
+			showDefaultText();
+		}
+		mDefaultTextPending = false;
 		if (mFocusOutCallback != null) {
 			mFocusOutCallback();
 		}

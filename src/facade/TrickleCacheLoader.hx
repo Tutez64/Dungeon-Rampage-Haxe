@@ -25,15 +25,15 @@ import flash.filesystem.File;
 
 class TrickleCacheLoader {
 	static final STARLING_LIBRARY_SWFS:Vector<String> = Vector.ofArray([
-		"Resources/Art2D/Doobers/db_items_doobers.swf",
-		"Resources/Art2D/projectiles/db_projectiles_library.swf"
+		"Resources/Art2D/Doobers/db_items_doobers",
+		"Resources/Art2D/projectiles/db_projectiles_library"
 	]);
 
 	static final STARLING_COMMON_SWFS:Vector<String> = Vector.ofArray([
-		"Resources/Art2D/Environments/shared/props/db_prop_shared_library.swf",
-		"Resources/Art2D/Doobers/db_items_doobers.swf",
-		"Resources/Art2D/projectiles/db_projectiles_library.swf",
-		"Resources/Art2D/FX/db_fx_library.swf"
+		"Resources/Art2D/Environments/shared/props/db_prop_shared_library",
+		"Resources/Art2D/Doobers/db_items_doobers",
+		"Resources/Art2D/projectiles/db_projectiles_library",
+		"Resources/Art2D/FX/db_fx_library"
 	]);
 
 	public function new() {}
@@ -137,13 +137,13 @@ class TrickleCacheLoader {
 					_loc10_[_loc8_] = 4;
 				}
 			}
-		if (gmSkin != null && ASCompat.stringAsBool(gmSkin.SwfFilepath) && gmSkin.SwfFilepath != "null") {
-			_loc12_ = DBFacade.buildFullDownloadPath(gmSkin.SwfFilepath);
+		if (gmSkin != null && ASCompat.stringAsBool(gmSkin.AtlasPath)) {
+			_loc12_ = StarlingAssetMapper.getAtlasFolderPath(DBFacade.buildFullDownloadPath(gmSkin.AtlasPath));
 			_loc10_[_loc12_] = 0;
 			if (checkNullIteratee(weaponModels))
 				for (_tmp_ in weaponModels) {
 					_loc9_ = _tmp_;
-					_loc10_[WeaponRenderer.weaponSwfFilePath(_loc12_, _loc9_)] = 1;
+					_loc10_[WeaponRenderer.weaponAssetPath(_loc12_, _loc9_)] = 1;
 				}
 		}
 		return _loc10_;
@@ -227,6 +227,7 @@ class TrickleCacheLoader {
 
 	public static function collectStarlingAtlasPaths(gameMaster:GameMaster, timelineJson:ASFunction, gmSkin:GMSkin, weapons:Vector<GMWeaponItem>,
 			weaponModels:Vector<String>, consumables:Vector<GMStackable>, pets:Vector<GMNpc>, cacheNpc:Vector<UInt>):Vector<String> {
+		var addAttack:ASFunction = null;
 		var gmHero:GMHero;
 		var defaultSkin:GMSkin;
 		var weapon:GMWeaponItem;
@@ -236,12 +237,13 @@ class TrickleCacheLoader {
 		var librarySwf:String;
 		var paths = new Vector<String>();
 		var add:ASFunction = function(param1:String) {
-			if (ASCompat.stringAsBool(param1) && paths.indexOf(param1) == -1 && StarlingAssetMapper.getActorAtlasFile(param1) != null) {
-				paths.push(param1);
+			var _loc2_ = StarlingAssetMapper.getAtlasFolderPath(param1);
+			if (ASCompat.stringAsBool(_loc2_) && paths.indexOf(_loc2_) == -1 && StarlingAssetMapper.getActorAtlasFile(_loc2_) != null) {
+				paths.push(_loc2_);
 			}
 		};
 		var addActor:ASFunction = function(param1:String, param2:Vector<String>) {
-			if (!ASCompat.stringAsBool(param1) || param1 == "null") {
+			if (!ASCompat.stringAsBool(param1)) {
 				return;
 			}
 			var _loc3_ = DBFacade.buildFullDownloadPath(param1);
@@ -250,20 +252,25 @@ class TrickleCacheLoader {
 			if (checkNullIteratee(param2))
 				for (_tmp_ in param2) {
 					_loc4_ = _tmp_;
-					add(WeaponRenderer.weaponSwfFilePath(_loc3_, _loc4_));
+					add(WeaponRenderer.weaponAssetPath(_loc3_, _loc4_));
 				}
 		};
-		var addAttack:ASFunction = function(param1:gameMasterDictionary.GMAttack) {
+		var attacksAdded:ASObject = {};
+		addAttack = function(param1:gameMasterDictionary.GMAttack) {
 			var _loc3_:ASObject;
 			var __ax4_iter_75:ASAny;
 			var _loc4_:GMProjectile = null;
-			if (param1 == null) {
+			if (param1 == null || ASCompat.toBool(attacksAdded[param1.Constant])) {
 				return;
+			}
+			attacksAdded[param1.Constant] = true;
+			if (ASCompat.stringAsBool(param1.AttackOnHit)) {
+				addAttack(gameMaster.attackByConstant.itemFor(param1.AttackOnHit));
 			}
 			if (ASCompat.stringAsBool(param1.Projectile)) {
 				_loc4_ = ASCompat.coerce(gameMaster.projectileByConstant.itemFor(param1.Projectile), gameMasterDictionary.GMProjectile);
-				if (_loc4_ != null && ASCompat.stringAsBool(_loc4_.SwfFilepath)) {
-					add(DBFacade.buildFullDownloadPath(_loc4_.SwfFilepath));
+				if (_loc4_ != null && ASCompat.stringAsBool(_loc4_.AtlasPath)) {
+					add(DBFacade.buildFullDownloadPath(_loc4_.AtlasPath));
 				}
 			}
 			var _loc2_:ASObject = timelineJson != null ? timelineJson(param1.AttackTimeline) : null;
@@ -287,6 +294,9 @@ class TrickleCacheLoader {
 									&& ASCompat.toBool(_loc3_.path)
 									&& ASCompat.toBool(_loc3_.name)) {
 									add(DBFacade.buildFullDownloadPath(_loc3_.path));
+								}
+								if (_loc3_.type == "queueAttack" && ASCompat.toBool(_loc3_.attackName)) {
+									addAttack(gameMaster.attackByConstant.itemFor(_loc3_.attackName));
 								}
 							}
 						}
@@ -334,7 +344,7 @@ class TrickleCacheLoader {
 						_loc4_.push(_loc2_.WeaponAestheticList[0].ModelName);
 					}
 				}
-			addActor(param1.SwfFilepath, _loc4_);
+			addActor(param1.AtlasPath, _loc4_);
 			final __ax4_iter_79:Array<ASAny> = [param1.Weapon1, param1.Weapon2, param1.Weapon3, param1.Weapon4, param1.Weapon5];
 			if (checkNullIteratee(__ax4_iter_79))
 				for (_tmp_ in __ax4_iter_79) {
@@ -343,12 +353,12 @@ class TrickleCacheLoader {
 				}
 		};
 		if (gmSkin != null) {
-			addActor(gmSkin.SwfFilepath, weaponModels);
+			addActor(gmSkin.AtlasPath, weaponModels);
 			gmHero = gameMaster.getHeroByConstant(gmSkin.ForHero);
 			if (gmHero != null && gmHero.Id == DBGlobal.GHOST_SAMURAI_TYPE_ID && !gameMaster.isSkinTypeADefaultSkin(gmSkin.Id)) {
 				defaultSkin = gameMaster.getSkinByConstant(gmHero.DefaultSkin);
 				if (defaultSkin != null) {
-					addActor(defaultSkin.SwfFilepath, new Vector<String>());
+					addActor(defaultSkin.AtlasPath, new Vector<String>());
 				}
 			}
 		}
@@ -399,8 +409,8 @@ class TrickleCacheLoader {
 			for (_tmp_ in cacheNpc) {
 				_loc9_ = _tmp_;
 				_loc4_ = ASCompat.coerce(dbFacade.gameMaster.npcById.itemFor(_loc9_), gameMasterDictionary.GMNpc);
-				if (!(_loc4_ == null || !ASCompat.stringAsBool(_loc4_.SwfFilepath) || _loc4_.SwfFilepath == "null")) {
-					_loc6_ = DBFacade.buildFullDownloadPath(_loc4_.SwfFilepath);
+				if (!(_loc4_ == null || !ASCompat.stringAsBool(_loc4_.AtlasPath))) {
+					_loc6_ = DBFacade.buildFullDownloadPath(_loc4_.AtlasPath);
 					if (StarlingAssetMapper.isPropLibraryPath(_loc6_)) {
 						_loc11_ = StarlingAssetMapper.getBiomeKeyFromPath(_loc6_);
 						if (!(_loc11_ != floorBiomeKey && _loc11_ != "shared")) {
@@ -477,8 +487,8 @@ class TrickleCacheLoader {
 			for (_tmp_ in cacheNpc) {
 				_loc6_ = _tmp_;
 				_loc3_ = ASCompat.coerce(dbFacade.gameMaster.npcById.itemFor(_loc6_), gameMasterDictionary.GMNpc);
-				if (!(_loc3_ == null || !_loc3_.IsBoss || !ASCompat.stringAsBool(_loc3_.SwfFilepath) || _loc3_.SwfFilepath == "null")) {
-					_loc4_ = DBFacade.buildFullDownloadPath(_loc3_.SwfFilepath);
+				if (!(_loc3_ == null || !_loc3_.IsBoss || !ASCompat.stringAsBool(_loc3_.AtlasPath))) {
+					_loc4_ = DBFacade.buildFullDownloadPath(_loc3_.AtlasPath);
 					_loc5_ = StarlingAssetMapper.getActorAtlasFile(_loc4_, true);
 					if (_loc5_ != null) {
 						dbFacade.assetLoadingComponent.queueStarlingAssets(StarlingAssetMapper.getActorAtlasKeyFromPath(_loc4_), null, false, [_loc5_]);

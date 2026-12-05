@@ -95,6 +95,8 @@ class GameMaster {
 
 	public var hintsByConstant:GMMap;
 
+	public var heroWeaponRarityByHeroId:GMMap;
+
 	public var heroById:GMMap;
 
 	public var heroByConstant:GMMap;
@@ -338,6 +340,68 @@ class GameMaster {
 		return ASCompat.coerce(mapNodeById.itemFor(idx), gameMasterDictionary.GMMapNode);
 	}
 
+	public function getHeroWeaponDropChance(heroId:UInt, mastertype:String):Float {
+		var _loc8_ = 0;
+		var _loc9_ = ASCompat.dynamicAs(null, GMWeaponItem);
+		var _loc10_ = 0;
+		var _loc17_ = ASCompat.dynamicAs(null, GMWeaponMastertype);
+		var _loc18_ = Math.NaN;
+		var _loc3_ = ASCompat.coerce(heroById.itemFor(heroId), gameMasterDictionary.GMHero);
+		if (_loc3_ == null) {
+			return 0;
+		}
+		var _loc4_:ASObject = {};
+		var _loc5_ = 0;
+		var _loc6_ = 0;
+		var _loc7_ = WeaponItems.length;
+		while (_loc6_ < _loc7_) {
+			_loc8_ = _loc6_++;
+			_loc9_ = WeaponItems[_loc8_];
+			if (!(ASCompat.toBool(_loc9_.DoNotDrop) || ASCompat.toBool(_loc9_.Hidden))) {
+				if (As3Compat.truthy(_loc3_.AllowedWeapons.itemFor(_loc9_.MasterType))) {
+					_loc10_ = Reflect.hasField(_loc4_, _loc9_.MasterType) ? ASCompat.toInt(Reflect.field(_loc4_, _loc9_.MasterType)) : 0;
+					_loc4_[_loc9_.MasterType] = _loc10_ + 1;
+					_loc5_++;
+				}
+			}
+		}
+		if (_loc5_ == 0) {
+			return 0;
+		}
+		var _loc11_ = Reflect.hasField(_loc4_, mastertype);
+		var _loc12_ = _loc11_ ? ASCompat.toNumber(Reflect.field(_loc4_, mastertype)) / _loc5_ : 0;
+		var _loc13_:ASAny = heroWeaponRarityByHeroId.itemFor(heroId);
+		if (_loc13_ == null) {
+			return _loc12_;
+		}
+		var _loc14_:Float = 0;
+		var _loc15_:Float = 0;
+		var _loc16_:Float = 0;
+		_loc6_ = 0;
+		_loc7_ = WeaponMastertypes.length;
+		while (_loc6_ < _loc7_) {
+			_loc8_ = _loc6_++;
+			_loc17_ = WeaponMastertypes[_loc8_];
+			_loc18_ = ASCompat.toNumber(Reflect.field(_loc13_, "" + Std.string(_loc17_.Id)));
+			if (_loc18_ > 0) {
+				if (As3Compat.truthy(_loc3_.AllowedWeapons.itemFor(_loc17_.Constant))) {
+					_loc14_ += _loc18_;
+					if (_loc17_.Constant == mastertype) {
+						_loc15_ = _loc18_;
+					}
+					if (!Reflect.hasField(_loc4_, _loc17_.Constant)) {
+						_loc16_ += _loc18_;
+					}
+				}
+			}
+		}
+		if (_loc14_ <= 0) {
+			return _loc12_;
+		}
+		_loc18_ = _loc11_ ? _loc15_ / _loc14_ : 0;
+		return _loc18_ + _loc12_ * _loc16_ / _loc14_;
+	}
+
 	public function getHeroByConstant(heroConstant:String):GMHero {
 		var _loc2_ = ASCompat.coerce(heroByConstant.itemFor(heroConstant), gameMasterDictionary.GMHero);
 		if (_loc2_ == null) {
@@ -401,22 +465,26 @@ class GameMaster {
 		var _loc32_ = ASCompat.dynamicAs(null, GMLegendaryModifier);
 		var _loc34_ = ASCompat.dynamicAs(null, GMWeaponItem);
 		var _loc35_ = ASCompat.dynamicAs(null, GMModifier);
-		var _loc41_ = ASCompat.dynamicAs(null, GMInfiniteDungeon);
-		var _loc45_:ASAny = ASCompat.dynamicAs(null, GMOffer);
-		var _loc47_ = ASCompat.dynamicAs(null, GMOfferDetail);
-		var _loc49_ = ASCompat.dynamicAs(null, GMChest);
-		var _loc51_ = ASCompat.dynamicAs(null, GMKey);
-		var _loc53_ = ASCompat.dynamicAs(null, GMRarity);
-		var _loc55_ = ASCompat.dynamicAs(null, GMWeaponAesthetic);
-		var _loc56_:ASAny = ASCompat.asVector(null, (_ : GMWeaponAesthetic));
-		var _loc57_ = ASCompat.asVector(null, (_ : GMWeaponAesthetic));
-		var _loc60_ = ASCompat.dynamicAs(null, GMOffer);
-		var _loc61_:ASAny = ASCompat.dynamicAs(null, GMOffer);
-		var _loc63_ = ASCompat.dynamicAs(null, GMStackable);
-		var _loc65_ = ASCompat.dynamicAs(null, GMHints);
-		var _loc67_ = ASCompat.dynamicAs(null, GMColiseumTier);
-		var _loc69_ = ASCompat.dynamicAs(null, GMSkin);
-		var _loc70_:ASAny = ASCompat.dynamicAs(null, GMSkin);
+		var _loc42_ = ASCompat.dynamicAs(null, GMInfiniteDungeon);
+		var _loc46_:ASAny = ASCompat.dynamicAs(null, GMOffer);
+		var _loc48_ = ASCompat.dynamicAs(null, GMOfferDetail);
+		var _loc50_ = ASCompat.dynamicAs(null, GMChest);
+		var _loc52_ = ASCompat.dynamicAs(null, GMKey);
+		var _loc54_ = ASCompat.dynamicAs(null, GMRarity);
+		var _loc56_ = ASCompat.dynamicAs(null, GMWeaponAesthetic);
+		var _loc57_:ASAny = ASCompat.asVector(null, (_ : GMWeaponAesthetic));
+		var _loc58_ = ASCompat.asVector(null, (_ : GMWeaponAesthetic));
+		var _loc61_ = ASCompat.dynamicAs(null, GMOffer);
+		var _loc62_:ASAny = ASCompat.dynamicAs(null, GMOffer);
+		var _loc64_ = ASCompat.dynamicAs(null, GMStackable);
+		var _loc66_ = ASCompat.dynamicAs(null, GMHints);
+		var _loc68_ = ASCompat.dynamicAs(null, GMColiseumTier);
+		var _loc70_ = ASCompat.dynamicAs(null, GMSkin);
+		var _loc72_ = ASCompat.dynamicAs(null, GMSkinVisualOverride);
+		var _loc73_:ASAny = ASCompat.dynamicAs(null, GMSkin);
+		var _loc74_ = false;
+		var _loc75_:ASAny = ASCompat.asString(null);
+		var _loc76_:ASAny = ASCompat.asString(null);
 		_gthis = this;
 		mSecurityValue = 0;
 		var _loc2_ = 0;
@@ -648,15 +716,23 @@ class GameMaster {
 			}
 			return 0;
 		});
-		dooberById = new GMMap();
-		dooberByConstant = new GMMap();
-		dooberByChestId = new GMMap();
-		var _loc37_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Doobers, Array);
+		heroWeaponRarityByHeroId = new GMMap();
+		var _loc37_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.HeroWeaponRarity, Array);
 		_loc4_ = 0;
 		_loc5_ = _loc37_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			Doobers[_loc6_] = new GMDoober(_loc37_[_loc6_]);
+			heroWeaponRarityByHeroId.add(_loc37_[_loc6_].Id, _loc37_[_loc6_]);
+		}
+		dooberById = new GMMap();
+		dooberByConstant = new GMMap();
+		dooberByChestId = new GMMap();
+		var _loc38_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Doobers, Array);
+		_loc4_ = 0;
+		_loc5_ = _loc38_.length;
+		while (_loc4_ < _loc5_) {
+			_loc6_ = _loc4_++;
+			Doobers[_loc6_] = new GMDoober(_loc38_[_loc6_]);
 			dooberById.add(Doobers[_loc6_].Id, Doobers[_loc6_]);
 			dooberByConstant.add(Doobers[_loc6_].Constant, Doobers[_loc6_]);
 			if (Doobers[_loc6_].ChestId > 0) {
@@ -665,24 +741,24 @@ class GameMaster {
 		}
 		dooberDropById = new GMMap();
 		dooberDropByConstant = new GMMap();
-		var _loc38_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.DooberDrop, Array);
+		var _loc39_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.DooberDrop, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc38_.length;
+		_loc5_ = _loc39_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			DooberDrops[_loc6_] = new GMDooberDrop(_loc38_[_loc6_]);
+			DooberDrops[_loc6_] = new GMDooberDrop(_loc39_[_loc6_]);
 			dooberDropById.add(DooberDrops[_loc6_].Id, DooberDrops[_loc6_]);
 			dooberDropByConstant.add(DooberDrops[_loc6_].Constant, DooberDrops[_loc6_]);
 		}
 		mapNodeById = new GMMap();
 		mapNodeByConstant = new GMMap();
 		mapNodeByBitIndex = new GMMap();
-		var _loc39_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.MapPage, Array);
+		var _loc40_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.MapPage, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc39_.length;
+		_loc5_ = _loc40_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			MapNodes[_loc6_] = new GMMapNode(_loc39_[_loc6_]);
+			MapNodes[_loc6_] = new GMMapNode(_loc40_[_loc6_]);
 			mapNodeById.add(MapNodes[_loc6_].Id, MapNodes[_loc6_]);
 			mapNodeByConstant.add(MapNodes[_loc6_].Constant, MapNodes[_loc6_]);
 			mapNodeByBitIndex.add(MapNodes[_loc6_].BitIndex, MapNodes[_loc6_]);
@@ -691,159 +767,159 @@ class GameMaster {
 		fixupMapNodeParents();
 		infiniteDungeonsById = new GMMap();
 		infiniteDungeonsByConstant = new GMMap();
-		var _loc40_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.InfiniteDungeons, Array);
+		var _loc41_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.InfiniteDungeons, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc40_.length;
+		_loc5_ = _loc41_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc41_ = new GMInfiniteDungeon(_loc40_[_loc6_]);
-			infiniteDungeonsById.add(_loc41_.Id, _loc41_);
-			infiniteDungeonsByConstant.add(_loc41_.Constant, _loc41_);
+			_loc42_ = new GMInfiniteDungeon(_loc41_[_loc6_]);
+			infiniteDungeonsById.add(_loc42_.Id, _loc42_);
+			infiniteDungeonsByConstant.add(_loc42_.Constant, _loc42_);
 		}
 		dungeonModifierById = new GMMap();
 		dungeonModifierByConstant = new GMMap();
-		var _loc42_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.DungeonModifier, Array);
+		var _loc43_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.DungeonModifier, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc42_.length;
+		_loc5_ = _loc43_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			DungeonModifiers[_loc6_] = new GMDungeonModifier(_loc42_[_loc6_]);
+			DungeonModifiers[_loc6_] = new GMDungeonModifier(_loc43_[_loc6_]);
 			dungeonModifierById.add(DungeonModifiers[_loc6_].Id, DungeonModifiers[_loc6_]);
 			dungeonModifierByConstant.add(DungeonModifiers[_loc6_].Constant, DungeonModifiers[_loc6_]);
 		}
 		propById = new GMMap();
 		propByConstant = new GMMap();
-		var _loc43_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Prop, Array);
-		_loc4_ = 0;
-		_loc5_ = _loc43_.length;
-		while (_loc4_ < _loc5_) {
-			_loc6_ = _loc4_++;
-			Props[_loc6_] = new GMProp(_loc43_[_loc6_]);
-			propById.add(Props[_loc6_].Id, Props[_loc6_]);
-			propByConstant.add(Props[_loc6_].Constant, Props[_loc6_]);
-		}
-		offerById = new GMMap();
-		var _loc44_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Offers, Array);
+		var _loc44_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Prop, Array);
 		_loc4_ = 0;
 		_loc5_ = _loc44_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc45_ = new GMOffer(_loc44_[_loc6_], splitTests);
-			if (shouldIncludeOffer(ASCompat.coerce(_loc45_, gameMasterDictionary.GMOffer), splitTests)) {
-				Offers.push(ASCompat.coerce(_loc45_, gameMasterDictionary.GMOffer));
-				offerById.add(_loc45_.Id, _loc45_);
+			Props[_loc6_] = new GMProp(_loc44_[_loc6_]);
+			propById.add(Props[_loc6_].Id, Props[_loc6_]);
+			propByConstant.add(Props[_loc6_].Constant, Props[_loc6_]);
+		}
+		offerById = new GMMap();
+		var _loc45_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Offers, Array);
+		_loc4_ = 0;
+		_loc5_ = _loc45_.length;
+		while (_loc4_ < _loc5_) {
+			_loc6_ = _loc4_++;
+			_loc46_ = new GMOffer(_loc45_[_loc6_], splitTests);
+			if (shouldIncludeOffer(ASCompat.coerce(_loc46_, gameMasterDictionary.GMOffer), splitTests)) {
+				Offers.push(ASCompat.coerce(_loc46_, gameMasterDictionary.GMOffer));
+				offerById.add(_loc46_.Id, _loc46_);
 			}
 		}
 		offerByStackableId = new GMMap();
-		var _loc46_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.OfferDetails, Array);
+		var _loc47_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.OfferDetails, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc46_.length;
+		_loc5_ = _loc47_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc47_ = new GMOfferDetail(_loc46_[_loc6_]);
-			_loc45_ = offerById.itemFor(_loc47_.OfferId);
-			if (_loc45_ != null) {
-				ASCompat.dynPush(_loc45_.Details, _loc47_);
+			_loc48_ = new GMOfferDetail(_loc47_[_loc6_]);
+			_loc46_ = offerById.itemFor(_loc48_.OfferId);
+			if (_loc46_ != null) {
+				ASCompat.dynPush(_loc46_.Details, _loc48_);
 			}
-			if (ASCompat.toNumberField(_loc47_, "StackableId") > 0) {
-				offerByStackableId.add(_loc47_.StackableId, _loc45_);
+			if (ASCompat.toNumberField(_loc48_, "StackableId") > 0) {
+				offerByStackableId.add(_loc48_.StackableId, _loc46_);
 			}
 		}
 		chestsById = new GMMap();
-		var _loc48_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Chests, Array);
+		var _loc49_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Chests, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc48_.length;
+		_loc5_ = _loc49_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc49_ = new GMChest(_loc48_[_loc6_]);
-			Chests[_loc6_] = _loc49_;
-			chestsById.add(_loc49_.Id, _loc49_);
+			_loc50_ = new GMChest(_loc49_[_loc6_]);
+			Chests[_loc6_] = _loc50_;
+			chestsById.add(_loc50_.Id, _loc50_);
 		}
 		keysByOfferId = new GMMap();
-		var _loc50_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Keys, Array);
+		var _loc51_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Keys, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc50_.length;
+		_loc5_ = _loc51_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc51_ = new GMKey(_loc50_[_loc6_]);
-			Keys[_loc6_] = _loc51_;
-			keysByOfferId.add(_loc51_.OfferId, _loc51_);
+			_loc52_ = new GMKey(_loc51_[_loc6_]);
+			Keys[_loc6_] = _loc52_;
+			keysByOfferId.add(_loc52_.OfferId, _loc52_);
 		}
 		rarityById = new GMMap();
 		rarityByConstant = new GMMap();
-		var _loc52_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Rarity, Array);
+		var _loc53_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Rarity, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc52_.length;
+		_loc5_ = _loc53_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc53_ = new GMRarity(_loc52_[_loc6_]);
-			Rarity[_loc6_] = _loc53_;
-			rarityById.add(_loc53_.Id, _loc53_);
-			rarityByConstant.add(_loc53_.Type, _loc53_);
+			_loc54_ = new GMRarity(_loc53_[_loc6_]);
+			Rarity[_loc6_] = _loc54_;
+			rarityById.add(_loc54_.Id, _loc54_);
+			rarityByConstant.add(_loc54_.Type, _loc54_);
 		}
 		weaponAestheticByWeaponItemConstant = new GMMap();
-		var _loc54_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.WeaponAesthetics, Array);
+		var _loc55_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.WeaponAesthetics, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc54_.length;
+		_loc5_ = _loc55_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc55_ = new GMWeaponAesthetic(_loc54_[_loc6_]);
-			_loc56_ = weaponAestheticByWeaponItemConstant.itemFor(_loc55_.WeaponItemConstant);
-			if (_loc56_ == null) {
-				_loc57_ = new Vector<GMWeaponAesthetic>();
-				_loc57_.push(_loc55_);
-				weaponAestheticByWeaponItemConstant.add(_loc55_.WeaponItemConstant, _loc57_);
+			_loc56_ = new GMWeaponAesthetic(_loc55_[_loc6_]);
+			_loc57_ = weaponAestheticByWeaponItemConstant.itemFor(_loc56_.WeaponItemConstant);
+			if (_loc57_ == null) {
+				_loc58_ = new Vector<GMWeaponAesthetic>();
+				_loc58_.push(_loc56_);
+				weaponAestheticByWeaponItemConstant.add(_loc56_.WeaponItemConstant, _loc58_);
 			} else {
-				ASCompat.dynPush(_loc56_, _loc55_);
+				ASCompat.dynPush(_loc57_, _loc56_);
 			}
 		}
-		var _loc58_ = true;
 		var _loc59_ = true;
+		var _loc60_ = true;
 		_loc4_ = 0;
 		_loc5_ = Offers.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc60_ = Offers[_loc6_];
-			if (ASCompat.toNumberField(_loc60_, "SaleTargetOfferId") != 0) {
-				_loc61_ = offerById.itemFor(_loc60_.SaleTargetOfferId);
-				if (_loc61_ == null) {
+			_loc61_ = Offers[_loc6_];
+			if (ASCompat.toNumberField(_loc61_, "SaleTargetOfferId") != 0) {
+				_loc62_ = offerById.itemFor(_loc61_.SaleTargetOfferId);
+				if (_loc62_ == null) {
 					Logger.error("Invalid sale from offer: "
-						+ ("" + Std.string(_loc60_.Id))
+						+ ("" + Std.string(_loc61_.Id))
 						+ " sale offer: "
-						+ ("" + Std.string(_loc60_.SaleTargetOfferId)));
+						+ ("" + Std.string(_loc61_.SaleTargetOfferId)));
 					continue;
 				}
-				ASCompat.setProperty(_loc60_, "SaleTargetOffer", _loc61_);
-				if (_loc61_.SaleOffers == null) {
-					ASCompat.setProperty(_loc61_, "SaleOffers", new Vector<GMOffer>());
+				ASCompat.setProperty(_loc61_, "SaleTargetOffer", _loc62_);
+				if (_loc62_.SaleOffers == null) {
+					ASCompat.setProperty(_loc62_, "SaleOffers", new Vector<GMOffer>());
 				}
-				ASCompat.dynPush(_loc61_.SaleOffers, _loc60_);
+				ASCompat.dynPush(_loc62_.SaleOffers, _loc61_);
 			}
-			if (_loc60_.CurrencyType == GMOffer.PREMIUM_CURRENCY && ASCompat.toNumberField(_loc60_, "CoinOfferId") != 0) {
-				_loc61_ = offerById.itemFor(_loc60_.CoinOfferId);
-				if (_loc61_ == null) {
-					Logger.error("Invalid coin offer: " + ("" + Std.string(_loc60_.Id)) + " CoinOfferId: " + ("" + Std.string(_loc60_.CoinOfferId)));
+			if (_loc61_.CurrencyType == GMOffer.PREMIUM_CURRENCY && ASCompat.toNumberField(_loc61_, "CoinOfferId") != 0) {
+				_loc62_ = offerById.itemFor(_loc61_.CoinOfferId);
+				if (_loc62_ == null) {
+					Logger.error("Invalid coin offer: " + ("" + Std.string(_loc61_.Id)) + " CoinOfferId: " + ("" + Std.string(_loc61_.CoinOfferId)));
 				}
-				if (_loc61_.CurrencyType != GMOffer.BASIC_CURRENCY) {
-					Logger.error("CoinOfferId must be BASIC_CURRENCY: " + ("" + Std.string(_loc60_.CoinOfferId)));
+				if (_loc62_.CurrencyType != GMOffer.BASIC_CURRENCY) {
+					Logger.error("CoinOfferId must be BASIC_CURRENCY: " + ("" + Std.string(_loc61_.CoinOfferId)));
 				}
-				ASCompat.setProperty(_loc61_, "IsCoinAltOffer", true);
-				if (_loc58_ || _loc60_.Tab == "KEY") {
-					ASCompat.setProperty(_loc60_, "CoinOffer", _loc61_);
+				ASCompat.setProperty(_loc62_, "IsCoinAltOffer", true);
+				if (_loc59_ || _loc61_.Tab == "KEY") {
+					ASCompat.setProperty(_loc61_, "CoinOffer", _loc62_);
 				}
 			}
 		}
 		stackableById = new GMMap();
 		stackableByConstant = new GMMap();
-		var _loc62_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Stackables, Array);
+		var _loc63_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Stackables, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc62_.length;
+		_loc5_ = _loc63_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc63_ = new GMStackable(_loc62_[_loc6_]);
-			Stackables[_loc6_] = _loc63_;
-			stackableById.add(_loc63_.Id, _loc63_);
-			stackableByConstant.add(_loc63_.Constant, _loc63_);
+			_loc64_ = new GMStackable(_loc63_[_loc6_]);
+			Stackables[_loc6_] = _loc64_;
+			stackableById.add(_loc64_.Id, _loc64_);
+			stackableByConstant.add(_loc64_.Constant, _loc64_);
 			_loc2_ += Stackables[_loc6_].get_SecurityValue();
 		}
 		_loc2_ %= 1097;
@@ -853,47 +929,84 @@ class GameMaster {
 		_loc5_ = Offers.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc45_ = Offers[_loc6_];
-			if (_loc45_.Details == null) {
-				Logger.error("Offer: " + ("" + Std.string(_loc45_.Id)) + " has no offer item details.");
+			_loc46_ = Offers[_loc6_];
+			if (_loc46_.Details == null) {
+				Logger.error("Offer: " + ("" + Std.string(_loc46_.Id)) + " has no offer item details.");
 			}
-			if (!ASCompat.toBool(_loc45_.IsBundle) && ASCompat.toInt(_loc45_.Details.length) > 1) {
-				Logger.error("Offer: " + ("" + Std.string(_loc45_.Id)) + " is not a bundle but has multiple item details.");
+			if (!ASCompat.toBool(_loc46_.IsBundle) && ASCompat.toInt(_loc46_.Details.length) > 1) {
+				Logger.error("Offer: " + ("" + Std.string(_loc46_.Id)) + " is not a bundle but has multiple item details.");
 			}
 		}
 		hintsByConstant = new GMMap();
-		var _loc64_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Hints, Array);
+		var _loc65_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Hints, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc64_.length;
+		_loc5_ = _loc65_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc65_ = new GMHints(_loc64_[_loc6_]);
-			Hints[_loc6_] = _loc65_;
-			hintsByConstant.add(_loc65_.Constant, _loc65_);
+			_loc66_ = new GMHints(_loc65_[_loc6_]);
+			Hints[_loc6_] = _loc66_;
+			hintsByConstant.add(_loc66_.Constant, _loc66_);
 		}
 		coliseumTierById = new GMMap();
 		coliseumTierByConstant = new GMMap();
-		var _loc66_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.ColiseumTiers, Array);
+		var _loc67_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.ColiseumTiers, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc66_.length;
+		_loc5_ = _loc67_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc67_ = new GMColiseumTier(_loc66_[_loc6_]);
-			ColiseumTiers[_loc6_] = _loc67_;
-			coliseumTierById.add(_loc67_.Id, _loc67_);
-			coliseumTierByConstant.add(_loc67_.Constant, _loc67_);
+			_loc68_ = new GMColiseumTier(_loc67_[_loc6_]);
+			ColiseumTiers[_loc6_] = _loc68_;
+			coliseumTierById.add(_loc68_.Id, _loc68_);
+			coliseumTierByConstant.add(_loc68_.Constant, _loc68_);
 		}
 		skinsById = new GMMap();
 		mSkinsByConstant = new GMMap();
-		var _loc68_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Skins, Array);
+		var _loc69_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.Skins, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc68_.length;
+		_loc5_ = _loc69_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc69_ = new GMSkin(_loc68_[_loc6_]);
-			Skins[_loc6_] = _loc69_;
-			skinsById.add(_loc69_.Id, _loc69_);
-			mSkinsByConstant.add(_loc69_.Constant, _loc69_);
+			_loc70_ = new GMSkin(_loc69_[_loc6_]);
+			Skins[_loc6_] = _loc70_;
+			skinsById.add(_loc70_.Id, _loc70_);
+			mSkinsByConstant.add(_loc70_.Constant, _loc70_);
+		}
+		var _loc71_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.SkinVisualOverrides, Array);
+		if (_loc71_ == null) {
+			throw new Error("The SkinVisualOverrides table is missing");
+		}
+		_loc4_ = 0;
+		_loc5_ = _loc71_.length;
+		while (_loc4_ < _loc5_) {
+			_loc6_ = _loc4_++;
+			_loc72_ = new GMSkinVisualOverride(_loc71_[_loc6_]);
+			_loc73_ = mSkinsByConstant.itemFor(_loc72_.Skin);
+			if (_loc73_ == null) {
+				throw new Error("SkinVisualOverrides " + ("" + Std.string(_loc72_.Id)) + ": no skin " + Std.string(_loc72_.Skin));
+			}
+			if (!GMSkinVisualOverride.isChannel(_loc72_.Channel)) {
+				throw new Error("SkinVisualOverrides " + ("" + Std.string(_loc72_.Id)) + ": unknown channel " + Std.string(_loc72_.Channel));
+			}
+			_loc75_ = _loc72_.From;
+			if (_loc75_ != null && ASCompat.toNumberField(_loc75_, "length") > 0) {
+				_loc76_ = _loc72_.To;
+				_loc74_ = !(_loc76_ != null && ASCompat.toNumberField(_loc76_, "length") > 0);
+			} else {
+				_loc74_ = true;
+			}
+			if (_loc74_) {
+				throw new Error("SkinVisualOverrides " + ("" + Std.string(_loc72_.Id)) + ": From and To are both required");
+			}
+			if (StringTools.trim(_loc72_.From) != _loc72_.From
+				|| StringTools.trim(_loc72_.To) != _loc72_.To
+				|| ASCompat.toBool(_loc72_.hasAtlasPath())
+				&& StringTools.trim(_loc72_.ToAtlasPath) != _loc72_.ToAtlasPath) {
+				throw new Error("SkinVisualOverrides " + ("" + Std.string(_loc72_.Id)) + ": From, To and ToAtlasPath must not start or end with spaces");
+			}
+			if (!ASCompat.toBool(_loc73_.addVisualOverride(_loc72_))) {
+				throw new Error("SkinVisualOverrides " + ("" + Std.string(_loc72_.Id)) + ": " + Std.string(_loc72_.Skin) + " already overrides "
+					+ Std.string(_loc72_.Channel) + " " + Std.string(_loc72_.From));
+			}
 		}
 		ASCompat.ASVector.sort(Skins, function(skinA:GMSkin, skinB:GMSkin):Int {
 			var _loc7_ = 0;
@@ -933,15 +1046,15 @@ class GameMaster {
 		_loc5_ = _loc8_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			_loc70_ = mSkinsByConstant.itemFor(Heroes[_loc6_].DefaultSkin);
-			mDefaultSkins.add(_loc70_.Id, _loc70_);
+			_loc73_ = mSkinsByConstant.itemFor(Heroes[_loc6_].DefaultSkin);
+			mDefaultSkins.add(_loc73_.Id, _loc73_);
 		}
-		var _loc71_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.PlayerScale, Array);
+		var _loc77_:Array<ASAny> = ASCompat.coerce(mGameMasterJson.PlayerScale, Array);
 		_loc4_ = 0;
-		_loc5_ = _loc71_.length;
+		_loc5_ = _loc77_.length;
 		while (_loc4_ < _loc5_) {
 			_loc6_ = _loc4_++;
-			new GMPlayerScale(_loc71_[_loc6_]);
+			new GMPlayerScale(_loc77_[_loc6_]);
 		}
 	}
 
@@ -993,7 +1106,7 @@ class GameMaster {
 			if (_loc5_ == null) {
 				Log.trace("Error Finding State By name " + DBGlobal.StatNames[_loc4_], {
 					"fileName": "../DungeonBusters/Client/GameMasterProjectHaxe/src/gamemasterdictionary/GameMaster.hx",
-					"lineNumber": 253,
+					"lineNumber": 305,
 					"className": "gamemasterdictionary.GameMaster",
 					"methodName": "PostProcess"
 				});

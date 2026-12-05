@@ -38,9 +38,9 @@ class ActorSpriteSheetRenderer extends SpriteSheetRenderer implements IRenderer 
 		}
 		mDuration = 0;
 		var _loc4_:Int;
-		final __ax4_iter_139 = mFrameTimes;
-		if (checkNullIteratee(__ax4_iter_139))
-			for (_tmp_ in __ax4_iter_139) {
+		final __ax4_iter_145 = mFrameTimes;
+		if (checkNullIteratee(__ax4_iter_145))
+			for (_tmp_ in __ax4_iter_145) {
 				_loc4_ = ASCompat.floatToInt(_tmp_);
 				mDuration += _loc4_ / 1000;
 			}
@@ -93,9 +93,9 @@ class ActorSpriteSheetRenderer extends SpriteSheetRenderer implements IRenderer 
 		var _loc3_ = (0 : UInt);
 		var _loc4_:Float = 0;
 		var _loc2_:Float;
-		final __ax4_iter_140 = mFrameTimes;
-		if (checkNullIteratee(__ax4_iter_140))
-			for (_tmp_ in __ax4_iter_140) {
+		final __ax4_iter_146 = mFrameTimes;
+		if (checkNullIteratee(__ax4_iter_146))
+			for (_tmp_ in __ax4_iter_146) {
 				_loc2_ = _tmp_;
 				_loc4_ += _loc2_ / 1000 / mPlayRate;
 				if (_loc4_ > time) {

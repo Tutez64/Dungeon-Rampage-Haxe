@@ -256,9 +256,9 @@ class StarlingNametag {
 		}
 		mView = null;
 		var _loc1_:TagPart;
-		final __ax4_iter_446 = mParts;
-		if (checkNullIteratee(__ax4_iter_446))
-			for (_tmp_ in __ax4_iter_446) {
+		final __ax4_iter_457 = mParts;
+		if (checkNullIteratee(__ax4_iter_457))
+			for (_tmp_ in __ax4_iter_457) {
 				_loc1_ = _tmp_;
 				setCell(_loc1_, null, null, 0);
 			}
@@ -271,9 +271,9 @@ class StarlingNametag {
 		mSlowCountdown = 0;
 		mTextDirty = true;
 		var _loc1_:TagPart;
-		final __ax4_iter_447 = mParts;
-		if (checkNullIteratee(__ax4_iter_447))
-			for (_tmp_ in __ax4_iter_447) {
+		final __ax4_iter_458 = mParts;
+		if (checkNullIteratee(__ax4_iter_458))
+			for (_tmp_ in __ax4_iter_458) {
 				_loc1_ = _tmp_;
 				_loc1_.cellScale = -1;
 			}
@@ -315,7 +315,7 @@ class StarlingNametag {
 
 	function prepare(frame:Int):Bool {
 		var _loc5_:TagPart;
-		var __ax4_iter_448:Vector<TagPart>;
+		var __ax4_iter_459:Vector<TagPart>;
 		var _loc2_ = mNametag.hpBarVisible;
 		var _loc3_ = --mSlowCountdown <= 0 || mTextDirty || _loc2_ != mBarShown;
 		if (_loc3_) {
@@ -333,9 +333,9 @@ class StarlingNametag {
 			if (mOverPart != null) {
 				mOverPart.wantContent = _loc2_ ? "hpOver" : null;
 			}
-			__ax4_iter_448 = mParts;
-			if (checkNullIteratee(__ax4_iter_448))
-				for (_tmp_ in __ax4_iter_448) {
+			__ax4_iter_459 = mParts;
+			if (checkNullIteratee(__ax4_iter_459))
+				for (_tmp_ in __ax4_iter_459) {
 					_loc5_ = _tmp_;
 					if (_loc5_.wantContent != null) {
 						_loc5_.wantScale = mOverlays.bakeScale(chainScale(_loc5_.source));
@@ -343,9 +343,9 @@ class StarlingNametag {
 				}
 		}
 		var _loc4_ = true;
-		final __ax4_iter_449 = mParts;
-		if (checkNullIteratee(__ax4_iter_449))
-			for (_tmp_ in __ax4_iter_449) {
+		final __ax4_iter_460 = mParts;
+		if (checkNullIteratee(__ax4_iter_460))
+			for (_tmp_ in __ax4_iter_460) {
 				_loc5_ = _tmp_;
 				if (!_loc5_.current) {
 					prepareOne(_loc5_, frame);

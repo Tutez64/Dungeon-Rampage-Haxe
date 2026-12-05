@@ -22,7 +22,6 @@ import config.DBConfigManager;
 import config.ServiceDiscoveryLoader;
 import config.ServiceDiscoveryReadyEvent;
 import distributedObjects.DistributedObjectManager;
-import effects.CustomSkinVisualsOverrideHandler;
 import effects.EffectPool;
 import events.ManagersLoadedEvent;
 import gameMasterDictionary.GameMaster;
@@ -142,8 +141,6 @@ class DBFacade extends Facade {
 
 	var mMenuNavigationController:MenuNavigationController;
 
-	var mCustomSkinVisualsOverrideHandler:CustomSkinVisualsOverrideHandler;
-
 	var mSettingsModel:SettingsModel;
 
 	var mDisplayTimingSettings:DisplayTimingSettings;
@@ -239,6 +236,8 @@ class DBFacade extends Facade {
 	public var mSteamAvatarUrl:String;
 
 	var mSteamInputManager:SteamInputManager;
+
+	var mMainLoopRunning:Bool = false;
 
 	public var mAdditionalConfigFilesToLoad:Array<ASAny> = [];
 
@@ -418,7 +417,6 @@ class DBFacade extends Facade {
 		NODE_RULES = ((if (getSplitTestBoolean("NODE_UNLOCK_GLOBAL", false)) 1 else 0) : UInt);
 		environmentPrefix = dbConfigManager.getConfigString("EnvironmentPrefix", "u");
 		mMenuNavigationController = new MenuNavigationController(this);
-		mCustomSkinVisualsOverrideHandler = new CustomSkinVisualsOverrideHandler(this);
 	}
 
 	function localeAvailable() {
@@ -429,6 +427,17 @@ class DBFacade extends Facade {
 			mPendingServiceDiscoveryEvent = null;
 			mEventComponent.dispatchEvent(_loc1_);
 		}
+	}
+
+	override public function run() {
+		super.run();
+		mMainLoopRunning = true;
+	}
+
+	@:isVar public var mainLoopRunning(get, never):Bool;
+
+	public function get_mainLoopRunning():Bool {
+		return mMainLoopRunning;
 	}
 
 	override public function mainLoop(event:Event) {
@@ -1314,12 +1323,6 @@ class DBFacade extends Facade {
 
 	public function get_menuNavigationController():MenuNavigationController {
 		return mMenuNavigationController;
-	}
-
-	@:isVar public var customSkinVisualsOverrideHandler(get, never):CustomSkinVisualsOverrideHandler;
-
-	public function get_customSkinVisualsOverrideHandler():CustomSkinVisualsOverrideHandler {
-		return mCustomSkinVisualsOverrideHandler;
 	}
 
 	@:isVar public var keyBindings(get, never):KeyBindings;

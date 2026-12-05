@@ -26,6 +26,7 @@ import dr_floor.FloorObject;
 import gameMasterDictionary.GMAttack;
 import gameMasterDictionary.GMNpc;
 import gameMasterDictionary.GMProjectile;
+import gameMasterDictionary.GMSkin;
 import flash.geom.Vector3D;
 
 class ProjectileGameObject extends FloorObject implements IContactResolver {
@@ -502,13 +503,10 @@ class ProjectileGameObject extends FloorObject implements IContactResolver {
 		return Std.isOfType(_loc1_, NPCGameObject) ? 4 : 2;
 	}
 
-	@:isVar public var parentActorSkinId(get, never):UInt;
+	@:isVar public var parentActorSkin(get, never):GMSkin;
 
-	public function get_parentActorSkinId():UInt {
+	public function get_parentActorSkin():GMSkin {
 		var _loc1_ = mDistributedDungeonFloor.getActor(mParentActorId);
-		if (_loc1_ != null && _loc1_.gmSkin != null) {
-			return _loc1_.gmSkin.Id;
-		}
-		return (0 : UInt);
+		return _loc1_ != null ? _loc1_.gmSkin : null;
 	}
 }

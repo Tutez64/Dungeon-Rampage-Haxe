@@ -122,7 +122,7 @@ class UIOffScreenPlayerManager {
 	}
 
 	function removeSpecialActor(event:ActorLifetimeEvent) {
-		mSpecialActorsMap.remove(event.actorId);
+		mSpecialActorsMap.removeKey(event.actorId);
 	}
 
 	public function update(gameClock:GameClock) {

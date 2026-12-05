@@ -129,9 +129,9 @@ class SettingDefinition {
 			return false;
 		}
 		var _loc1_:SettingChoice;
-		final __ax4_iter_482 = choices;
-		if (checkNullIteratee(__ax4_iter_482))
-			for (_tmp_ in __ax4_iter_482) {
+		final __ax4_iter_490 = choices;
+		if (checkNullIteratee(__ax4_iter_490))
+			for (_tmp_ in __ax4_iter_490) {
 				_loc1_ = _tmp_;
 				if (_loc1_.memberValues != null) {
 					return true;
@@ -145,9 +145,9 @@ class SettingDefinition {
 			return null;
 		}
 		var _loc2_:SettingChoice;
-		final __ax4_iter_483 = choices;
-		if (checkNullIteratee(__ax4_iter_483))
-			for (_tmp_ in __ax4_iter_483) {
+		final __ax4_iter_491 = choices;
+		if (checkNullIteratee(__ax4_iter_491))
+			for (_tmp_ in __ax4_iter_491) {
 				_loc2_ = _tmp_;
 				if (_loc2_.value == value) {
 					return _loc2_;

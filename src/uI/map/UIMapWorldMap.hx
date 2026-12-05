@@ -109,6 +109,8 @@ class UIMapWorldMap {
 
 	var mInfiniteIslandUnlocked:Bool = false;
 
+	var mHoldUltimateRampagePopup:Bool = false;
+
 	var mMouseTask:Task;
 
 	var mCameraLerpTask:Task;
@@ -210,6 +212,7 @@ class UIMapWorldMap {
 		var globalBottomRight:Point;
 		var setReturnNode:ASFunction;
 		mWorkComponent = new LogicalWorkComponent(mDBFacade, "UIMapWorldMap");
+		mHoldUltimateRampagePopup = true;
 		mRenderWorkComponent = new LayerWorkComponent(mDBFacade, "UIMapWorldMap.render");
 		mDBFacade.mouseCursorManager.popMouseCursor(mMapCursorKey);
 		mMapCursorKey = mDBFacade.mouseCursorManager.pushMouseCursor("HAND");
@@ -380,9 +383,9 @@ class UIMapWorldMap {
 		var _loc2_:UIButton = null;
 		var _loc3_:UIButton = null;
 		var _loc1_:Array<ASAny>;
-		final __ax4_iter_526 = LEAGUE_BOUNDARY_NODE_IDS;
-		if (checkNullIteratee(__ax4_iter_526))
-			for (_tmp_ in __ax4_iter_526) {
+		final __ax4_iter_534 = LEAGUE_BOUNDARY_NODE_IDS;
+		if (checkNullIteratee(__ax4_iter_534))
+			for (_tmp_ in __ax4_iter_534) {
 				_loc1_ = ASCompat.coerce(_tmp_, Array);
 				_loc2_ = ASCompat.coerce(mOpenNodeButtons.itemFor(_loc1_[0]), brain.uI.UIButton);
 				_loc3_ = ASCompat.coerce(mOpenNodeButtons.itemFor(_loc1_[1]), brain.uI.UIButton);
@@ -769,8 +772,7 @@ class UIMapWorldMap {
 	}
 
 	function updateCurrentLeague(doNamePop:Bool = true) {
-		var _loc2_:DBUIUltimateRampagePopup = null;
-		var _loc3_:MovieClip = null;
+		var _loc2_:MovieClip = null;
 		ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.clock, "visible", false);
 		ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.label_new_dungeon, "visible", false);
 		ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.label_timer, "visible", false);
@@ -787,7 +789,7 @@ class UIMapWorldMap {
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_04, "visible", false);
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_05, "visible", false);
 				centerMapOnClip(ASCompat.coerce((mRootMovieClip : ASAny).worldmap.rookie_league, flash.display.MovieClip), "ROOKIE");
-				_loc3_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_01, flash.display.MovieClip);
+				_loc2_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_01, flash.display.MovieClip);
 
 			case 1:
 				mLeftLeagueButton.enabled = true;
@@ -798,7 +800,7 @@ class UIMapWorldMap {
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_04, "visible", false);
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_05, "visible", false);
 				centerMapOnClip(ASCompat.coerce((mRootMovieClip : ASAny).worldmap.gladiator_league, flash.display.MovieClip), "GLADIATOR");
-				_loc3_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_02, flash.display.MovieClip);
+				_loc2_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_02, flash.display.MovieClip);
 
 			case 2:
 				mLeftLeagueButton.enabled = true;
@@ -809,7 +811,7 @@ class UIMapWorldMap {
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_04, "visible", true);
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_05, "visible", false);
 				centerMapOnClip(ASCompat.coerce((mRootMovieClip : ASAny).worldmap.heroic_league, flash.display.MovieClip), "CHAMPION");
-				_loc3_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_04, flash.display.MovieClip);
+				_loc2_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_04, flash.display.MovieClip);
 
 			case 3:
 				mLeftLeagueButton.enabled = true;
@@ -820,13 +822,11 @@ class UIMapWorldMap {
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_04, "visible", false);
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.league_05, "visible", false);
 				centerMapOnClip(ASCompat.coerce((mRootMovieClip : ASAny).worldmap.grinder_league, flash.display.MovieClip), "GRINDHOUSE");
-				_loc3_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_03, flash.display.MovieClip);
+				_loc2_ = ASCompat.coerce((mRootMovieClip : ASAny).ui_league.league_03, flash.display.MovieClip);
 
 			case 4:
-				if (mInfiniteIslandUnlocked && !mDBFacade.dbAccountInfo.hasAttribute("seenUltimatePopup")) {
-					mDBFacade.dbAccountInfo.alterAttribute("seenUltimatePopup", "1");
-					_loc2_ = new DBUIUltimateRampagePopup(mDBFacade);
-					MemoryTracker.track(_loc2_, "DBUIOneButtonPopup - created in UIMapWorldMap.setLeague()");
+				if (!mHoldUltimateRampagePopup) {
+					showUltimateRampagePopupIfUnseen();
 				}
 				mLeftLeagueButton.enabled = true;
 				mRightLeagueButton.enabled = false;
@@ -844,13 +844,13 @@ class UIMapWorldMap {
 				ASCompat.setProperty((mRootMovieClip : ASAny).ui_league.label_timer, "text", "");
 				startEpochCountdown();
 				centerMapOnClip(ASCompat.coerce((mRootMovieClip : ASAny).worldmap.infinite_island_league, flash.display.MovieClip), "INFINITEISLAND");
-				_loc3_ = null;
+				_loc2_ = null;
 
 			default:
 				Logger.warn("Map page league paging in borked state");
 		}
-		if (doNamePop && _loc3_ != null) {
-			popLeagueName(_loc3_);
+		if (doNamePop && _loc2_ != null) {
+			popLeagueName(_loc2_);
 		}
 	}
 
@@ -906,9 +906,25 @@ class UIMapWorldMap {
 		mXPBar.value = ((_loc5_ : Float) - (_loc8_ : Float)) / ((_loc7_ : Float) - (_loc8_ : Float));
 	}
 
+	public function releaseUltimateRampagePopup() {
+		mHoldUltimateRampagePopup = false;
+		if (mCurrentLeague == 4) {
+			showUltimateRampagePopupIfUnseen();
+		}
+	}
+
+	function showUltimateRampagePopupIfUnseen() {
+		if (!mInfiniteIslandUnlocked || mDBFacade.dbAccountInfo.hasAttribute("seenUltimatePopup")) {
+			return;
+		}
+		mDBFacade.dbAccountInfo.alterAttribute("seenUltimatePopup", "1");
+		var _loc1_ = new DBUIUltimateRampagePopup(mDBFacade);
+		MemoryTracker.track(_loc1_, "DBUIUltimateRampagePopup - created in UIMapWorldMap.showUltimateRampagePopupIfUnseen()");
+	}
+
 	public function deinit() {
 		var _loc1_:UIButton;
-		var __ax4_iter_527:Array<ASAny>;
+		var __ax4_iter_535:Array<ASAny>;
 		mTownStateMachine = null;
 		mDidDrag = false;
 		mShowedDragMessage = false;
@@ -972,9 +988,9 @@ class UIMapWorldMap {
 			mMapDragTask = null;
 		}
 		if (mOpenNodeButtons != null) {
-			__ax4_iter_527 = mOpenNodeButtons.toArray();
-			if (checkNullIteratee(__ax4_iter_527))
-				for (_tmp_ in __ax4_iter_527) {
+			__ax4_iter_535 = mOpenNodeButtons.toArray();
+			if (checkNullIteratee(__ax4_iter_535))
+				for (_tmp_ in __ax4_iter_535) {
 					_loc1_ = ASCompat.coerce(_tmp_, brain.uI.UIButton);
 					_loc1_.enabled = false;
 					_loc1_.destroy();
@@ -1300,9 +1316,9 @@ class UIMapWorldMap {
 
 	function hasLockedNextNode(node:GMMapNode):Bool {
 		var _loc2_:GMMapNode;
-		final __ax4_iter_528 = node.ChildNodes;
-		if (checkNullIteratee(__ax4_iter_528))
-			for (_tmp_ in __ax4_iter_528) {
+		final __ax4_iter_536 = node.ChildNodes;
+		if (checkNullIteratee(__ax4_iter_536))
+			for (_tmp_ in __ax4_iter_536) {
 				_loc2_ = ASCompat.coerce(_tmp_, gameMasterDictionary.GMMapNode);
 				if (_loc2_ != null) {
 					if (mapNodeLocked(_loc2_)) {
@@ -1316,9 +1332,9 @@ class UIMapWorldMap {
 	function hasUnlockedChild(node:GMMapNode):Bool {
 		var _loc2_:GMMapNode = null;
 		var _loc3_:String;
-		final __ax4_iter_529 = node.RevealNodes;
-		if (checkNullIteratee(__ax4_iter_529))
-			for (_tmp_ in __ax4_iter_529) {
+		final __ax4_iter_537 = node.RevealNodes;
+		if (checkNullIteratee(__ax4_iter_537))
+			for (_tmp_ in __ax4_iter_537) {
 				_loc3_ = _tmp_;
 				if (ASCompat.stringAsBool(_loc3_)) {
 					_loc2_ = ASCompat.coerce(mDBFacade.gameMaster.mapNodeByConstant.itemFor(_loc3_), gameMasterDictionary.GMMapNode);
@@ -1368,9 +1384,9 @@ class UIMapWorldMap {
 		var _loc7_:Float = 0.15;
 		var _loc4_ = hasUnlockedChild(node);
 		var _loc8_:String;
-		final __ax4_iter_530 = node.RevealNodes;
-		if (checkNullIteratee(__ax4_iter_530))
-			for (_tmp_ in __ax4_iter_530) {
+		final __ax4_iter_538 = node.RevealNodes;
+		if (checkNullIteratee(__ax4_iter_538))
+			for (_tmp_ in __ax4_iter_538) {
 				_loc8_ = _tmp_;
 				if (ASCompat.stringAsBool(_loc8_)) {
 					_loc3_ = ASCompat.coerce(mDBFacade.gameMaster.mapNodeByConstant.itemFor(_loc8_), gameMasterDictionary.GMMapNode);
@@ -1749,7 +1765,7 @@ class UIMapWorldMap {
 
 	function showTrophyFromMask(node:MovieClip, gmMapNode:GMMapNode, visibleButton:MovieClip) {
 		var _loc4_:String;
-		var __ax4_iter_531:Array<ASAny>;
+		var __ax4_iter_539:Array<ASAny>;
 		var _loc6_:Matrix = null;
 		var _loc5_:Matrix = null;
 		if (gmMapNode.NodeType != GMMapNode.BOSS_NODE_TYPE && gmMapNode.NodeType != GMMapNode.INFINITE_NODE_TYPE) {
@@ -1763,9 +1779,9 @@ class UIMapWorldMap {
 		_loc8_.visible = _loc7_ != null && _loc7_.hasTrophy(gmMapNode.BitIndex);
 		if (_loc8_.visible && !node.visible) {
 			node.visible = true;
-			__ax4_iter_531 = ["reward01", "reward02", "reward03", "reward04"];
-			if (checkNullIteratee(__ax4_iter_531))
-				for (_tmp_ in __ax4_iter_531) {
+			__ax4_iter_539 = ["reward01", "reward02", "reward03", "reward04"];
+			if (checkNullIteratee(__ax4_iter_539))
+				for (_tmp_ in __ax4_iter_539) {
 					_loc4_ = _tmp_;
 					if (ASCompat.toBool((node : ASAny)[_loc4_])) {
 						ASCompat.setProperty((node : ASAny)[_loc4_], "visible", false);

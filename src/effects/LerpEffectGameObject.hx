@@ -26,9 +26,9 @@ class LerpEffectGameObject extends EffectGameObject {
 
 	var mEventComponent:EventComponent;
 
-	public function new(facade:DBFacade, swfPath:String, className:String, playRate:Float, remoteId:UInt = (0 : UInt), assetLoadedCallback:ASFunction = null,
-			lerpToActor:ActorGameObject = null, lerpSpeed:Float = 1, lerpGlowColor:UInt = (13369344 : UInt)) {
-		super(facade, swfPath, className, playRate, remoteId, assetLoadedCallback);
+	public function new(facade:DBFacade, atlasPath:String, className:String, playRate:Float, remoteId:UInt = (0 : UInt), lerpToActor:ActorGameObject = null,
+			lerpSpeed:Float = 1, lerpGlowColor:UInt = (13369344 : UInt)) {
+		super(facade, atlasPath, className, playRate, remoteId);
 		mLerpTargetActor = lerpToActor;
 		mLerpSpeed = lerpSpeed + Math.random() * lerpSpeed / 2;
 		mLerpGlowColor = lerpGlowColor;

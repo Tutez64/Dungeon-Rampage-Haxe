@@ -124,6 +124,18 @@ class UIModifier {
 		mToolTip.hide();
 	}
 
+	public function showTooltip() {
+		if (mToolTip != null) {
+			mToolTip.show();
+		}
+	}
+
+	public function hideTooltip() {
+		if (mToolTip != null) {
+			mToolTip.hide();
+		}
+	}
+
 	public function destroy() {
 		if (ASCompat.toBool((mParentMC : ASAny).modifier_icon_frame)) {
 			ASCompat.setProperty((mParentMC : ASAny).modifier_icon_frame, "visible", true);

@@ -102,67 +102,81 @@ class WeaponGameObject extends GameObject {
 		if (mDBFacade.assetLoadingComponent == null || mDBFacade.starlingLayerManager == null) {
 			return;
 		}
-		var _loc1_:String;
-		final __ax4_iter_339 = mGMWeapon.AttackArray;
-		if (checkNullIteratee(__ax4_iter_339))
-			for (_tmp_ in __ax4_iter_339) {
-				_loc1_ = _tmp_;
-				if (_loc1_ == null) {
+		var _loc1_:ASObject = {};
+		var _loc2_:String;
+		final __ax4_iter_346 = mGMWeapon.AttackArray;
+		if (checkNullIteratee(__ax4_iter_346))
+			for (_tmp_ in __ax4_iter_346) {
+				_loc2_ = _tmp_;
+				if (_loc2_ == null) {
 					break;
 				}
-				preloadProjectileAssetsForAttackConstant(_loc1_);
+				preloadProjectileAssetsForAttackConstant(_loc2_, _loc1_);
 			}
 		if (ASCompat.stringAsBool(mGMWeapon.HoldingAttack)) {
-			preloadProjectileAssetsForAttackConstant(mGMWeapon.HoldingAttack);
+			preloadProjectileAssetsForAttackConstant(mGMWeapon.HoldingAttack, _loc1_);
 		}
 		if (ASCompat.stringAsBool(mGMWeapon.ChargeAttack)) {
-			preloadProjectileAssetsForAttackConstant(mGMWeapon.ChargeAttack);
+			preloadProjectileAssetsForAttackConstant(mGMWeapon.ChargeAttack, _loc1_);
 		}
 	}
 
-	function preloadProjectileAssetsForAttackConstant(attackConstant:String) {
-		var _loc2_ = ASCompat.coerce(mDBFacade.gameMaster.attackByConstant.itemFor(attackConstant), gameMasterDictionary.GMAttack);
-		if (_loc2_ == null) {
+	function preloadProjectileAssetsForAttackConstant(attackConstant:String, visited:ASObject = null) {
+		var _loc3_ = ASCompat.coerce(mDBFacade.gameMaster.attackByConstant.itemFor(attackConstant), gameMasterDictionary.GMAttack);
+		if (_loc3_ == null) {
 			return;
 		}
-		preloadProjectileAssetsForAttack(_loc2_);
+		preloadProjectileAssetsForAttack(_loc3_, visited);
 	}
 
-	function preloadProjectileAssetsForAttack(gmAttack:GMAttack) {
-		var _loc2_:ASObject;
-		var __ax4_iter_341:ASAny;
-		var _loc3_:GMProjectile = null;
+	function preloadProjectileAssetsForAttack(gmAttack:GMAttack, visited:ASObject = null) {
+		var _loc3_:ASObject;
+		var __ax4_iter_348:ASAny;
+		var _loc4_:GMProjectile = null;
+		if (visited == null) {
+			visited = {};
+		}
+		if (ASCompat.toBool(visited[gmAttack.Constant])) {
+			return;
+		}
+		visited[gmAttack.Constant] = true;
+		if (ASCompat.stringAsBool(gmAttack.AttackOnHit)) {
+			preloadProjectileAssetsForAttackConstant(gmAttack.AttackOnHit, visited);
+		}
 		if (ASCompat.stringAsBool(gmAttack.Projectile)) {
-			_loc3_ = ASCompat.coerce(mDBFacade.gameMaster.projectileByConstant.itemFor(gmAttack.Projectile), gameMasterDictionary.GMProjectile);
-			if (_loc3_ != null && ASCompat.stringAsBool(_loc3_.SwfFilepath)) {
-				mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(DBFacade.buildFullDownloadPath(_loc3_.SwfFilepath), null, false, isBackgroundLoad,
+			_loc4_ = ASCompat.coerce(mDBFacade.gameMaster.projectileByConstant.itemFor(gmAttack.Projectile), gameMasterDictionary.GMProjectile);
+			if (_loc4_ != null && ASCompat.stringAsBool(_loc4_.AtlasPath)) {
+				mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(DBFacade.buildFullDownloadPath(_loc4_.AtlasPath), null, false, isBackgroundLoad,
 					backgroundLoadTier);
 			}
 		}
 		if (mDBFacade.timelineFactory == null) {
 			return;
 		}
-		var _loc4_:ASObject = mDBFacade.timelineFactory.getTimelineJson(gmAttack.AttackTimeline);
-		if (_loc4_ == null || _loc4_.frames == null) {
+		var _loc5_:ASObject = mDBFacade.timelineFactory.getTimelineJson(gmAttack.AttackTimeline);
+		if (_loc5_ == null || _loc5_.frames == null) {
 			return;
 		}
-		var _loc5_:ASObject;
-		final __ax4_iter_340:ASAny = _loc4_.frames;
-		if (checkNullIteratee(__ax4_iter_340))
-			for (_tmp_ in __ax4_iter_340) {
-				_loc5_ = _tmp_;
-				__ax4_iter_341 = _loc5_.actions;
-				if (checkNullIteratee(__ax4_iter_341))
-					for (_tmp_ in __ax4_iter_341) {
-						_loc2_ = _tmp_;
-						if (_loc2_ != null) {
-							if (ASCompat.toBool(_loc2_.attackEffectPath) && ASCompat.toBool(_loc2_.attackEffectName)) {
-								queueEffectAtlas(DBFacade.buildFullDownloadPath(_loc2_.attackEffectPath), _loc2_.attackEffectName);
+		var _loc6_:ASObject;
+		final __ax4_iter_347:ASAny = _loc5_.frames;
+		if (checkNullIteratee(__ax4_iter_347))
+			for (_tmp_ in __ax4_iter_347) {
+				_loc6_ = _tmp_;
+				__ax4_iter_348 = _loc6_.actions;
+				if (checkNullIteratee(__ax4_iter_348))
+					for (_tmp_ in __ax4_iter_348) {
+						_loc3_ = _tmp_;
+						if (_loc3_ != null) {
+							if (ASCompat.toBool(_loc3_.attackEffectPath) && ASCompat.toBool(_loc3_.attackEffectName)) {
+								queueEffectAtlas(DBFacade.buildFullDownloadPath(_loc3_.attackEffectPath), _loc3_.attackEffectName);
 							}
-							if ((_loc2_.type == "effect" || _loc2_.type == "attackEffect")
-								&& ASCompat.toBool(_loc2_.path)
-								&& ASCompat.toBool(_loc2_.name)) {
-								preloadEffectAsset(_loc2_);
+							if ((_loc3_.type == "effect" || _loc3_.type == "attackEffect")
+								&& ASCompat.toBool(_loc3_.path)
+								&& ASCompat.toBool(_loc3_.name)) {
+								preloadEffectAsset(_loc3_);
+							}
+							if (_loc3_.type == "queueAttack" && ASCompat.toBool(_loc3_.attackName)) {
+								preloadProjectileAssetsForAttackConstant(_loc3_.attackName, visited);
 							}
 						}
 					}
@@ -207,14 +221,14 @@ class WeaponGameObject extends GameObject {
 		return Std.isOfType(mActorGameObject, NPCGameObject) ? 4 : 2;
 	}
 
-	function prewarmEffectPool(swfPath:String, className:String) {
+	function prewarmEffectPool(atlasPath:String, className:String) {
 		if (className.indexOf("_angle") >= 0) {
 			return;
 		}
 		if (mDBFacade == null || mDBFacade.effectPool == null) {
 			return;
 		}
-		var _loc3_ = ASCompat.reinterpretAs(mDBFacade.effectPool.checkout(mDBFacade, swfPath, className, null, null), EffectGameObject);
+		var _loc3_ = ASCompat.reinterpretAs(mDBFacade.effectPool.checkout(mDBFacade, atlasPath, className, null), EffectGameObject);
 		if (_loc3_ != null) {
 			mDBFacade.effectPool.checkin(_loc3_);
 		}
@@ -222,9 +236,9 @@ class WeaponGameObject extends GameObject {
 
 	public function updateStatsForModifiers() {
 		var _loc1_:GMModifier;
-		final __ax4_iter_342 = mModifiers;
-		if (checkNullIteratee(__ax4_iter_342))
-			for (_tmp_ in __ax4_iter_342) {
+		final __ax4_iter_349 = mModifiers;
+		if (checkNullIteratee(__ax4_iter_349))
+			for (_tmp_ in __ax4_iter_349) {
 				_loc1_ = _tmp_;
 				mAttackSpeedModifier[0] *= _loc1_.MELEE_SPD;
 				mAttackSpeedModifier[1] *= _loc1_.SHOOT_SPD;

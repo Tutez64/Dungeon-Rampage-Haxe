@@ -86,7 +86,7 @@ class StacksWithEquipPicker extends UIObject {
 			equippedPotionClicked, equipResponseFinishedCallback, allowEquipmentSwapping));
 		mEventComponent.addListener("OnSteamInputGlyphsChanged", onSteamInputGlyphsChanged);
 		mEventComponent.addListener("ControllerConnectionChangedEvent", onControllerConnectionChanged);
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initControllerIcons();
 		}
 		mEquipSlots = new Vector<EquipSlot>();
@@ -189,8 +189,7 @@ class StacksWithEquipPicker extends UIObject {
 		_loc2_ = (0 : UInt);
 		while (_loc2_ < (mHeroSlots.length:UInt)) {
 			mHeroSlots[(_loc2_ : Int)].clear();
-			if (_loc1_ < (_loc3_.length:UInt)
-				&& (!_loc3_[(_loc1_ : Int)].Hidden || mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false))) {
+			if (_loc1_ < (_loc3_.length:UInt)) {
 				mHeroSlots[(_loc2_ : Int)].gmHero = _loc3_[(_loc1_ : Int)];
 			} else {
 				mHeroSlots[(_loc2_ : Int)].enabled = false;
@@ -260,14 +259,14 @@ class StacksWithEquipPicker extends UIObject {
 	}
 
 	function onSteamInputGlyphsChanged(event:Event) {
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initControllerIcons();
 		}
 	}
 
 	function onControllerConnectionChanged(event:Event) {
 		hideAndUnloadControllerIcons();
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initControllerIcons();
 		}
 	}
@@ -275,16 +274,16 @@ class StacksWithEquipPicker extends UIObject {
 	public function hideAndUnloadControllerIcons() {
 		hideControllerIcons();
 		var _loc2_:String;
-		final __ax4_iter_489 = mGlyphFilePathToControllerIconData;
-		if (checkNullIteratee(__ax4_iter_489))
-			for (_tmp_ in __ax4_iter_489.keys()) {
+		final __ax4_iter_497 = mGlyphFilePathToControllerIconData;
+		if (checkNullIteratee(__ax4_iter_497))
+			for (_tmp_ in __ax4_iter_497.keys()) {
 				_loc2_ = _tmp_;
 				mGlyphFilePathToControllerIconData.remove(_loc2_);
 			}
 		var _loc1_:ConsumableEquipElement;
-		final __ax4_iter_490 = mEquipElements;
-		if (checkNullIteratee(__ax4_iter_490))
-			for (_tmp_ in __ax4_iter_490) {
+		final __ax4_iter_498 = mEquipElements;
+		if (checkNullIteratee(__ax4_iter_498))
+			for (_tmp_ in __ax4_iter_498) {
 				_loc1_ = _tmp_;
 				_loc1_.setLabelAsText();
 			}
@@ -293,9 +292,9 @@ class StacksWithEquipPicker extends UIObject {
 	function hideControllerIcons() {
 		var _loc2_:ControllerIconData = null;
 		var _loc1_:String;
-		final __ax4_iter_491 = mGlyphFilePathToControllerIconData;
-		if (checkNullIteratee(__ax4_iter_491))
-			for (_tmp_ in __ax4_iter_491.keys()) {
+		final __ax4_iter_499 = mGlyphFilePathToControllerIconData;
+		if (checkNullIteratee(__ax4_iter_499))
+			for (_tmp_ in __ax4_iter_499.keys()) {
 				_loc1_ = _tmp_;
 				_loc2_ = ASCompat.coerce(ASDictionary.getString(mGlyphFilePathToControllerIconData, _loc1_), uI.ControllerIconData);
 				if (!_loc2_.mIsHidden) {
@@ -546,16 +545,16 @@ class StacksWithEquipPicker extends UIObject {
 	public function resetMenuNavigation() {
 		mFirstSlotLeftNavigation = null;
 		var _loc2_:UIObject;
-		final __ax4_iter_492 = mEquipElements;
-		if (checkNullIteratee(__ax4_iter_492))
-			for (_tmp_ in __ax4_iter_492) {
+		final __ax4_iter_500 = mEquipElements;
+		if (checkNullIteratee(__ax4_iter_500))
+			for (_tmp_ in __ax4_iter_500) {
 				_loc2_ = _tmp_;
 				_loc2_.clearNavigationAndInteractions();
 			}
 		var _loc1_:UIObject;
-		final __ax4_iter_493 = mHeroSlots;
-		if (checkNullIteratee(__ax4_iter_493))
-			for (_tmp_ in __ax4_iter_493) {
+		final __ax4_iter_501 = mHeroSlots;
+		if (checkNullIteratee(__ax4_iter_501))
+			for (_tmp_ in __ax4_iter_501) {
 				_loc1_ = _tmp_;
 				_loc1_.clearNavigationAndInteractions();
 			}

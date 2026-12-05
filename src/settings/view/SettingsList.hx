@@ -3,6 +3,7 @@ package settings.view;
 import brain.assetRepository.SwfAsset;
 import brain.logger.Logger;
 import brain.uI.UIButton;
+import brain.uI.UIObject;
 import brain.uI.UIScrollPane;
 import brain.uI.UISlider;
 import facade.DBFacade;
@@ -46,6 +47,8 @@ class SettingsList {
 
 	var mScrollable:Bool = false;
 
+	var mExitTarget:UIObject;
+
 	public function new(dbFacade:DBFacade, popupClip:MovieClip, swfAsset:SwfAsset, model:SettingsModel) {
 		mDBFacade = dbFacade;
 		mPopupClip = popupClip;
@@ -72,6 +75,14 @@ class SettingsList {
 
 	public function get_lastRow():SettingRow {
 		return mRows.length > 0 ? mRows[mRows.length - 1] : null;
+	}
+
+	@:isVar public var exitTarget(never, set):UIObject;
+
+	public function set_exitTarget(target:UIObject):UIObject {
+		mExitTarget = target;
+		linkLeftNavigation();
+		return target;
 	}
 
 	public function showCategory(category:String) {
@@ -145,6 +156,7 @@ class SettingsList {
 			mScrollPane = null;
 		}
 		mRows = null;
+		mExitTarget = null;
 		mModel = null;
 		mSwfAsset = null;
 		mPopupClip = null;
@@ -227,13 +239,30 @@ class SettingsList {
 			mRows[_loc1_].isAbove(mRows[_loc1_ + 1]);
 			_loc1_++;
 		}
+		if (mRows.length > 1) {
+			lastRow.isAbove(firstRow);
+		}
 		var _loc2_:SettingRow;
-		final __ax4_iter_414 = mRows;
-		if (checkNullIteratee(__ax4_iter_414))
-			for (_tmp_ in __ax4_iter_414) {
+		final __ax4_iter_424 = mRows;
+		if (checkNullIteratee(__ax4_iter_424))
+			for (_tmp_ in __ax4_iter_424) {
 				_loc2_ = _tmp_;
-				_loc2_.leftNavigationAdditionalInteraction = _loc2_.nudgeDown;
 				_loc2_.rightNavigationAdditionalInteraction = _loc2_.nudgeUp;
+			}
+		linkLeftNavigation();
+	}
+
+	function linkLeftNavigation() {
+		var _loc1_:SettingRow;
+		final __ax4_iter_425 = mRows;
+		if (checkNullIteratee(__ax4_iter_425))
+			for (_tmp_ in __ax4_iter_425) {
+				_loc1_ = _tmp_;
+				_loc1_.clearLeftNavigation();
+				_loc1_.leftNavigationAdditionalInteraction = _loc1_.nudgeDown;
+				if (mExitTarget != null && _loc1_.leftLeavesPanel) {
+					_loc1_.leftNavigation = mExitTarget;
+				}
 			}
 	}
 
@@ -255,9 +284,9 @@ class SettingsList {
 
 	function destroyRows() {
 		var _loc1_:SettingRow;
-		final __ax4_iter_415 = mRows;
-		if (checkNullIteratee(__ax4_iter_415))
-			for (_tmp_ in __ax4_iter_415) {
+		final __ax4_iter_426 = mRows;
+		if (checkNullIteratee(__ax4_iter_426))
+			for (_tmp_ in __ax4_iter_426) {
 				_loc1_ = _tmp_;
 				if (_loc1_.root != null && _loc1_.root.parent != null) {
 					_loc1_.root.parent.removeChild(_loc1_.root);
@@ -270,11 +299,12 @@ class SettingsList {
 
 	function onSettingChanged(id:String) {
 		var _loc2_:SettingRow;
-		final __ax4_iter_416 = mRows;
-		if (checkNullIteratee(__ax4_iter_416))
-			for (_tmp_ in __ax4_iter_416) {
+		final __ax4_iter_427 = mRows;
+		if (checkNullIteratee(__ax4_iter_427))
+			for (_tmp_ in __ax4_iter_427) {
 				_loc2_ = _tmp_;
 				_loc2_.refreshFromModel();
 			}
+		linkLeftNavigation();
 	}
 }

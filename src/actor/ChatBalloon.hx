@@ -69,6 +69,7 @@ class ChatBalloon extends Sprite {
 			for (_tmp_ in __ax4_iter_16) {
 				_loc5_ = ASCompat.coerce(_tmp_, flash.display.MovieClip);
 				mAuthoredSizes[_loc5_] = ASCompat.toNumber(cast((_loc5_ : ASAny).chatMessage, TextField).defaultTextFormat.size);
+				TextUtil.addSteamDeckLetterSpacing(ASCompat.coerce((_loc5_ : ASAny).chatMessage, flash.text.TextField));
 			}
 		if (mTypingClip != null) {
 			renderContent.addChild(mTypingClip);

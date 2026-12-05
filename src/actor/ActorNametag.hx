@@ -359,8 +359,8 @@ class ActorNametag extends Sprite {
 		var loader = new Loader();
 		var picUrl = steamAvatarUrl;
 		var url = new URLRequest(picUrl);
-		EventListeners.add(loader.contentLoaderInfo, "ioError", function() {});
-		EventListeners.add(loader.contentLoaderInfo, "securityError", function() {});
+		EventListeners.add(loader.contentLoaderInfo, "ioError", function(param1:Event) {});
+		EventListeners.add(loader.contentLoaderInfo, "securityError", function(param1:Event) {});
 		EventListeners.add(loader.contentLoaderInfo, "complete", function(param1:Event) {
 			mSteamAvatar = loader;
 			mSteamAvatar.x -= 25;

@@ -20,6 +20,10 @@ import gameMasterDictionary.GMStackable;
 class DBInventoryInfo {
 	public static inline final II_FIRST_MAPNODE_ID = (50150 : UInt);
 
+	public static inline final OPEN_CHEST_AWARD_FAILED = -537;
+
+	public static inline final OPEN_CHEST_INSUFFICIENT_COINS = -1501;
+
 	var mDBFacade:DBFacade;
 
 	var mAvatars:Map;
@@ -75,6 +79,10 @@ class DBInventoryInfo {
 		mResponseCallback = responseCallback;
 		mParseErrorCallback = parseErrorCallback;
 		mEventComponent = new EventComponent(mDBFacade);
+	}
+
+	public static function isExplainedOpenChestError(errorId:Int):Bool {
+		return errorId == -537 || errorId == -1501;
 	}
 
 	public function listAllBoosters():Array<ASAny> {
@@ -540,18 +548,18 @@ class DBInventoryInfo {
 
 	function parseChests(chestsJson:ASObject) {
 		var _loc6_:UInt;
-		var __ax4_iter_351:Vector<UInt>;
+		var __ax4_iter_358:Vector<UInt>;
 		var _loc9_ = (0 : UInt);
 		var _loc8_ = false;
 		var _loc4_:ASObject = {};
 		var _loc3_:ChestInfo;
-		final __ax4_iter_350 = mChests;
-		if (checkNullIteratee(__ax4_iter_350))
-			for (_tmp_ in __ax4_iter_350) {
+		final __ax4_iter_357 = mChests;
+		if (checkNullIteratee(__ax4_iter_357))
+			for (_tmp_ in __ax4_iter_357) {
 				_loc3_ = _tmp_;
-				__ax4_iter_351 = _loc3_.databaseIds;
-				if (checkNullIteratee(__ax4_iter_351))
-					for (_tmp_ in __ax4_iter_351) {
+				__ax4_iter_358 = _loc3_.databaseIds;
+				if (checkNullIteratee(__ax4_iter_358))
+					for (_tmp_ in __ax4_iter_358) {
 						_loc6_ = _tmp_;
 						_loc4_[Std.string(_loc6_)] = true;
 					}
@@ -580,9 +588,9 @@ class DBInventoryInfo {
 
 	public function getChestStack(gmChestId:UInt):ChestInfo {
 		var _loc2_:ChestInfo;
-		final __ax4_iter_352 = mChests;
-		if (checkNullIteratee(__ax4_iter_352))
-			for (_tmp_ in __ax4_iter_352) {
+		final __ax4_iter_359 = mChests;
+		if (checkNullIteratee(__ax4_iter_359))
+			for (_tmp_ in __ax4_iter_359) {
 				_loc2_ = _tmp_;
 				if (_loc2_.gmId == gmChestId) {
 					return _loc2_;
@@ -608,9 +616,9 @@ class DBInventoryInfo {
 	public function chestCountOfType(gmChestId:UInt):UInt {
 		var _loc2_ = (0 : UInt);
 		var _loc3_:ChestInfo;
-		final __ax4_iter_353 = mChests;
-		if (checkNullIteratee(__ax4_iter_353))
-			for (_tmp_ in __ax4_iter_353) {
+		final __ax4_iter_360 = mChests;
+		if (checkNullIteratee(__ax4_iter_360))
+			for (_tmp_ in __ax4_iter_360) {
 				_loc3_ = _tmp_;
 				if (_loc3_.gmId == gmChestId) {
 					_loc2_ += _loc3_.count;
@@ -625,9 +633,9 @@ class DBInventoryInfo {
 
 	public function hasRoomForChest(gmChestId:UInt):Bool {
 		var _loc2_:ChestInfo;
-		final __ax4_iter_354 = mChests;
-		if (checkNullIteratee(__ax4_iter_354))
-			for (_tmp_ in __ax4_iter_354) {
+		final __ax4_iter_361 = mChests;
+		if (checkNullIteratee(__ax4_iter_361))
+			for (_tmp_ in __ax4_iter_361) {
 				_loc2_ = _tmp_;
 				if (_loc2_.gmId == gmChestId && !_loc2_.isFull) {
 					return true;
@@ -751,8 +759,12 @@ class DBInventoryInfo {
 			}
 		}, function(param1:Error) {
 			ASCompat.deleteProperty(mPendingChestRows, Std.string(chestInstanceId));
-			mParseErrorCallback(param1);
-			errorCallback();
+			if (!isExplainedOpenChestError(param1.errorID)) {
+				mParseErrorCallback(param1);
+			}
+			if (errorCallback != null) {
+				errorCallback(param1);
+			}
 		});
 	}
 
@@ -771,7 +783,9 @@ class DBInventoryInfo {
 		}, function(param1:Error) {
 			ASCompat.deleteProperty(mPendingChestRows, Std.string(chestInstanceId));
 			mParseErrorCallback(param1);
-			errorCallback();
+			if (errorCallback != null) {
+				errorCallback();
+			}
 		});
 	}
 
@@ -854,6 +868,7 @@ class DBInventoryInfo {
 			if (errorCallback != null) {
 				errorCallback(new Error("Trying to unequip an item that is not currently equipped.", -1));
 			}
+			return;
 		}
 		rpcFunc = JSONRPCService.getFunction("unequipItemOffAvatar", mDBFacade.rpcRoot + "avatarmanager");
 		rpcFunc(mDBFacade.dbAccountInfo.id, itemInfo.databaseId, mDBFacade.validationToken, function(param1:ASAny) {
@@ -863,7 +878,9 @@ class DBInventoryInfo {
 			}
 		}, function(param1:Error) {
 			mParseErrorCallback(param1);
-			errorCallback();
+			if (errorCallback != null) {
+				errorCallback();
+			}
 		});
 	}
 
@@ -893,7 +910,9 @@ class DBInventoryInfo {
 			}
 		}, function(param1:Error) {
 			mParseErrorCallback(param1);
-			errorCallback();
+			if (errorCallback != null) {
+				errorCallback();
+			}
 		});
 	}
 
@@ -920,7 +939,9 @@ class DBInventoryInfo {
 			}
 		}, function(param1:Error) {
 			mParseErrorCallback(param1);
-			errorCallback();
+			if (errorCallback != null) {
+				errorCallback();
+			}
 		});
 	}
 
@@ -931,6 +952,7 @@ class DBInventoryInfo {
 			if (errorCallback != null) {
 				errorCallback(new Error("Trying to unequip a pet that is not currently equipped.", -1));
 			}
+			return;
 		}
 		rpcFunc = JSONRPCService.getFunction("unEquipPet", mDBFacade.rpcRoot + "avatarmanager");
 		rpcFunc(mDBFacade.dbAccountInfo.id, petInfo.databaseId, mDBFacade.validationToken, function(param1:ASAny) {
@@ -940,7 +962,9 @@ class DBInventoryInfo {
 			}
 		}, function(param1:Error) {
 			mParseErrorCallback(param1);
-			errorCallback();
+			if (errorCallback != null) {
+				errorCallback();
+			}
 		});
 	}
 
@@ -1000,9 +1024,9 @@ class DBInventoryInfo {
 			}
 		}
 		var _loc2_:ChestInfo;
-		final __ax4_iter_355 = mChests;
-		if (checkNullIteratee(__ax4_iter_355))
-			for (_tmp_ in __ax4_iter_355) {
+		final __ax4_iter_362 = mChests;
+		if (checkNullIteratee(__ax4_iter_362))
+			for (_tmp_ in __ax4_iter_362) {
 				_loc2_ = _tmp_;
 				if (_loc2_.isNew) {
 					return true;
@@ -1032,9 +1056,9 @@ class DBInventoryInfo {
 			_loc1_.isNew = false;
 		}
 		var _loc2_:ChestInfo;
-		final __ax4_iter_356 = mChests;
-		if (checkNullIteratee(__ax4_iter_356))
-			for (_tmp_ in __ax4_iter_356) {
+		final __ax4_iter_363 = mChests;
+		if (checkNullIteratee(__ax4_iter_363))
+			for (_tmp_ in __ax4_iter_363) {
 				_loc2_ = _tmp_;
 				_loc2_.isNew = false;
 			}
@@ -1044,9 +1068,9 @@ class DBInventoryInfo {
 		var skin:GMSkin;
 		var offer:GMOffer;
 		var result = new Vector<GMSkin>();
-		final __ax4_iter_357 = mDBFacade.gameMaster.Skins;
-		if (checkNullIteratee(__ax4_iter_357))
-			for (_tmp_ in __ax4_iter_357) {
+		final __ax4_iter_364 = mDBFacade.gameMaster.Skins;
+		if (checkNullIteratee(__ax4_iter_364))
+			for (_tmp_ in __ax4_iter_364) {
 				skin = _tmp_;
 				if (skin.ForHero == gmHero.Constant) {
 					offer = ASCompat.coerce(offerBySkinId.itemFor(skin.Id), gameMasterDictionary.GMOffer);

@@ -511,13 +511,13 @@ class UIShopOffer extends UIObject {
 
 	function greyOffer(value:Bool) {
 		var _loc3_:DisplayObject;
-		var __ax4_iter_441:Vector<DisplayObject>;
+		var __ax4_iter_452:Vector<DisplayObject>;
 		var _loc2_:ColorMatrixFilter = null;
 		if (value) {
 			_loc2_ = SceneGraphManager.getGrayScaleSaturationFilter(5);
-			__ax4_iter_441 = this.nodesToGrey;
-			if (checkNullIteratee(__ax4_iter_441))
-				for (_tmp_ in __ax4_iter_441) {
+			__ax4_iter_452 = this.nodesToGrey;
+			if (checkNullIteratee(__ax4_iter_452))
+				for (_tmp_ in __ax4_iter_452) {
 					_loc3_ = _tmp_;
 					if (_loc3_ != null) {
 						_loc3_.filters = cast([_loc2_]);

@@ -1,6 +1,7 @@
 package combat.weapon;
 
 import actor.ActorRenderer;
+import brain.assetRepository.StarlingAssetMapper;
 import brain.render.IRenderer;
 import facade.DBFacade;
 import starling.extensions.animate.Animation;
@@ -17,8 +18,8 @@ class WeaponRenderer extends ActorRenderer {
 		mWeaponGameObject = weaponGameObject;
 	}
 
-	public static function weaponSwfFilePath(actorSwfFilePath:String, modelName:String):String {
-		return actorSwfFilePath.substring(0, actorSwfFilePath.length - 4) + "_" + modelName + ".swf";
+	public static function weaponAssetPath(actorAssetPath:String, modelName:String):String {
+		return actorAssetPath != null ? StarlingAssetMapper.getAtlasFolderPath(actorAssetPath) + "_" + modelName : null;
 	}
 
 	override function syncStarlingTransform(updateCulling:Bool = false) {
@@ -64,9 +65,9 @@ class WeaponRenderer extends ActorRenderer {
 			return true;
 		}
 		var _loc2_:String;
-		final __ax4_iter_338 = DIRECTION_LABEL_SUFFIXES;
-		if (checkNullIteratee(__ax4_iter_338))
-			for (_tmp_ in __ax4_iter_338) {
+		final __ax4_iter_345 = DIRECTION_LABEL_SUFFIXES;
+		if (checkNullIteratee(__ax4_iter_345))
+			for (_tmp_ in __ax4_iter_345) {
 				_loc2_ = _tmp_;
 				if (animation.hasFrameLabelSuffix(_loc2_)) {
 					return true;
@@ -87,8 +88,8 @@ class WeaponRenderer extends ActorRenderer {
 		return _loc1_ == 0 ? 1 : _loc1_;
 	}
 
-	override function get_swfFilePath():String {
-		return weaponSwfFilePath(super.swfFilePath, mWeaponGameObject.weaponAesthetic.ModelName);
+	override function get_assetPath():String {
+		return weaponAssetPath(super.assetPath, mWeaponGameObject.weaponAesthetic.ModelName);
 	}
 
 	static function __init__() {

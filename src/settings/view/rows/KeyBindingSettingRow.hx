@@ -92,12 +92,12 @@ class KeyBindingSettingRow extends SettingRow {
 
 	override public function destroy() {
 		var _loc1_:MovieClip;
-		var __ax4_iter_333:Vector<MovieClip>;
+		var __ax4_iter_340:Vector<MovieClip>;
 		endCapture();
 		if (mButtonClips != null) {
-			__ax4_iter_333 = mButtonClips;
-			if (checkNullIteratee(__ax4_iter_333))
-				for (_tmp_ in __ax4_iter_333) {
+			__ax4_iter_340 = mButtonClips;
+			if (checkNullIteratee(__ax4_iter_340))
+				for (_tmp_ in __ax4_iter_340) {
 					_loc1_ = _tmp_;
 					_loc1_.removeEventListener("click", swallowButtonClick);
 				}

@@ -330,6 +330,7 @@ class ScriptTimeline {
 		var _loc1_ = (0 : UInt);
 		mIsPlaying = false;
 		stopAllActions();
+		releaseContinuousCollisions();
 		if (mStopCallback != null) {
 			mStopCallback();
 			mStopCallback = null;
@@ -481,7 +482,7 @@ class ScriptTimeline {
 		mCurrentGMAttack = null;
 		mCurrentCombatResult = null;
 		mCurrentAttacker = null;
-		mContinuousCollisions.clear();
+		releaseContinuousCollisions();
 		mContinuousCollisions = null;
 		mManagedEffects.clear();
 		mManagedEffects = null;
@@ -506,7 +507,27 @@ class ScriptTimeline {
 	}
 
 	public function addContinuousCollision(collTA:ColliderTimelineAction) {
+		var _loc2_ = ASCompat.reinterpretAs(mContinuousCollisions.iterator(), IListIterator);
+		while (_loc2_.hasNext()) {
+			if (_loc2_.next() == collTA) {
+				return;
+			}
+		}
 		mContinuousCollisions.add(collTA);
+	}
+
+	function releaseContinuousCollisions() {
+		if (mRemovalContinuous != null) {
+			mRemovalContinuous.clear();
+		}
+		if (mContinuousCollisions == null || mContinuousCollisions.size == 0) {
+			return;
+		}
+		var _loc1_ = ASCompat.reinterpretAs(mContinuousCollisions.iterator(), IListIterator);
+		mContinuousCollisions.clear();
+		while (_loc1_.hasNext()) {
+			ASCompat.dynamicAs(_loc1_.next(), ColliderTimelineAction).releaseCollider();
+		}
 	}
 
 	public function processContinuousCollision() {

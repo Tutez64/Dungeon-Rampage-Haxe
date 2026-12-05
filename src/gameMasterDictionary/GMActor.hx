@@ -25,17 +25,15 @@ class GMActor extends GMItem {
 
 	public var TeleportInTimeline:String;
 
-	public var SwfFilepath:String;
-
 	public var SpriteWidth:Float = Math.NaN;
 
 	public var SpriteHeight:Float = Math.NaN;
 
 	public var Species:String;
 
-	public var SpawnEffectFilePath:String;
-
 	public var SpawnEffectClassName:String;
+
+	public var SpawnEffectAtlasPath:String;
 
 	public var Scale:Float = Math.NaN;
 
@@ -101,6 +99,8 @@ class GMActor extends GMItem {
 
 	public var BaseMove:Float = Math.NaN;
 
+	public var AtlasPath:String;
+
 	public var AssetType:String;
 
 	public var AssetClassName:String;
@@ -130,7 +130,7 @@ class GMActor extends GMItem {
 		PortraitName = jsonAsset.PortraitName;
 		IconSwfFilepath = jsonAsset.IconSwfFilepath;
 		mIconName = jsonAsset.IconName;
-		SwfFilepath = jsonAsset.SwfFilepath;
+		AtlasPath = jsonAsset.AtlasPath;
 		Description = jsonAsset.Description;
 		AssetType = jsonAsset.AssetType;
 		SpriteWidth = ASCompat.toNumber(jsonAsset.SpriteWidth);
@@ -151,7 +151,7 @@ class GMActor extends GMItem {
 		DeathSound = jsonAsset.DeathSound;
 		DeathVolume = ASCompat.toNumber(jsonAsset.DeathVol);
 		SpawnEffectClassName = jsonAsset.SpawnEffectClassName;
-		SpawnEffectFilePath = jsonAsset.SpawnEffectFilePath;
+		SpawnEffectAtlasPath = jsonAsset.SpawnEffectAtlasPath;
 		CollisionX = ASCompat.toNumber(jsonAsset.CollisionX);
 		CollisionY = ASCompat.toNumber(jsonAsset.CollisionY);
 		CollisionSize = ASCompat.toNumber(jsonAsset.CollisionSize);

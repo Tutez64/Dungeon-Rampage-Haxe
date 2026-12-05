@@ -6,6 +6,7 @@ import combat.weapon.WeaponGameObject;
 import distributedObjects.DistributedDungeonFloor;
 import effects.EffectIconInsert;
 import facade.DBFacade;
+import gameMasterDictionary.GMSkinVisualOverride;
 import gameMasterDictionary.GMWeaponAesthetic;
 import flash.geom.Vector3D;
 
@@ -51,55 +52,62 @@ class PlayEffectAttackTimelineAction extends PlayEffectTimelineAction {
 
 	override public function execute(timeline:ScriptTimeline) {
 		var _loc5_:GMWeaponAesthetic = null;
-		var _loc8_ = (0 : UInt);
+		var _loc11_ = (0 : UInt);
 		if (mPlayAtTarget && timeline.targetActor == null) {
 			return;
 		}
 		if (useTimelineSpeed) {
 			mPlayRate = timeline.playSpeed;
 		}
-		var _loc3_:ActorGameObject = null;
+		var _loc4_:ActorGameObject = null;
 		if (mParentToActor) {
-			_loc3_ = mActorGameObject;
+			_loc4_ = mActorGameObject;
 		}
-		var _loc4_ = calculatePositionBasedOnOffsets(timeline.targetActor);
-		var _loc11_ = mEffectName.substring(0);
-		var _loc7_ = mActorGameObject.heading;
+		var _loc8_ = calculatePositionBasedOnOffsets(timeline.targetActor);
+		var _loc13_ = mEffectName.substring(0);
+		var _loc10_ = mActorGameObject.heading;
 		var _loc2_:Float = 0;
-		var _loc10_:Float = 0;
+		var _loc12_:Float = 0;
 		if (mAutoAdjustHeading) {
-			_loc2_ = _loc7_;
+			_loc2_ = _loc10_;
 		}
 		var _loc6_:ASObject = {};
 		if (mInvertAngles) {
-			_loc7_ += 180;
+			_loc10_ += 180;
 		}
 		if (mEffectName.indexOf("_angle") >= 0) {
 			if (mActorGameObject.currentWeapon != null) {
 				_loc5_ = mActorGameObject.currentWeapon.weaponAesthetic;
 			}
 			if (_loc5_ != null && ASCompat.stringAsBool(_loc5_.SwordTrailOverride)) {
-				_loc11_ = StringTools.replace(_loc11_, "db_fx_attack", _loc5_.SwordTrailOverride);
+				_loc13_ = StringTools.replace(_loc13_, "db_fx_attack", _loc5_.SwordTrailOverride);
 			}
-			_loc6_ = convertAngleForEffectName(ASCompat.floatToInt(_loc7_));
-			_loc11_ += _loc6_.string;
-			if (_loc11_.indexOf("swing_angle") >= 0) {
+			_loc6_ = convertAngleForEffectName(ASCompat.floatToInt(_loc10_));
+			_loc13_ += _loc6_.string;
+			if (_loc13_.indexOf("swing_angle") >= 0) {
 				if (mActorGameObject.actorView.currentAnim == "attack_swingRight") {
-					_loc11_ += "_right";
+					_loc13_ += "_right";
 				} else {
-					_loc11_ += "_left";
+					_loc13_ += "_left";
 				}
 			}
 		}
 		if (ASCompat.toBool(_loc6_.flip)) {
-			_loc10_ = 180;
+			_loc12_ = 180;
 		}
-		_loc11_ = mDBFacade.customSkinVisualsOverrideHandler.customSkinBusterVisualOverrider(_loc11_, mActorGameObject);
-		var _loc9_ = mDoIconInsert ? new EffectIconInsert(mInsertIconPath, mInsertIconName, mInsertParentName) : null;
-		_loc8_ = mActorGameObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath(mEffectPath), _loc11_, _loc4_, _loc3_,
-			mBehindAvatar, mScale, 0, 0, _loc10_, _loc2_, mLoop, mLayer, mManaged, mPlayRate, mDoIconInsert ? assetLoadedCallback(this) : null, _loc9_);
+		var _loc9_ = mEffectPath;
+		var _loc3_ = mActorGameObject.gmSkin != null ? mActorGameObject.gmSkin.visualOverride(GMSkinVisualOverride.CHANNEL_EFFECT, _loc13_) : null;
+		if (_loc3_ != null) {
+			_loc13_ = _loc3_.To;
+			if (_loc3_.hasAtlasPath()) {
+				_loc9_ = _loc3_.ToAtlasPath;
+			}
+		}
+		var _loc7_ = mDoIconInsert ? new EffectIconInsert(mInsertIconPath, mInsertIconName, mInsertParentName) : null;
+		_loc11_ = mActorGameObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath(_loc9_), _loc13_, _loc8_, _loc4_,
+			mBehindAvatar, mScale, 0, 0, _loc12_, _loc2_, mLoop, mLayer, mManaged, mPlayRate, _loc7_);
 		if (mManaged) {
-			timeline.mManagedEffects.add(_loc8_);
+			timeline.mManagedEffects.add(_loc11_);
 		}
 	}
 

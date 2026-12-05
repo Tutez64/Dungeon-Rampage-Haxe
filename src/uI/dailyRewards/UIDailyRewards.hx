@@ -846,7 +846,9 @@ class UIDailyRewards extends DBUIPopup {
 					mDBFacade.steamAchievementsHelper.addValueToStatInt(1, "DAILY_REWARDS_REROLLED");
 					mDBFacade.steamAchievementsHelper.unlockAchievement("REROLL_DAILY_REWARD");
 				}
-				mDBFacade.dbAccountInfo.parseResponse(param1[1]);
+				if (mDBFacade != null) {
+					mDBFacade.dbAccountInfo.parseResponse(param1[1]);
+				}
 			}
 		}, function(param1:Error) {
 			Logger.info("UIDailyRewards: Redeemed daily rewards: ERROR:" + Std.string(param1));

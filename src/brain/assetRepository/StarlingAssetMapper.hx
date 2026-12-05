@@ -80,13 +80,30 @@ class StarlingAssetMapper {
 		return _loc4_;
 	}
 
-	public static function getActorAtlasKeyFromPath(assetClassPath:String):String {
-		if (assetClassPath == null || new compat.RegExp("\\.swf$", "i").match(assetClassPath) == null) {
+	public static function isSwfPath(path:String):Bool {
+		return path != null && new compat.RegExp("\\.swf$", "i").search(path) != -1;
+	}
+
+	public static function hasNoSwf(path:String):Bool {
+		return path != null && (!isSwfPath(path) || isArt3DPath(path));
+	}
+
+	public static function getAtlasFolderPath(assetPath:String):String {
+		if (assetPath == null) {
 			return null;
 		}
-		var _loc2_ = assetClassPath.lastIndexOf("/") + 1;
-		var _loc3_ = assetClassPath.lastIndexOf(".");
-		return assetClassPath.substring(_loc2_, _loc3_);
+		if (isSwfPath(assetPath)) {
+			return assetPath.substring(0, assetPath.length - ".swf".length);
+		}
+		return new compat.RegExp("[\\/\\\\]+$").replace(assetPath, "");
+	}
+
+	public static function getActorAtlasKeyFromPath(assetClassPath:String):String {
+		if (assetClassPath == null || assetClassPath == "") {
+			return null;
+		}
+		var _loc2_ = getAtlasFolderPath(assetClassPath);
+		return _loc2_.substring(new compat.RegExp("[^\\/\\\\]*$").search(_loc2_));
 	}
 
 	public static function isArt3DPath(path:String):Bool {
@@ -98,36 +115,35 @@ class StarlingAssetMapper {
 	}
 
 	public static function getActorAtlasFile(assetClassPath:String, allowMultiClipFolder:Bool = false):File {
-		var _loc4_:File;
-		var _loc5_:Array<ASAny> = null;
-		var _loc8_ = getActorAtlasKeyFromPath(assetClassPath);
-		if (_loc8_ == null) {
+		var _loc3_:File;
+		var _loc4_:Array<ASAny> = null;
+		var _loc7_ = getActorAtlasKeyFromPath(assetClassPath);
+		if (_loc7_ == null) {
 			return null;
 		}
-		var _loc7_ = assetClassPath + "|" + allowMultiClipFolder;
-		if (mActorAtlasFilePathCache.hasOwnProperty(_loc7_)) {
-			return ASCompat.coerce(mActorAtlasFilePathCache[_loc7_], flash.filesystem.File);
+		var _loc6_ = assetClassPath + "|" + allowMultiClipFolder;
+		if (mActorAtlasFilePathCache.hasOwnProperty(_loc6_)) {
+			return ASCompat.coerce(mActorAtlasFilePathCache[_loc6_], flash.filesystem.File);
 		}
-		var _loc3_ = assetClassPath.substring(0, assetClassPath.lastIndexOf("."));
-		var _loc6_ = AssetLoader.resolveFile(_loc3_);
-		if (_loc6_.exists && _loc6_.isDirectory) {
-			if (_loc6_.resolvePath("Animation.json").exists) {
-				mActorAtlasFilePathCache[_loc7_] = _loc6_;
-				return _loc6_;
+		var _loc5_ = AssetLoader.resolveFile(getAtlasFolderPath(assetClassPath));
+		if (_loc5_.exists && _loc5_.isDirectory) {
+			if (_loc5_.resolvePath("Animation.json").exists) {
+				mActorAtlasFilePathCache[_loc6_] = _loc5_;
+				return _loc5_;
 			}
-			if (allowMultiClipFolder && !isMappedLibraryFolder(_loc6_)) {
-				_loc5_ = _loc6_.getDirectoryListing();
-				if (checkNullIteratee(_loc5_))
-					for (_tmp_ in _loc5_) {
-						_loc4_ = ASCompat.coerce(_tmp_, flash.filesystem.File);
-						if (_loc4_.isDirectory && _loc4_.resolvePath("Animation.json").exists) {
-							mActorAtlasFilePathCache[_loc7_] = _loc6_;
-							return _loc6_;
+			if (allowMultiClipFolder && !isMappedLibraryFolder(_loc5_)) {
+				_loc4_ = _loc5_.getDirectoryListing();
+				if (checkNullIteratee(_loc4_))
+					for (_tmp_ in _loc4_) {
+						_loc3_ = ASCompat.coerce(_tmp_, flash.filesystem.File);
+						if (_loc3_.isDirectory && _loc3_.resolvePath("Animation.json").exists) {
+							mActorAtlasFilePathCache[_loc6_] = _loc5_;
+							return _loc5_;
 						}
 					}
 			}
 		}
-		mActorAtlasFilePathCache[_loc7_] = null;
+		mActorAtlasFilePathCache[_loc6_] = null;
 		return null;
 	}
 
@@ -151,18 +167,18 @@ class StarlingAssetMapper {
 	static function isMappedLibraryFolder(folder:File):Bool {
 		var _loc2_ = new compat.RegExp("\\/$").replace(folder.url, "");
 		var _loc3_:String;
-		final __ax4_iter_411:ASObject = mBiomeMap;
-		if (checkNullIteratee(__ax4_iter_411))
-			for (_tmp_ in iterateDynamicValues(__ax4_iter_411)) {
+		final __ax4_iter_421:ASObject = mBiomeMap;
+		if (checkNullIteratee(__ax4_iter_421))
+			for (_tmp_ in iterateDynamicValues(__ax4_iter_421)) {
 				_loc3_ = _tmp_;
 				if (new compat.RegExp("\\/$").replace(AssetLoader.resolveFile(_loc3_).url, "") == _loc2_) {
 					return true;
 				}
 			}
 		var _loc4_:String;
-		final __ax4_iter_412:ASObject = mPropMap;
-		if (checkNullIteratee(__ax4_iter_412))
-			for (_tmp_ in iterateDynamicValues(__ax4_iter_412)) {
+		final __ax4_iter_422:ASObject = mPropMap;
+		if (checkNullIteratee(__ax4_iter_422))
+			for (_tmp_ in iterateDynamicValues(__ax4_iter_422)) {
 				_loc4_ = _tmp_;
 				if (new compat.RegExp("\\/$").replace(AssetLoader.resolveFile(_loc4_).url, "") == _loc2_) {
 					return true;

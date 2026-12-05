@@ -41,8 +41,8 @@ class ActorData {
 		return mData;
 	}
 
-	public function getSwfFilePath():String {
-		return DBFacade.buildFullDownloadPath(mData.SwfFilepath);
+	public function getAssetPath():String {
+		return ASCompat.stringAsBool(mData.AtlasPath) ? DBFacade.buildFullDownloadPath(mData.AtlasPath) : null;
 	}
 
 	public function getSpriteSheetClassName(anim:String):String {

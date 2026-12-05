@@ -261,9 +261,9 @@ class StarlingButton {
 
 	public function clearStateArt() {
 		var _loc1_:DisplayObject = null;
-		final __ax4_iter_181 = mStates;
-		if (checkNullIteratee(__ax4_iter_181))
-			for (_tmp_ in __ax4_iter_181) {
+		final __ax4_iter_187 = mStates;
+		if (checkNullIteratee(__ax4_iter_187))
+			for (_tmp_ in __ax4_iter_187) {
 				_loc1_ = _tmp_;
 				if (_loc1_ != null) {
 					animate(_loc1_, false);

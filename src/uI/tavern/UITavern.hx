@@ -208,7 +208,7 @@ class UITavern {
 		Locale.setText(ASCompat.coerce((mStoryInfoClip : ASAny).speed_label, flash.text.TextField), "TAVERN_SPEED_LABEL");
 		mCharacterInfoClip = ASCompat.coerce((mTavernInfoClip : ASAny).character_info, flash.display.MovieClip);
 		mCharacterInfoClip.visible = true;
-		Locale.setText(ASCompat.coerce((mCharacterInfoClip : ASAny).weapon_types_text, flash.text.TextField), "TAVERN_USABLE_WEAPON_TYPES_LABEL");
+		Locale.setText(ASCompat.coerce((mCharacterInfoClip : ASAny).weapon_types_text, flash.text.TextField), "TAVERN_WEAPON_DROP_RATES_LABEL");
 		mSkinInfoClip = ASCompat.coerce((mRootMovieClip : ASAny).UI_town_tavern_body.UI_town_tavern_skin, flash.display.MovieClip);
 		mSkinNameLabel = ASCompat.coerce((mSkinInfoClip : ASAny).skin_name_text, flash.text.TextField);
 		mSkinNotAvailableLabel = ASCompat.coerce((mSkinInfoClip : ASAny).label_not_available, flash.text.TextField);
@@ -268,16 +268,16 @@ class UITavern {
 				var _loc2_ = param1.getClass("weapon_tavern_tooltip");
 				var _loc3_ = param1.getClass("tavern_gloat");
 				var _loc4_:UIObject;
-				final __ax4_iter_534 = mWeaponIcons3;
-				if (checkNullIteratee(__ax4_iter_534))
-					for (_tmp_ in __ax4_iter_534) {
+				final __ax4_iter_542 = mWeaponIcons3;
+				if (checkNullIteratee(__ax4_iter_542))
+					for (_tmp_ in __ax4_iter_542) {
 						_loc4_ = _tmp_;
 						_loc4_.tooltip = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
 						_loc4_.tooltipPos = new Point(0, 0);
 					}
-				final __ax4_iter_535 = mWeaponIcons4;
-				if (checkNullIteratee(__ax4_iter_535))
-					for (_tmp_ in __ax4_iter_535) {
+				final __ax4_iter_543 = mWeaponIcons4;
+				if (checkNullIteratee(__ax4_iter_543))
+					for (_tmp_ in __ax4_iter_543) {
 						_loc4_ = _tmp_;
 						_loc4_.tooltip = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
 						_loc4_.tooltipPos = new Point(0, 0);
@@ -353,23 +353,21 @@ class UITavern {
 		var _loc3_ = 0;
 		var _loc1_ = mDBFacade.gameMaster.Offers;
 		var _loc4_:GMHero;
-		final __ax4_iter_536 = mDBFacade.gameMaster.Heroes;
-		if (checkNullIteratee(__ax4_iter_536))
-			for (_tmp_ in __ax4_iter_536) {
+		final __ax4_iter_544 = mDBFacade.gameMaster.Heroes;
+		if (checkNullIteratee(__ax4_iter_544))
+			for (_tmp_ in __ax4_iter_544) {
 				_loc4_ = _tmp_;
-				if (!(_loc4_.Hidden && !mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false))) {
-					mHeroIds.push(_loc4_.Id);
-					_loc3_ = 0;
-					while (_loc3_ < _loc1_.length) {
-						_loc2_ = _loc1_[_loc3_];
-						if (_loc2_.Tab == "HERO" && _loc2_.Location == "STORE" && !_loc2_.IsBundle && _loc2_.SaleTargetOffer == null && !_loc2_.IsCoinAltOffer) {
-							if (_loc2_.Details[0].HeroId == _loc4_.Id) {
-								mHeroOffers.add(_loc4_.Id, _loc2_);
-								break;
-							}
+				mHeroIds.push(_loc4_.Id);
+				_loc3_ = 0;
+				while (_loc3_ < _loc1_.length) {
+					_loc2_ = _loc1_[_loc3_];
+					if (_loc2_.Tab == "HERO" && _loc2_.Location == "STORE" && !_loc2_.IsBundle && _loc2_.SaleTargetOffer == null && !_loc2_.IsCoinAltOffer) {
+						if (_loc2_.Details[0].HeroId == _loc4_.Id) {
+							mHeroOffers.add(_loc4_.Id, _loc2_);
+							break;
 						}
-						_loc3_++;
 					}
+					_loc3_++;
 				}
 			}
 		ASCompat.ASVector.sort(mHeroIds, heroIdSort);
@@ -377,7 +375,7 @@ class UITavern {
 
 	function loadSkinOffers() {
 		var _loc3_:GMSkin;
-		var __ax4_iter_537:Vector<GMSkin>;
+		var __ax4_iter_545:Vector<GMSkin>;
 		var _loc2_:GMOffer = null;
 		var _loc4_ = 0;
 		var _loc1_ = mDBFacade.gameMaster.Offers;
@@ -385,9 +383,9 @@ class UITavern {
 		while (_loc4_ < _loc1_.length) {
 			_loc2_ = _loc1_[_loc4_];
 			if (_loc2_.Tab == "SKIN" && _loc2_.Location == "STORE" && !_loc2_.IsBundle && !_loc2_.IsCoinAltOffer && _loc2_.isVisible()) {
-				__ax4_iter_537 = mDBFacade.gameMaster.Skins;
-				if (checkNullIteratee(__ax4_iter_537))
-					for (_tmp_ in __ax4_iter_537) {
+				__ax4_iter_545 = mDBFacade.gameMaster.Skins;
+				if (checkNullIteratee(__ax4_iter_545))
+					for (_tmp_ in __ax4_iter_545) {
 						_loc3_ = _tmp_;
 						if (_loc2_.Details[0].SkinId == _loc3_.Id) {
 							mSkinOffers.add(_loc3_.Id, _loc2_);
@@ -998,9 +996,10 @@ class UITavern {
 		var masterType:GMWeaponMastertype;
 		var masterTypeString:String;
 		var weaponIconIndex:UInt;
-		var weaponIconCallback:ASFunction = function(param1:Int, param2:GMWeaponMastertype):ASFunction {
+		var weaponIconCallback:ASFunction = function(param1:Int, param2:GMWeaponMastertype, param3:Float):ASFunction {
 			var index = param1;
 			var subType = param2;
+			var dropChance = param3;
 			if (subType.DontShowInTavern) {
 				return null;
 			}
@@ -1019,11 +1018,15 @@ class UITavern {
 				mWeaponIconsVector[index].visible = true;
 				(mWeaponIconsVector[index].root : ASAny).bg_slot.addChild(_loc4_);
 				_loc4_.name = "weaponIcon";
-				TextUtil.setText(ASCompat.coerce((mWeaponIconsVector[index].tooltip : ASAny).title_label, flash.text.TextField),
-					GameMasterLocale.getGameMasterSubString("WEAPON_MASTERTYPE", subType.Constant).toUpperCase());
+				var _loc7_ = Math.fround(dropChance * 1000) / 10;
+				Locale.setText(ASCompat.coerce((mWeaponIconsVector[index].tooltip : ASAny).title_label, flash.text.TextField),
+					"TAVERN_WEAPON_DROP_RATE_TOOLTIP", {
+						"RATE": Std.string(_loc7_)
+					}, 1.64);
 			};
 		};
-		var allowedWeaponSubTypes = (mDBFacade.gameMaster.heroById.itemFor(mHeroIds[index]).getAllowedWeaponSubTypes() : Vector<String>);
+		var heroId = mHeroIds[index];
+		var allowedWeaponSubTypes = (mDBFacade.gameMaster.heroById.itemFor(heroId).getAllowedWeaponSubTypes() : Vector<String>);
 		var masterTypeVector = new Vector<GMWeaponMastertype>();
 		if (checkNullIteratee(allowedWeaponSubTypes))
 			for (_tmp_ in allowedWeaponSubTypes) {
@@ -1060,7 +1063,8 @@ class UITavern {
 			for (_tmp_ in masterTypeVector) {
 				masterType = _tmp_;
 				mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath(masterType.UISwfFilepath),
-					ASCompat.coerceFunction(weaponIconCallback(weaponIconIndex, masterType)));
+					ASCompat.coerceFunction(weaponIconCallback(weaponIconIndex, masterType,
+						mDBFacade.gameMaster.getHeroWeaponDropChance(heroId, masterType.Constant))));
 				weaponIconIndex = weaponIconIndex + 1;
 				if (weaponIconIndex == (mWeaponIconsVector.length : UInt)) {
 					break;

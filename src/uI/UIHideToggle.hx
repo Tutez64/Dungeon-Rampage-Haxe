@@ -125,9 +125,9 @@ class UIHideToggle {
 	function hideLayers() {
 		var _loc3_:DisplayObject = null;
 		var _loc1_:Int;
-		final __ax4_iter_131 = HIDDEN_LAYERS;
-		if (checkNullIteratee(__ax4_iter_131))
-			for (_tmp_ in __ax4_iter_131) {
+		final __ax4_iter_137 = HIDDEN_LAYERS;
+		if (checkNullIteratee(__ax4_iter_137))
+			for (_tmp_ in __ax4_iter_137) {
 				_loc1_ = _tmp_;
 				_loc3_ = mDBFacade.sceneGraphManager.getLayer(_loc1_);
 				if (_loc3_ != null) {

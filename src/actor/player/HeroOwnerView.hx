@@ -91,7 +91,7 @@ class HeroOwnerView extends HeroView {
 				HIT_AREA_HALF_HEIGHT * 2);
 			root.mouseChildren = false;
 		}
-		mFootRing = new EffectGameObject(mDBFacade, DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf"), "db_fx_player_ring", 1);
+		mFootRing = new EffectGameObject(mDBFacade, DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library"), "db_fx_player_ring", 1);
 		MemoryTracker.track(mFootRing, "EffectGameObject \'db_fx_player_ring\' - created in HeroOwnerView.init()", "pool");
 		mFootRing.view.root.scaleX = mFootRing.view.root.scaleY = 0.75;
 		cast(mFootRing.view, EffectView).attachToParent(mBody, true);

@@ -4,6 +4,7 @@ import brain.event.EventListeners;
 import brain.GameEntry;
 import brain.logger.Logger;
 import brain.render.tweens.TweeningProxy;
+import brain.utils.TextUtil;
 import dBGlobals.DBGlobal;
 import facade.DBFacade;
 import util.GameLogOutput;
@@ -93,6 +94,7 @@ class DungeonBustersProject extends GameEntry {
 		if (!mSteamStarted) {
 			mSteamStarted = true;
 			SteamAccountInfo.startSteam(mDBFacade);
+			TextUtil.onSteamDeck = mDBFacade.mSteamworks.isReady && mDBFacade.mSteamworks.isSteamRunningOnSteamDeck();
 		}
 		GameLogOutput.configure(e.arguments);
 		processArguments(e.arguments);

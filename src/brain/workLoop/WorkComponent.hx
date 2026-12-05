@@ -52,9 +52,9 @@ class WorkComponent extends Component {
 
 	public function clear() {
 		var _loc1_:ASObject;
-		final __ax4_iter_330 = mTasks;
-		if (checkNullIteratee(__ax4_iter_330))
-			for (_tmp_ in __ax4_iter_330.keys()) {
+		final __ax4_iter_337 = mTasks;
+		if (checkNullIteratee(__ax4_iter_337))
+			for (_tmp_ in __ax4_iter_337.keys()) {
 				_loc1_ = _tmp_;
 				if (Std.isOfType(_loc1_, DoLater)) {
 					mWorkLoopManager.removeDoLater(cast(_loc1_, DoLater));
@@ -68,9 +68,9 @@ class WorkComponent extends Component {
 
 	override public function destroy() {
 		var _loc1_:ASObject;
-		final __ax4_iter_331 = mTasks;
-		if (checkNullIteratee(__ax4_iter_331))
-			for (_tmp_ in __ax4_iter_331.keys()) {
+		final __ax4_iter_338 = mTasks;
+		if (checkNullIteratee(__ax4_iter_338))
+			for (_tmp_ in __ax4_iter_338.keys()) {
 				_loc1_ = _tmp_;
 				if (Std.isOfType(_loc1_, DoLater)) {
 					mWorkLoopManager.removeDoLater(cast(_loc1_, DoLater));

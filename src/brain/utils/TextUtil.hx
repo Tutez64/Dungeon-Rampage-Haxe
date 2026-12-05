@@ -21,6 +21,10 @@ class TextUtil {
 
 	static inline final OVERHANG_SPACE = " ";
 
+	public static var steamDeckLetterSpacing:Float = 1;
+
+	public static var onSteamDeck:Bool = false;
+
 	static var LOWERCASE_RATIOS:ASObject;
 
 	public function new() {}
@@ -174,6 +178,21 @@ class TextUtil {
 			_loc3_.indent = ASCompat.toInt(ASCompat.toNumber(textField.defaultTextFormat.indent) + textField.textWidth - _loc2_);
 			textField.setTextFormat(_loc3_, 0, textField.length);
 		}
+	}
+
+	public static function addSteamDeckLetterSpacing(textField:TextField) {
+		if (textField == null || textField.embedFonts || !onSteamDeck) {
+			return;
+		}
+		var _loc3_ = textField.defaultTextFormat;
+		_loc3_.letterSpacing = steamDeckLetterSpacing;
+		textField.defaultTextFormat = _loc3_;
+		if (textField.length == 0) {
+			return;
+		}
+		var _loc2_ = new TextFormat();
+		_loc2_.letterSpacing = steamDeckLetterSpacing;
+		textField.setTextFormat(_loc2_, 0, textField.length);
 	}
 
 	static function __init__() {

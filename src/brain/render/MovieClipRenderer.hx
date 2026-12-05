@@ -307,9 +307,9 @@ class MovieClipRenderer {
 	function determineFrames(mc:MovieClip) {
 		var _loc2_ = -1;
 		var _loc3_:FrameLabel;
-		final __ax4_iter_138 = mc.currentLabels;
-		if (checkNullIteratee(__ax4_iter_138))
-			for (_tmp_ in __ax4_iter_138) {
+		final __ax4_iter_144 = mc.currentLabels;
+		if (checkNullIteratee(__ax4_iter_144))
+			for (_tmp_ in __ax4_iter_144) {
 				_loc3_ = _tmp_;
 				if (_loc3_.name == "loop") {
 					_loc2_ = _loc3_.frame;

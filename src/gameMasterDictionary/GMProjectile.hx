@@ -9,8 +9,6 @@ class GMProjectile extends GMItem {
 
 	public var Tint:Float = Math.NaN;
 
-	public var SwfFilepath:String;
-
 	public var SteeringRate:Float = Math.NaN;
 
 	public var Saturation:Float = Math.NaN;
@@ -71,6 +69,8 @@ class GMProjectile extends GMItem {
 
 	public var ChainDist:Float = Math.NaN;
 
+	public var AtlasPath:String;
+
 	public function new(jsonAsset:ASObject = /*undefined*/ null) {
 		super(jsonAsset);
 		ClassType = jsonAsset.ClassType;
@@ -105,7 +105,7 @@ class GMProjectile extends GMItem {
 		var _loc3_ = ASCompat.toNumber(jsonAsset.TrailSaturation);
 		TrailSaturation = _loc3_ / 100 + 1;
 		ProjModel = jsonAsset.ProjModel;
-		SwfFilepath = jsonAsset.SwfFilepath;
+		AtlasPath = jsonAsset.AtlasPath;
 		ImpactSound = jsonAsset.ImpactSound;
 		ImpactVolume = ASCompat.toNumber(jsonAsset.ImpactVol);
 		IgnoreGlow = ASCompat.toBool(jsonAsset.IgnoreGlow);

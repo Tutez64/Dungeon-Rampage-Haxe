@@ -96,8 +96,7 @@ class PetsWithEquipPicker extends UIObject {
 		_loc2_ = (0 : UInt);
 		while (_loc2_ < (mHeroSlots.length:UInt)) {
 			mHeroSlots[(_loc2_ : Int)].clear();
-			if (_loc1_ < (_loc3_.length:UInt)
-				&& (!_loc3_[(_loc1_ : Int)].Hidden || mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false))) {
+			if (_loc1_ < (_loc3_.length:UInt)) {
 				mHeroSlots[(_loc2_ : Int)].gmHero = _loc3_[(_loc1_ : Int)];
 			} else {
 				mHeroSlots[(_loc2_ : Int)].enabled = false;
@@ -379,16 +378,16 @@ class PetsWithEquipPicker extends UIObject {
 	public function resetMenuNavigation() {
 		mFirstSlotLeftNavigation = null;
 		var _loc2_:UIObject;
-		final __ax4_iter_487 = mEquipElements;
-		if (checkNullIteratee(__ax4_iter_487))
-			for (_tmp_ in __ax4_iter_487) {
+		final __ax4_iter_495 = mEquipElements;
+		if (checkNullIteratee(__ax4_iter_495))
+			for (_tmp_ in __ax4_iter_495) {
 				_loc2_ = _tmp_;
 				_loc2_.clearNavigationAndInteractions();
 			}
 		var _loc1_:UIObject;
-		final __ax4_iter_488 = mHeroSlots;
-		if (checkNullIteratee(__ax4_iter_488))
-			for (_tmp_ in __ax4_iter_488) {
+		final __ax4_iter_496 = mHeroSlots;
+		if (checkNullIteratee(__ax4_iter_496))
+			for (_tmp_ in __ax4_iter_496) {
 				_loc1_ = _tmp_;
 				_loc1_.clearNavigationAndInteractions();
 			}

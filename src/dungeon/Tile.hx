@@ -3,7 +3,6 @@ package dungeon;
 import actor.ActorGameObject;
 import box2D.dynamics.B2World;
 import brain.logger.Logger;
-import brain.sceneGraph.SceneGraphComponent;
 import collections.Set;
 import collision.LocalHeroProximitySensor;
 import distributedObjects.DistributedDungeonFloor;
@@ -11,6 +10,7 @@ import distributedObjects.NPCGameObject;
 import facade.DBFacade;
 import dr_floor.FloorObject;
 import projectile.ChainProjectileGameObject;
+import starling.StarlingView;
 import flash.geom.Point;
 import flash.geom.Rectangle;
 import flash.geom.Vector3D;
@@ -40,15 +40,13 @@ class Tile extends FloorObject {
 
 	var mBounds:Rectangle;
 
-	var mBackground:Prop;
-
-	var mSceneGraphComponent:SceneGraphComponent;
-
 	var mOnStage:Bool = false;
 
 	var mIsFiller:Bool = false;
 
 	var mIsGeneratedFiller:Bool = false;
+
+	var mBackgroundView:StarlingView;
 
 	var mLocalHeroProximitySensors:Vector<LocalHeroProximitySensor>;
 
@@ -56,8 +54,7 @@ class Tile extends FloorObject {
 		super(facade);
 		mIsFiller = isFiller;
 		mBounds = new Rectangle(0, 0, 900, 900);
-		mSceneGraphComponent = new SceneGraphComponent(facade, "Tile");
-		mNumberOfProps = numberOfProps + 1;
+		mNumberOfProps = numberOfProps;
 		mLocalHeroProximitySensors = new Vector<LocalHeroProximitySensor>();
 		checkIfFinished();
 		this.init();
@@ -75,6 +72,23 @@ class Tile extends FloorObject {
 
 	function set_isGeneratedFiller(value:Bool):Bool {
 		return mIsGeneratedFiller = value;
+	}
+
+	@:isVar public var backgroundView(never, set):StarlingView;
+
+	public function set_backgroundView(view:StarlingView):StarlingView {
+		mBackgroundView = view;
+		if (isDestroyed) {
+			removeBackgroundView();
+		}
+		return view;
+	}
+
+	function removeBackgroundView() {
+		if (mBackgroundView != null && mBackgroundView.parent != null) {
+			mBackgroundView.removeFromParent(true);
+		}
+		mBackgroundView = null;
 	}
 
 	public function addBackgroundNavCollisions(backgroundJson:ASObject, navCollisions:Array<ASAny>, box2DWorld:B2World) {
@@ -125,9 +139,9 @@ class Tile extends FloorObject {
 		var _loc10_:RectangleNavCollider = null;
 		var _loc8_:Array<ASAny> = [];
 		var _loc12_:ASObject;
-		final __ax4_iter_453:ASAny = tileJson.LEObjects;
-		if (checkNullIteratee(__ax4_iter_453))
-			for (_tmp_ in __ax4_iter_453) {
+		final __ax4_iter_461:ASAny = tileJson.LEObjects;
+		if (checkNullIteratee(__ax4_iter_461))
+			for (_tmp_ in __ax4_iter_461) {
 				_loc12_ = _tmp_;
 				if (_loc12_.constant == "JASONS_DUNGEON_EXIT") {
 					_loc13_ = ASCompat.toNumber(_loc12_.x ?? 0);
@@ -172,6 +186,7 @@ class Tile extends FloorObject {
 
 	override public function destroy() {
 		var _loc2_:FloorObject = null;
+		removeBackgroundView();
 		var _loc1_ = mOwnedFloorObjects.iterator();
 		while (_loc1_.hasNext()) {
 			_loc2_ = ASCompat.coerce(_loc1_.next(), dr_floor.FloorObject);
@@ -192,9 +207,6 @@ class Tile extends FloorObject {
 		mActorGameObjects = null;
 		mNPCGameObjects.clear();
 		mNPCGameObjects = null;
-		mBackground = null;
-		mSceneGraphComponent.destroy();
-		mSceneGraphComponent = null;
 		super.destroy();
 	}
 
@@ -256,10 +268,6 @@ class Tile extends FloorObject {
 		if (mPropsAdded == mNumberOfProps) {}
 	}
 
-	public function expandBounds(floorObject:FloorObject) {
-		expandBoundsRect(floorObject.view.root.getBounds(mFacade.sceneGraphManager.worldTransformNode));
-	}
-
 	public function expandBoundsRect(rect:Rectangle) {
 		mBounds = mBounds.union(rect);
 	}
@@ -306,22 +314,6 @@ class Tile extends FloorObject {
 		checkIfFinished();
 	}
 
-	@:isVar public var background(get, set):Prop;
-
-	public function set_background(backgroundProp:Prop):Prop {
-		mBackground = backgroundProp;
-		if (mOnStage) {
-			mSceneGraphComponent.addChildAt(mBackground.view.root, (5 : UInt), (0 : UInt));
-		}
-		mPropsAdded = mPropsAdded + 1;
-		checkIfFinished();
-		return backgroundProp;
-	}
-
-	function get_background():Prop {
-		return mBackground;
-	}
-
 	public function addToStage() {
 		var _loc2_:FloorObject = null;
 		if (mOnStage) {
@@ -335,9 +327,6 @@ class Tile extends FloorObject {
 			} else {
 				_loc2_.view.addToStage();
 			}
-		}
-		if (mBackground != null) {
-			mBackground.view.root.parent.setChildIndex(mBackground.view.root, 0);
 		}
 		mOnStage = true;
 	}

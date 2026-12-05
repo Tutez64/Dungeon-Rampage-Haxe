@@ -65,6 +65,8 @@ class ActorReviveState extends ActorState {
 
 	static inline final HUD_MENU_INDEX_OPTIONS = (1 : UInt);
 
+	static inline final REVIVE_PROMPT_SWF = "Resources/Art2D/UI/db_UI_revive_prompt.swf";
+
 	static final CONTROLLER_ICON_POSITION_FOR_REVIVE:Vector3D = new Vector3D(15, 26);
 
 	static final CONTROLLER_GLYPH_SCALE_REVIVE:Point = new Point(20, 20);
@@ -170,7 +172,7 @@ class ActorReviveState extends ActorState {
 	}
 
 	public function refreshHudControllerIcons() {
-		if (!mDBFacade.steamInputManager.isSteamInputReady || mDBFacade.hud == null) {
+		if (!mDBFacade.steamInputManager.wantsControllerPrompts || mDBFacade.hud == null) {
 			return;
 		}
 		if (mKeyBoardInput != null) {
@@ -293,7 +295,7 @@ class ActorReviveState extends ActorState {
 			mActorView.playAnim("getUp", 0, false, false);
 			mActorGameObject.holdOneShotUntilMoving(mActorView.getAnimDurationInSeconds("getUp"));
 		}
-		mActorGameObject.playEffectAtActor("Resources/Art2D/FX/db_fx_library.swf", "db_fx_revive", 1, "foreground");
+		mActorGameObject.playEffectAtActor("Resources/Art2D/FX/db_fx_library", "db_fx_revive", 1, "foreground");
 		mActorView.reviveHighlight();
 		mLogicalWorkComponent.doLater(0.1, removeHighlight);
 		mDBFacade.regainFocus();
@@ -314,7 +316,7 @@ class ActorReviveState extends ActorState {
 		if (heroGameObjectOwner != mHeroGameObject) {
 			mKeyBoardInputWanted = true;
 			if (mKeyBoardInput == null) {
-				mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf"), function(param1:SwfAsset) {
+				mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_revive_prompt.swf"), function(param1:SwfAsset) {
 					var __tmpAssignObj27:ASAny;
 					var _loc2_ = param1.getClass("db_fx_revive_spacebar");
 					mKeyBoardInput = ASCompat.coerce(ASCompat.createInstance(_loc2_, []), flash.display.MovieClip);
@@ -980,9 +982,9 @@ class ActorReviveState extends ActorState {
 			mDBFacade.hud.useFlashChatBar(false);
 		}
 		var _loc1_:UIButton;
-		final __ax4_iter_142 = mLinkedChatButtons;
-		if (checkNullIteratee(__ax4_iter_142))
-			for (_tmp_ in __ax4_iter_142) {
+		final __ax4_iter_148 = mLinkedChatButtons;
+		if (checkNullIteratee(__ax4_iter_148))
+			for (_tmp_ in __ax4_iter_148) {
 				_loc1_ = ASCompat.coerce(_tmp_, brain.uI.UIButton);
 				if (_loc1_.root != null) {
 					_loc1_.clearNavigationAndInteractions();
@@ -1008,9 +1010,9 @@ class ActorReviveState extends ActorState {
 
 	function lockChatBar() {
 		var _loc1_:UIButton;
-		final __ax4_iter_143 = mLinkedChatButtons;
-		if (checkNullIteratee(__ax4_iter_143))
-			for (_tmp_ in __ax4_iter_143) {
+		final __ax4_iter_149 = mLinkedChatButtons;
+		if (checkNullIteratee(__ax4_iter_149))
+			for (_tmp_ in __ax4_iter_149) {
 				_loc1_ = ASCompat.coerce(_tmp_, brain.uI.UIButton);
 				setLockedLook(_loc1_, true);
 			}
@@ -1023,9 +1025,9 @@ class ActorReviveState extends ActorState {
 		}
 		mChatBarLocked = false;
 		var _loc1_:UIButton;
-		final __ax4_iter_144 = mLinkedChatButtons;
-		if (checkNullIteratee(__ax4_iter_144))
-			for (_tmp_ in __ax4_iter_144) {
+		final __ax4_iter_150 = mLinkedChatButtons;
+		if (checkNullIteratee(__ax4_iter_150))
+			for (_tmp_ in __ax4_iter_150) {
 				_loc1_ = ASCompat.coerce(_tmp_, brain.uI.UIButton);
 				setLockedLook(_loc1_, false);
 			}
@@ -1138,7 +1140,7 @@ class ActorReviveState extends ActorState {
 		logMetrics("ButtonClick", metricsObject);
 		popForfeitConfirmLayer();
 		Logger.debug("ActorReviveState -- Starting Clean Shutdown");
-		mLogicalWorkComponent.doLater(5, function() {
+		mLogicalWorkComponent.doLater(5, function(param1:GameClock) {
 			mDBFacade.mainStateMachine.enterReloadTownState();
 		});
 		mDBFacade.mDistributedObjectManager.mMatchMaker.RequestExit();

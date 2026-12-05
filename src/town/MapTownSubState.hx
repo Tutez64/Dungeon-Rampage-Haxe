@@ -84,6 +84,7 @@ class MapTownSubState extends TownSubState {
 			popBattlePopupLayer();
 			mWorldMap.deinit();
 			initMap();
+			mWorldMap.releaseUltimateRampagePopup();
 			currentNodeButton = mWorldMap.getCurrentNodeButton();
 			if (currentNodeButton != null) {
 				mDBFacade.menuNavigationController.replaceLayerUIObjects("MAP_MENU", currentNodeButton, currentNodeButton);
@@ -97,6 +98,7 @@ class MapTownSubState extends TownSubState {
 		super.setupHeaderLinks();
 		mDBFacade.menuNavigationController.pushNewLayer("MAP_MENU", mTownStateMachine.townHeader.determineCallback, mWorldMap.getCurrentNodeButton(),
 			mWorldMap.getCurrentNodeButton(), mWorldMap.showPreviousLeague, mWorldMap.showNextLeague);
+		mWorldMap.releaseUltimateRampagePopup();
 	}
 
 	override public function exitState() {

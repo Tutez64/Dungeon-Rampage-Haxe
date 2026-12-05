@@ -271,7 +271,13 @@ class CombatGameObject extends FloorObject {
 	public function perFrameUpCall(timelineFrame:UInt) {
 		updateRecurringHits();
 		doCollisions(timelineFrame);
-		mLifeTime = mLifeTime - 1;
+		if (mLifeTime > 0) {
+			mLifeTime = mLifeTime - 1;
+		}
+	}
+
+	public function expire() {
+		mLifeTime = (0 : UInt);
 	}
 
 	public function isAlive():Bool {

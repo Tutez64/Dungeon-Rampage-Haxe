@@ -349,14 +349,14 @@ class HudArt {
 	}
 
 	static function discardPending() {
-		var __ax4_iter_270:ASObject;
+		var __ax4_iter_276:ASObject;
 		var _loc1_:ArtNode = null;
 		HudIconBake.cancel();
 		RarityArt.cancel();
 		if (sPendingArt != null) {
-			__ax4_iter_270 = sPendingArt;
-			if (checkNullIteratee(__ax4_iter_270))
-				for (_tmp_ in iterateDynamicValues(__ax4_iter_270)) {
+			__ax4_iter_276 = sPendingArt;
+			if (checkNullIteratee(__ax4_iter_276))
+				for (_tmp_ in iterateDynamicValues(__ax4_iter_276)) {
 					_loc1_ = ASCompat.coerce(_tmp_, uI.hud.starlingConverted.ArtNode);
 					try {
 						_loc1_.release(sPendingPages);
@@ -430,9 +430,9 @@ class HudArt {
 		sPendingFramePages = new HudPages(true);
 		sPendingArt = {};
 		sBakeSymbols = new Vector<String>((0 : UInt));
-		final __ax4_iter_271 = sSymbols;
-		if (checkNullIteratee(__ax4_iter_271))
-			for (_tmp_ in __ax4_iter_271) {
+		final __ax4_iter_277 = sSymbols;
+		if (checkNullIteratee(__ax4_iter_277))
+			for (_tmp_ in __ax4_iter_277) {
 				_loc2_ = _tmp_;
 				if (!((_loc2_ == "ui_hud" || _loc2_ == "ui_hud_old") && _loc2_ != sLayout && !ASCompat.toBool(sPinnedSymbols[_loc2_]))) {
 					sBakeSymbols.push(_loc2_);
@@ -567,9 +567,9 @@ class HudArt {
 				};
 			}
 		}
-		final __ax4_iter_272 = node.children;
-		if (checkNullIteratee(__ax4_iter_272))
-			for (_tmp_ in __ax4_iter_272) {
+		final __ax4_iter_278 = node.children;
+		if (checkNullIteratee(__ax4_iter_278))
+			for (_tmp_ in __ax4_iter_278) {
 				_loc5_ = _tmp_;
 				prepareText(_loc5_, path + "." + _loc5_.name);
 			}
@@ -739,7 +739,7 @@ class HudArt {
 	}
 
 	static function completeBake() {
-		var __ax4_iter_276:Vector<ASFunction>;
+		var __ax4_iter_282:Vector<ASFunction>;
 		var _loc1_:ArtNode = null;
 		var _loc4_:String = null;
 		var _loc3_:ASFunction = null;
@@ -766,15 +766,15 @@ class HudArt {
 			"retired": false,
 			"release": releaseLease
 		};
-		final __ax4_iter_273:ASObject = sPendingArt;
-		if (checkNullIteratee(__ax4_iter_273))
-			for (_tmp_ in __ax4_iter_273.___keys()) {
+		final __ax4_iter_279:ASObject = sPendingArt;
+		if (checkNullIteratee(__ax4_iter_279))
+			for (_tmp_ in __ax4_iter_279.___keys()) {
 				_loc4_ = _tmp_;
 				assignLease(ASCompat.dynamicAs(sPendingArt[_loc4_], ArtNode), _loc5_);
 			}
-		final __ax4_iter_274 = Vector.ofArray(["ui_hud_old", "ui_hud"]);
-		if (checkNullIteratee(__ax4_iter_274))
-			for (_tmp_ in __ax4_iter_274) {
+		final __ax4_iter_280 = Vector.ofArray(["ui_hud_old", "ui_hud"]);
+		if (checkNullIteratee(__ax4_iter_280))
+			for (_tmp_ in __ax4_iter_280) {
 				_loc4_ = _tmp_;
 				_loc1_ = ASCompat.dynamicAs(sPendingArt[_loc4_], ArtNode);
 				if (_loc1_ != null) {
@@ -792,16 +792,16 @@ class HudArt {
 		sLease = _loc5_;
 		sLeases.push(sLease);
 		sizeStarlingCap();
-		final __ax4_iter_275:ASObject = sArt;
-		if (checkNullIteratee(__ax4_iter_275))
-			for (_tmp_ in __ax4_iter_275.___keys()) {
+		final __ax4_iter_281:ASObject = sArt;
+		if (checkNullIteratee(__ax4_iter_281))
+			for (_tmp_ in __ax4_iter_281.___keys()) {
 				_loc4_ = _tmp_;
 				_loc1_ = ASCompat.dynamicAs(sArt[_loc4_], ArtNode);
 				cacheContent(_loc1_, _loc4_, sArt, sPages);
 			}
 		sReady = true;
 		{
-			var __ax4_iter_276:Vector<ASFunction>;
+			var __ax4_iter_282:Vector<ASFunction>;
 			try {
 				while (sCallbacks.length > 0) {
 					_loc3_ = sCallbacks.shift();
@@ -812,9 +812,9 @@ class HudArt {
 					}
 				}
 				if (_loc2_ != null) {
-					__ax4_iter_276 = sRebakedCallbacks;
-					if (checkNullIteratee(__ax4_iter_276))
-						for (_tmp_ in __ax4_iter_276) {
+					__ax4_iter_282 = sRebakedCallbacks;
+					if (checkNullIteratee(__ax4_iter_282))
+						for (_tmp_ in __ax4_iter_282) {
 							_loc3_ = _tmp_;
 							try {
 								_loc3_();
@@ -1025,9 +1025,9 @@ class HudArt {
 		if (_loc2_ != null) {
 			return _loc2_;
 		}
-		final __ax4_iter_277 = sSwfs;
-		if (checkNullIteratee(__ax4_iter_277))
-			for (_tmp_ in __ax4_iter_277) {
+		final __ax4_iter_283 = sSwfs;
+		if (checkNullIteratee(__ax4_iter_283))
+			for (_tmp_ in __ax4_iter_283) {
 				_loc4_ = _tmp_;
 				try {
 					_loc2_ = _loc4_.getClass(symbolName, true);
@@ -1040,9 +1040,9 @@ class HudArt {
 				}
 			}
 		var _loc3_ = "";
-		final __ax4_iter_278 = sSwfs;
-		if (checkNullIteratee(__ax4_iter_278))
-			for (_tmp_ in __ax4_iter_278) {
+		final __ax4_iter_284 = sSwfs;
+		if (checkNullIteratee(__ax4_iter_284))
+			for (_tmp_ in __ax4_iter_284) {
 				_loc4_ = _tmp_;
 				_loc3_ += _loc4_.swfPath + " ";
 			}
@@ -1271,9 +1271,9 @@ class HudArt {
 	static function residentBytes():Float {
 		var _loc2_:ASObject = null;
 		var _loc1_:Float = 0;
-		final __ax4_iter_279 = sLeases;
-		if (checkNullIteratee(__ax4_iter_279))
-			for (_tmp_ in __ax4_iter_279) {
+		final __ax4_iter_285 = sLeases;
+		if (checkNullIteratee(__ax4_iter_285))
+			for (_tmp_ in __ax4_iter_285) {
 				_loc2_ = _tmp_;
 				_loc1_ += cast(_loc2_.pages, HudPages).accountedBytes + cast(_loc2_.framePages, HudPages).accountedBytes;
 			}
@@ -1289,9 +1289,9 @@ class HudArt {
 			return;
 		}
 		node.lease = lease;
-		final __ax4_iter_280 = node.children;
-		if (checkNullIteratee(__ax4_iter_280))
-			for (_tmp_ in __ax4_iter_280) {
+		final __ax4_iter_286 = node.children;
+		if (checkNullIteratee(__ax4_iter_286))
+			for (_tmp_ in __ax4_iter_286) {
 				_loc3_ = _tmp_;
 				assignLease(_loc3_, lease);
 			}
@@ -1299,9 +1299,9 @@ class HudArt {
 
 	static function releaseLease(lease:ASObject) {
 		var _loc2_:ArtNode = null;
-		final __ax4_iter_281:ASAny = lease.art;
-		if (checkNullIteratee(__ax4_iter_281))
-			for (_tmp_ in __ax4_iter_281) {
+		final __ax4_iter_287:ASAny = lease.art;
+		if (checkNullIteratee(__ax4_iter_287))
+			for (_tmp_ in __ax4_iter_287) {
 				_loc2_ = ASCompat.coerce(_tmp_, uI.hud.starlingConverted.ArtNode);
 				_loc2_.release(ASCompat.coerce(lease.pages, brain.starling.swfConverter.BakedPages));
 			}

@@ -37,9 +37,9 @@ class UIHints {
 		var _loc3_ = mDBFacade.dbAccountInfo.activeAvatarInfo.ogLevel;
 		var _loc6_ = mDBFacade.steamInputManager.wantsControllerPrompts;
 		var _loc5_:GMHints;
-		final __ax4_iter_132 = mDBFacade.gameMaster.Hints;
-		if (checkNullIteratee(__ax4_iter_132))
-			for (_tmp_ in __ax4_iter_132) {
+		final __ax4_iter_138 = mDBFacade.gameMaster.Hints;
+		if (checkNullIteratee(__ax4_iter_138))
+			for (_tmp_ in __ax4_iter_138) {
 				_loc5_ = _tmp_;
 				if (!(_loc6_ && isKeyboardMouseHint(_loc5_))) {
 					if (_loc5_.MinLevel <= _loc3_ && _loc5_.MaxLevel >= _loc3_) {

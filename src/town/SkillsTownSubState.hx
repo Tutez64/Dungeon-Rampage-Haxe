@@ -2,6 +2,7 @@ package town;
 
 import brain.event.EventComponent;
 import facade.DBFacade;
+import facade.Locale;
 import uI.skills.UISkills;
 
 class SkillsTownSubState extends TownSubState {
@@ -42,6 +43,7 @@ class SkillsTownSubState extends TownSubState {
 			mUISkills.refresh(false);
 		});
 		mTownStateMachine.townHeader.showCloseButton(true);
+		mTownStateMachine.townHeader.title = Locale.getString("COLISEUM_HEADER");
 		super.resetHeaderLinks();
 		setupHeaderLinks();
 		mDBFacade.menuNavigationController.pushNewLayer("SKILLS_MENU", mTownStateMachine.townHeader.determineCallback,

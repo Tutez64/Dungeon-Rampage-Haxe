@@ -15,8 +15,8 @@ class HeroData extends ActorData {
 		mGMSkin = gmSkin;
 	}
 
-	override public function getSwfFilePath():String {
-		return DBFacade.buildFullDownloadPath(mGMSkin.SwfFilepath);
+	override public function getAssetPath():String {
+		return ASCompat.stringAsBool(mGMSkin.AtlasPath) ? DBFacade.buildFullDownloadPath(mGMSkin.AtlasPath) : null;
 	}
 
 	override public function getSpriteSheetClassName(anim:String):String {

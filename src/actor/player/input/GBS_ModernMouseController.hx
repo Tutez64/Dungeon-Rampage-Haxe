@@ -61,7 +61,7 @@ class GBS_ModernMouseController extends MouseController {
 				mCurrentTarget = mMouseDownActorThisFrame;
 			} else {
 				mClickedLocation = getMouseWorldLocation();
-				mHeroGameObjectOwner.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf"),
+				mHeroGameObjectOwner.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library"),
 					"UI_pointer_click", mClickedLocation);
 			}
 		}

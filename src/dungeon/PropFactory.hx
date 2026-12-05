@@ -7,9 +7,6 @@ import collections.Map;
 import facade.DBFacade;
 import gameMasterDictionary.GMProp;
 import starling.SwfFallbackDebug;
-import flash.display.DisplayObject;
-import flash.display.DisplayObjectContainer;
-import flash.display.MovieClip;
 import starling.extensions.animate.Animation;
 import starling.textures.Texture;
 
@@ -80,9 +77,9 @@ class PropFactory {
 		return false;
 	}
 
-	public function createProp(constant:String, assetLoadedCallback:ASFunction, textureLoadedCallback:ASFunction = null,
+	public function createProp(constant:String, artMissingCallback:ASFunction, textureLoadedCallback:ASFunction = null,
 			animationLoadedCallback:ASFunction = null) {
-		var swfPath:String;
+		var atlasPath:String;
 		var assetClassName:String;
 		var isAnimated:Bool;
 		var libraryKey:String;
@@ -91,11 +88,11 @@ class PropFactory {
 			Logger.warn("createProp constant not found in GM data: " + constant);
 			return;
 		}
-		swfPath = DBFacade.buildFullDownloadPath(gmProp.SwfFilepath);
+		atlasPath = DBFacade.buildFullDownloadPath(gmProp.AtlasPath);
 		assetClassName = gmProp.AssetClassName;
 		isAnimated = isPropAnimated(assetClassName);
-		libraryKey = StarlingAssetMapper.getBiomeKeyFromPath(swfPath);
-		mAssetLoadingComponent.queueStarlingAssetsForProps(swfPath, isAnimated ? [assetClassName] : [], function() {
+		libraryKey = StarlingAssetMapper.getBiomeKeyFromPath(atlasPath);
+		mAssetLoadingComponent.queueStarlingAssetsForProps(atlasPath, isAnimated ? [assetClassName] : [], function() {
 			var _loc3_:Animation = null;
 			var _loc2_:Texture = null;
 			if (mAssetLoadingComponent == null) {
@@ -103,7 +100,7 @@ class PropFactory {
 			}
 			var _loc1_:String = null;
 			if (isAnimated) {
-				_loc3_ = mAssetLoadingComponent.createAnimationFromAtlas(StarlingAssetMapper.getActorAtlasKeyFromPath(swfPath), assetClassName);
+				_loc3_ = mAssetLoadingComponent.createAnimationFromAtlas(StarlingAssetMapper.getActorAtlasKeyFromPath(atlasPath), assetClassName);
 				if (_loc3_ == null) {
 					_loc3_ = mAssetLoadingComponent.createAnimationFromAssetManager(assetClassName, libraryKey);
 				}
@@ -120,36 +117,10 @@ class PropFactory {
 				}
 				_loc1_ = _loc2_ == null ? "no atlas texture for static prop" : "texture resolved but no textureLoadedCallback was provided";
 			}
-			SwfFallbackDebug.report(mDBFacade, "PROP", constant + " (" + assetClassName + ")", swfPath, _loc1_);
-			loadSwfAsset(swfPath, assetClassName, assetLoadedCallback);
+			SwfFallbackDebug.report(mDBFacade, "PROP", constant + " (" + assetClassName + ")", atlasPath, "nothing drawn: " + _loc1_);
+			if (artMissingCallback != null) {
+				artMissingCallback();
+			}
 		});
-	}
-
-	function loadSwfAsset(swfPath:String, assetClassName:String, assetLoadedCallback:ASFunction) {
-		mAssetLoadingComponent.getSwfAsset(swfPath, function(param1:brain.assetRepository.SwfAsset) {
-			var _loc2_ = param1.getClass(assetClassName);
-			var _loc3_ = ASCompat.dynamicAs(ASCompat.createInstance(_loc2_, []), MovieClip);
-			if (_loc3_.totalFrames <= 1 && !hasAnimatedDescendant(_loc3_)) {
-				Logger.warnch("Starling", "Prop did not load into Starling Pipeline: " + assetClassName);
-			}
-			assetLoadedCallback(_loc3_);
-		});
-	}
-
-	function hasAnimatedDescendant(container:DisplayObjectContainer):Bool {
-		var _loc2_ = 0;
-		var _loc3_:DisplayObject = null;
-		_loc2_ = 0;
-		while (_loc2_ < container.numChildren) {
-			_loc3_ = container.getChildAt(_loc2_);
-			if (Std.isOfType(_loc3_, MovieClip) && cast(_loc3_, MovieClip).totalFrames > 1) {
-				return true;
-			}
-			if (Std.isOfType(_loc3_, DisplayObjectContainer) && hasAnimatedDescendant(cast(_loc3_, DisplayObjectContainer))) {
-				return true;
-			}
-			_loc2_++;
-		}
-		return false;
 	}
 }

@@ -57,7 +57,9 @@ class ActorChoreographySubState extends ActorState {
 			mCurrentScript.play(mQueuedPlaySpeed, mQueuedTargetActor, mQueuedFinishedCallback, mQueuedStopCallback, mQueuedLoop);
 		} else {
 			Logger.error("No script in choreography!");
-			mQueuedFinishedCallback();
+			if (mQueuedFinishedCallback != null) {
+				mQueuedFinishedCallback();
+			}
 		}
 	}
 

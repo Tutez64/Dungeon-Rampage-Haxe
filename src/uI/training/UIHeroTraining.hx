@@ -299,25 +299,25 @@ class UIHeroTraining {
 			Logger.error("Unable to find gmSkin for ID: " + mHeroInfo.skinId);
 		} else {
 			mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath(gmSkin.PortraitName), function(param1:SwfAsset) {
-				var _loc7_ = param1.getClass(gmSkin.BackgroundClassName);
-				var _loc5_ = param1.getClass(gmSkin.PortraitClassName);
-				if (_loc7_ == null || _loc5_ == null) {
+				var _loc8_ = param1.getClass(gmSkin.BackgroundClassName);
+				var _loc6_ = param1.getClass(gmSkin.PortraitClassName);
+				if (_loc8_ == null || _loc6_ == null) {
 					return;
 				}
-				var _loc6_ = new MovieClip();
-				_loc6_.addChild(ASCompat.coerce(ASCompat.createInstance(_loc7_, []), flash.display.DisplayObject));
-				_loc6_.addChild(ASCompat.coerce(ASCompat.createInstance(_loc5_, []), flash.display.DisplayObject));
-				var _loc3_ = _loc6_.getBounds(_loc6_);
-				var _loc4_ = Math.min(mHeroPortraitBounds.width / _loc3_.width, mHeroPortraitBounds.height / _loc3_.height);
-				_loc6_.scaleX = _loc6_.scaleY = _loc4_;
-				_loc6_.x = mHeroPortraitBounds.x + (mHeroPortraitBounds.width - _loc3_.width * _loc4_) * 0.5 - _loc3_.x * _loc4_;
-				_loc6_.y = mHeroPortraitBounds.y + (mHeroPortraitBounds.height - _loc3_.height * _loc4_) * 0.5 - _loc3_.y * _loc4_;
-				var _loc2_ = new MovieClipRenderController(mDBFacade, _loc6_);
-				_loc2_.play();
+				var _loc7_ = new MovieClip();
+				var _loc2_ = _loc7_.addChild(ASCompat.coerce(ASCompat.createInstance(_loc8_, []), flash.display.DisplayObject));
+				_loc7_.addChild(ASCompat.coerce(ASCompat.createInstance(_loc6_, []), flash.display.DisplayObject));
+				var _loc4_ = _loc2_.getBounds(_loc7_);
+				var _loc5_ = Math.min(mHeroPortraitBounds.width / _loc4_.width, mHeroPortraitBounds.height / _loc4_.height);
+				_loc7_.scaleX = _loc7_.scaleY = _loc5_;
+				_loc7_.x = mHeroPortraitBounds.x + (mHeroPortraitBounds.width - _loc4_.width * _loc5_) * 0.5 - _loc4_.x * _loc5_;
+				_loc7_.y = mHeroPortraitBounds.y + (mHeroPortraitBounds.height - _loc4_.height * _loc5_) * 0.5 - _loc4_.y * _loc5_;
+				var _loc3_ = new MovieClipRenderController(mDBFacade, _loc7_);
+				_loc3_.play();
 				if (mHeroPortrait.numChildren > 0) {
 					mHeroPortrait.removeChildAt(0);
 				}
-				mHeroPortrait.addChildAt(_loc6_, 0);
+				mHeroPortrait.addChildAt(_loc7_, 0);
 			});
 		}
 		readSelectedHeroInfo();

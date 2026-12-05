@@ -18,9 +18,9 @@ class DBConfigManager extends ConfigManager {
 		mDBFacade = dbFacade;
 		mEventComponent = new EventComponent(mDBFacade);
 		var _loc2_:String;
-		final __ax4_iter_532 = mFilePathsToOpen.concat(mDBFacade.mAdditionalConfigFilesToLoad);
-		if (checkNullIteratee(__ax4_iter_532))
-			for (_tmp_ in __ax4_iter_532) {
+		final __ax4_iter_540 = mFilePathsToOpen.concat(mDBFacade.mAdditionalConfigFilesToLoad);
+		if (checkNullIteratee(__ax4_iter_540))
+			for (_tmp_ in __ax4_iter_540) {
 				_loc2_ = _tmp_;
 				mConfigsToLoad.push(DBFacade.buildFullDownloadPath(_loc2_));
 			}

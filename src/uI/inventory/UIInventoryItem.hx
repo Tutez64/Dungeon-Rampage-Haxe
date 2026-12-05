@@ -35,6 +35,8 @@ class UIInventoryItem extends UIButton {
 
 	var mClickedCallback:ASFunction;
 
+	var mMenuSelectedCallback:ASFunction;
+
 	var mDragDelay:UInt = 0;
 
 	var mDragDelayTask:Task;
@@ -49,11 +51,13 @@ class UIInventoryItem extends UIButton {
 
 	var mRenderer:MovieClipRenderer;
 
-	public function new(dbFacade:DBFacade, parentSlot:MovieClip, templateClass:Dynamic, tooltipClass:Dynamic, clickedCallback:ASFunction) {
+	public function new(dbFacade:DBFacade, parentSlot:MovieClip, templateClass:Dynamic, tooltipClass:Dynamic, clickedCallback:ASFunction,
+			menuSelectedCallback:ASFunction = null) {
 		super(dbFacade, ASCompat.coerce(ASCompat.createInstance(templateClass, []), flash.display.MovieClip));
 		mDBFacade = dbFacade;
 		mParentSlot = parentSlot;
 		mClickedCallback = clickedCallback;
+		mMenuSelectedCallback = menuSelectedCallback;
 		mAssetLoadingComponent = new AssetLoadingComponent(mDBFacade);
 		mParentSlot.addChild(mRoot);
 		mIcon = ASCompat.coerce((mRoot : ASAny).icon, flash.display.MovieClip);
@@ -86,11 +90,19 @@ class UIInventoryItem extends UIButton {
 			mLogicalWorkComponent.destroy();
 		}
 		mPressCallback = null;
+		mMenuSelectedCallback = null;
 		if (mWeaponTooltip != null) {
 			mWeaponTooltip.destroy();
 		}
 		mDBFacade = null;
 		super.destroy();
+	}
+
+	override public function onSelected(fromController:Bool = false) {
+		super.onSelected(fromController);
+		if (mMenuSelectedCallback != null) {
+			mMenuSelectedCallback(this);
+		}
 	}
 
 	@:isVar public var info(get, set):InventoryBaseInfo;

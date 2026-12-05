@@ -27,6 +27,11 @@ class UISliderHandleButton extends UIButton {
 		super.destroy();
 	}
 
+	public function setTrackSize(sliderWidth:Float, sliderHeight:Float) {
+		mSliderWidth = sliderWidth;
+		mSliderHeight = sliderHeight;
+	}
+
 	@:isVar public var slideCallback(never, set):ASFunction;
 
 	public function set_slideCallback(value:ASFunction):ASFunction {

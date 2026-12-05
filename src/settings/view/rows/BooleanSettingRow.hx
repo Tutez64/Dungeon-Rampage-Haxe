@@ -63,14 +63,6 @@ class BooleanSettingRow extends SettingRow {
 		toggle();
 	}
 
-	override public function nudgeDown() {
-		mModel.setValue(mDefinition.id, false);
-	}
-
-	override public function nudgeUp() {
-		mModel.setValue(mDefinition.id, true);
-	}
-
 	override public function destroy() {
 		if (mButtonClip != null) {
 			mButtonClip.removeEventListener("click", swallowButtonClick);

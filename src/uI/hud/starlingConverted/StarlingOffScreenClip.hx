@@ -310,6 +310,7 @@ class StarlingOffScreenClip {
 			_loc2_ = HudArt.swfClass(_loc3_[_loc6_]);
 			_loc5_ = ASCompat.dynamicAs(ASCompat.createInstance(_loc2_, []), MovieClip);
 			_loc4_ = ASCompat.coerce((_loc5_ : ASAny).chatMessage, flash.text.TextField);
+			TextUtil.addSteamDeckLetterSpacing(_loc4_);
 			_loc4_.text = message;
 			if (_loc6_ == 3 || _loc4_.numLines <= _loc7_[_loc6_]) {
 				break;

@@ -3,9 +3,9 @@ package gameMasterDictionary;
 import dBGlobals.DBGlobal;
 
 class GMNpc extends GMActor {
-	public var ViolentDeathFilePath:String;
-
 	public var ViolentDeathClassName:String;
+
+	public var ViolentDeathAtlasPath:String;
 
 	public var UseTeleportAI:Bool = false;
 
@@ -97,7 +97,7 @@ class GMNpc extends GMActor {
 		PermCorpse = ASCompat.toBool(jsonAsset.PermCorpse);
 		ArchwayAlpha = ASCompat.toBool(jsonAsset.ArchwayAlpha);
 		ViolentDeathClassName = jsonAsset.ViolentDeathClassName;
-		ViolentDeathFilePath = jsonAsset.ViolentDeathFilePath;
+		ViolentDeathAtlasPath = jsonAsset.ViolentDeathAtlasPath;
 		BlockingDotProduct = ASCompat.toNumber(jsonAsset.BlockingDotProduct);
 		ShowHealNumbers = ASCompat.toBool(jsonAsset.ShowHealNumbers);
 	}

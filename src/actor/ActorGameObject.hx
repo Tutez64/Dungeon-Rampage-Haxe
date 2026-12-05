@@ -117,8 +117,6 @@ class ActorGameObject extends FloorObject {
 
 	var mPersistentHideAt:Int = -1;
 
-	var mForceFlash:Bool = false;
-
 	var mIsBlocking:Bool = false;
 
 	var mMaximumDotForBlock:Float = -1.1;
@@ -544,12 +542,20 @@ class ActorGameObject extends FloorObject {
 	}
 
 	public function ReceiveCombatResult(combatResult:CombatResult) {
-		var _loc2_ = ASCompat.coerce(mDBFacade.gameMaster.attackById.itemFor(combatResult.attack.attackType), gameMasterDictionary.GMAttack);
-		if (_loc2_ != null) {
-			if (_loc2_.DamageMod > 0) {
-				this.actorView.receiveHeal(combatResult, _loc2_);
+		applyCombatResult(combatResult, true);
+	}
+
+	public function replayCombatResult(combatResult:CombatResult) {
+		applyCombatResult(combatResult, false);
+	}
+
+	function applyCombatResult(combatResult:CombatResult, fromServer:Bool) {
+		var _loc3_ = ASCompat.coerce(mDBFacade.gameMaster.attackById.itemFor(combatResult.attack.attackType), gameMasterDictionary.GMAttack);
+		if (_loc3_ != null) {
+			if (_loc3_.DamageMod > 0) {
+				this.actorView.receiveHeal(combatResult, _loc3_);
 			} else if (combatResult.blocked == 0) {
-				this.actorView.receiveDamage(combatResult, _loc2_);
+				this.actorView.receiveDamage(combatResult, _loc3_, fromServer);
 				receiveDamage(combatResult);
 				playCombatRumble(combatResult);
 			}
@@ -1002,16 +1008,6 @@ class ActorGameObject extends FloorObject {
 		this.mAFK = flag != 0;
 		mActorView.AFK = this.mAFK;
 		return flag;
-	}
-
-	@:isVar public var forceFlash(get, set):Bool;
-
-	public function get_forceFlash():Bool {
-		return mForceFlash;
-	}
-
-	function set_forceFlash(value:Bool):Bool {
-		return mForceFlash = value;
 	}
 
 	@:isVar public var isBlocking(get, set):Bool;

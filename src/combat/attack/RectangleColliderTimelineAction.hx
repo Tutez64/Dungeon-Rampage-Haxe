@@ -91,7 +91,6 @@ class RectangleColliderTimelineAction extends ColliderTimelineAction {
 	override public function destroy() {
 		mWeapon = null;
 		mDistributedDungeonFloor = null;
-		mCombatGameObject.destroy();
 		super.destroy();
 	}
 }

@@ -89,9 +89,9 @@ class NPCView extends ActorView {
 			mNametag.visible = false;
 		}
 		if (ASCompat.stringAsBool(mParentNPCObject.gmNpc.ViolentDeathClassName)
-			&& ASCompat.stringAsBool(mParentNPCObject.gmNpc.ViolentDeathFilePath)
+			&& ASCompat.stringAsBool(mParentNPCObject.gmNpc.ViolentDeathAtlasPath)
 			&& mParentNPCObject.distributedDungeonFloor != null) {
-			mParentNPCObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath(mParentNPCObject.gmNpc.ViolentDeathFilePath),
+			mParentNPCObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath(mParentNPCObject.gmNpc.ViolentDeathAtlasPath),
 				mParentNPCObject.gmNpc.ViolentDeathClassName, new Vector3D(0, ActorView.BODY_Y_OFFSET), mParentNPCObject, false);
 		}
 	}
@@ -122,9 +122,9 @@ class NPCView extends ActorView {
 			return false;
 		}
 		var _loc2_:String;
-		final __ax4_iter_145 = RAISED_TRAP_MARKERS;
-		if (checkNullIteratee(__ax4_iter_145))
-			for (_tmp_ in __ax4_iter_145) {
+		final __ax4_iter_151 = RAISED_TRAP_MARKERS;
+		if (checkNullIteratee(__ax4_iter_151))
+			for (_tmp_ in __ax4_iter_151) {
 				_loc2_ = _tmp_;
 				if (_loc1_.indexOf(_loc2_) >= 0) {
 					return true;

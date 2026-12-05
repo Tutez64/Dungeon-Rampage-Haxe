@@ -21,9 +21,9 @@ class HeroView extends ActorView {
 	}
 
 	public function playHeroLevelUpEffects() {
-		mHeroPlayerObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf"),
+		mHeroPlayerObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library"),
 			"db_fx_levelup", new Vector3D(), mHeroPlayerObject);
-		mHeroPlayerObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf"),
+		mHeroPlayerObject.distributedDungeonFloor.effectManager.playEffect(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library"),
 			"db_fx_levelup_background", new Vector3D(), mHeroPlayerObject, true, 1, 0, 0, 0, 0, false, "background");
 		mAssetLoadingComponent.getSoundAsset(DBFacade.buildFullDownloadPath(DBGlobal.SFX_PATH), "LevelUp2", function(param1:brain.sound.SoundAsset) {
 			mSoundComponent.playSfxOneShot(param1, null);

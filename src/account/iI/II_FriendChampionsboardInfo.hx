@@ -28,9 +28,9 @@ class II_FriendChampionsboardInfo {
 		var _loc2_ = new Array<Dynamic>();
 		if (mNodeIdToFriendInfoJson.hasKey(nodeId)) {
 			_loc3_ = mNodeIdToFriendInfoJson.itemFor(nodeId);
-			_loc2_.push(JsonCodec.decode(_loc3_.weapon1));
-			_loc2_.push(JsonCodec.decode(_loc3_.weapon2));
-			_loc2_.push(JsonCodec.decode(_loc3_.weapon3));
+			_loc2_.push(_loc3_.weapon1 != null ? JsonCodec.decode(_loc3_.weapon1) : null);
+			_loc2_.push(_loc3_.weapon2 != null ? JsonCodec.decode(_loc3_.weapon2) : null);
+			_loc2_.push(_loc3_.weapon3 != null ? JsonCodec.decode(_loc3_.weapon3) : null);
 		}
 		return _loc2_;
 	}

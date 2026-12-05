@@ -36,13 +36,15 @@ class MouseCursorManager {
 
 	var mCursorHidden:Bool = false;
 
+	var mHiddenUntilMouseInput:Bool = false;
+
 	public function new(facade:Facade) {
 		mFacade = facade;
 		mCursors = new ASDictionary<ASAny, ASAny>();
 		var _loc2_:String;
-		final __ax4_iter_533 = BUILT_IN_CURSORS;
-		if (checkNullIteratee(__ax4_iter_533))
-			for (_tmp_ in __ax4_iter_533) {
+		final __ax4_iter_541 = BUILT_IN_CURSORS;
+		if (checkNullIteratee(__ax4_iter_541))
+			for (_tmp_ in __ax4_iter_541) {
 				_loc2_ = _tmp_;
 				mCursors[_loc2_] = _loc2_;
 			}
@@ -50,10 +52,10 @@ class MouseCursorManager {
 		mDefaultCursor = "auto";
 		mNextKey = (1 : UInt);
 		EventListeners.add(mFacade.stageRef, "mouseOver", onStageMouseOver, true);
-		EventListeners.add(mFacade.stageRef, "mouseMove", onMouseKeyboardInput, true);
-		EventListeners.add(mFacade.stageRef, "mouseDown", onMouseKeyboardInput, true);
-		EventListeners.add(mFacade.stageRef, "mouseWheel", onMouseKeyboardInput, true);
-		EventListeners.add(mFacade.stageRef, "keyDown", onMouseKeyboardInput, true);
+		EventListeners.add(mFacade.stageRef, "mouseMove", onMouseInput, true);
+		EventListeners.add(mFacade.stageRef, "mouseDown", onMouseInput, true);
+		EventListeners.add(mFacade.stageRef, "mouseWheel", onMouseInput, true);
+		EventListeners.add(mFacade.stageRef, "keyDown", onKeyboardInput, true);
 		refresh();
 	}
 
@@ -73,7 +75,8 @@ class MouseCursorManager {
 		return ASCompat.floatToInt(Math.max(0, Math.min(32 - 1, Math.fround(value))));
 	}
 
-	public function hideMouseCursor() {
+	public function hideMouseCursor(untilMouseInput:Bool = false) {
+		mHiddenUntilMouseInput = untilMouseInput;
 		if (mCursorHidden) {
 			return;
 		}
@@ -82,11 +85,22 @@ class MouseCursorManager {
 		mFacade.stageRef.mouseChildren = false;
 	}
 
-	function onMouseKeyboardInput(event:Event) {
+	function onMouseInput(event:Event) {
+		showMouseCursor();
+	}
+
+	function onKeyboardInput(event:Event) {
+		if (!mHiddenUntilMouseInput) {
+			showMouseCursor();
+		}
+	}
+
+	function showMouseCursor() {
 		if (!mCursorHidden) {
 			return;
 		}
 		mCursorHidden = false;
+		mHiddenUntilMouseInput = false;
 		mFacade.stageRef.mouseChildren = true;
 		Mouse.show();
 		refresh();

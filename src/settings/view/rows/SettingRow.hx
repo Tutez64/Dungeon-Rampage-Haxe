@@ -95,6 +95,12 @@ class SettingRow extends UIObject {
 
 	public function nudgeUp() {}
 
+	@:isVar public var leftLeavesPanel(get, never):Bool;
+
+	public function get_leftLeavesPanel():Bool {
+		return true;
+	}
+
 	function updateDescription() {
 		if (mDescriptionLabel == null) {
 			return;

@@ -1,37 +1,23 @@
 package projectile;
 
-import brain.assetRepository.AssetLoadingComponent;
 import brain.assetRepository.StarlingAssetMapper;
-import brain.assetRepository.SwfAsset;
 import brain.clock.GameClock;
 import brain.logger.Logger;
-import brain.render.MovieClipRenderController;
 import brain.utils.ColorMatrix;
 import brain.workLoop.LayerWorkComponent;
 import brain.workLoop.LogicalWorkComponent;
 import facade.DBFacade;
 import dr_floor.FloorView;
+import gameMasterDictionary.GMSkinVisualOverride;
 import starling.SwfFallbackDebug;
-import flash.display.DisplayObject;
-import flash.display.MovieClip;
-import flash.filters.GlowFilter;
-import flash.geom.ColorTransform;
 import starling.extensions.animate.Animation;
 
 class ProjectileView extends FloorView {
 	var mLogicalWorkComponent:LogicalWorkComponent;
 
-	var mAssetLoadingComponent:AssetLoadingComponent;
-
-	var mBody:MovieClip;
-
-	var mEffect:MovieClip;
-
 	var mProjectileGameObject:ProjectileGameObject;
 
-	var mEffectRenderer:MovieClipRenderController;
-
-	var mProjectileRenderer:MovieClipRenderController;
+	var mBodyClassName:String;
 
 	var mStarlingRenderer:StarlingProjectileRenderer;
 
@@ -52,7 +38,6 @@ class ProjectileView extends FloorView {
 	public function new(facade:DBFacade, gameObject:ProjectileGameObject) {
 		super(facade, gameObject);
 		mProjectileGameObject = gameObject;
-		mAssetLoadingComponent = new AssetLoadingComponent(mDBFacade);
 		mLogicalWorkComponent = new LogicalWorkComponent(mDBFacade, "ProjectileView");
 		mBodyRotation = 0;
 		mBodyScaleX = 1;
@@ -76,67 +61,43 @@ class ProjectileView extends FloorView {
 		return Math.max(0, mProjectileGameObject.effectTimeOffset - _loc1_ / 1000);
 	}
 
-	function createEffect(gameClock:GameClock = null) {
-		if (mProjectileGameObject.effectName == null) {
-			return;
-		}
-		if (mStarlingRenderer != null) {
-			showStarlingEffect();
-		} else {
-			mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath(mProjectileGameObject.effectPath), setupEffect);
-		}
-	}
-
-	public function setupEffect(swfAsset:SwfAsset) {
-		mEffectRenderer = ASCompat.reinterpretAs(mDBFacade.movieClipPool.checkout(mDBFacade, swfAsset, mProjectileGameObject.effectName),
-			MovieClipRenderController);
-		mEffect = mEffectRenderer.clip;
-		var _loc3_ = mProjectileGameObject.weapon != null ? mProjectileGameObject.weapon.collisionScale() : 1;
-		mEffect.scaleX;
-		mEffect.scaleY;
-		var _loc4_ = mProjectileGameObject.gmProjectile.TrailTint;
-		var _loc2_ = mProjectileGameObject.gmProjectile.TrailSaturation;
-		applyColor(_loc4_, _loc2_, mEffect);
-		SwfFallbackDebug.applyOutline(mDBFacade, mEffect, "PROJECTILE");
-		mEffectRenderer.play((0 : UInt), true);
-		mRoot.addChildAt(mEffect, 0);
-		mEffect.rotation = Math.atan2(mProjectileGameObject.velocity.y, mProjectileGameObject.velocity.x) * 180 / 3.141592653589793;
-	}
-
 	function loadProjectileAssets() {
-		var atlasKey:String;
-		var swfPath = DBFacade.buildFullDownloadPath(mProjectileGameObject.gmProjectile.SwfFilepath);
-		if (!ASCompat.stringAsBool(mProjectileGameObject.gmProjectile.ProjModel)
+		var atlasPath:String;
+		var atlasFolder = mProjectileGameObject.gmProjectile.AtlasPath;
+		mBodyClassName = mProjectileGameObject.gmProjectile.ProjModel;
+		var skin = mProjectileGameObject.parentActorSkin;
+		var visualOverride = skin != null ? skin.visualOverride(GMSkinVisualOverride.CHANNEL_PROJECTILE, mBodyClassName) : null;
+		if (visualOverride != null) {
+			mBodyClassName = visualOverride.To;
+			if (visualOverride.hasAtlasPath()) {
+				atlasFolder = visualOverride.ToAtlasPath;
+			}
+		}
+		atlasPath = ASCompat.stringAsBool(atlasFolder) ? DBFacade.buildFullDownloadPath(atlasFolder) : null;
+		if (!ASCompat.stringAsBool(atlasPath)
+			|| !ASCompat.stringAsBool(mProjectileGameObject.gmProjectile.ProjModel)
 			|| mDBFacade.assetLoadingComponent == null
 			|| mDBFacade.starlingLayerManager == null
 			|| mDBFacade.starlingLayerManager.getLayer(mProjectileGameObject.layer) == null) {
-			reportSwfFallback(swfPath,
-				!ASCompat.stringAsBool(mProjectileGameObject.gmProjectile.ProjModel) ? "no ProjModel in GameMaster data" : (mDBFacade.assetLoadingComponent == null ? "no asset loading component" : (mDBFacade.starlingLayerManager == null ? "no Starling layer manager (Stage3D not up)" : "no Starling layer for projectile layer "
-					+ mProjectileGameObject.layer)));
-			mAssetLoadingComponent.getSwfAsset(swfPath, setupArt);
+			artMissing(atlasPath,
+				!ASCompat.stringAsBool(atlasPath) ? "no AtlasPath in GameMaster data" : (!ASCompat.stringAsBool(mProjectileGameObject.gmProjectile.ProjModel) ? "no ProjModel in GameMaster data" : (mDBFacade.assetLoadingComponent == null ? "no asset loading component" : (mDBFacade.starlingLayerManager == null ? "no Starling layer manager (Stage3D not up)" : "no Starling layer for projectile layer "
+					+ mProjectileGameObject.layer))));
 			return;
 		}
-		atlasKey = StarlingAssetMapper.getActorAtlasKeyFromPath(swfPath);
-		if (atlasKey == null) {
-			reportSwfFallback(swfPath, "no Starling atlas key mapped for the projectile SWF path");
-			mAssetLoadingComponent.getSwfAsset(swfPath, setupArt);
-			return;
-		}
-		mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(swfPath, function() {
+		mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(atlasPath, function() {
 			if (mProjectileGameObject == null) {
 				return;
 			}
-			onBodyAtlasLoaded(swfPath);
+			onBodyAtlasLoaded(atlasPath);
 		}, false, mProjectileGameObject.belongsToRemotePlayer,
 			mProjectileGameObject.backgroundLoadTier);
 	}
 
-	function onBodyAtlasLoaded(swfPath:String) {
-		var effectSwfPath:String;
+	function onBodyAtlasLoaded(atlasPath:String) {
+		var effectAtlasPath:String;
 		var effectAtlasKey:String;
-		var bodyClassName = mProjectileGameObject.gmProjectile.ProjModel;
-		bodyClassName = mDBFacade.customSkinVisualsOverrideHandler.customSkinProjectileVisualOverrider(bodyClassName, mProjectileGameObject.parentActorSkinId);
-		var atlasKey = StarlingAssetMapper.getActorAtlasKeyFromPath(swfPath);
+		var bodyClassName = mBodyClassName;
+		var atlasKey = StarlingAssetMapper.getActorAtlasKeyFromPath(atlasPath);
 		var bodyAnimation = mDBFacade.assetLoadingComponent.createAnimationFromAtlas(atlasKey, bodyClassName);
 		var bodyLabel:String = null;
 		if (bodyAnimation == null) {
@@ -149,74 +110,74 @@ class ProjectileView extends FloorView {
 			}
 		}
 		if (bodyAnimation == null) {
-			fallBackToSwf(swfPath, "no Starling animation for \'" + bodyClassName + "\' in atlas \'" + atlasKey + "\'");
+			artMissing(atlasPath, "no Starling animation for \'" + bodyClassName + "\' in atlas \'" + atlasKey + "\'");
 			return;
 		}
 		if (mProjectileGameObject.effectName == null) {
 			createStarlingRenderer(bodyAnimation, bodyLabel, null, null);
 			return;
 		}
-		effectSwfPath = DBFacade.buildFullDownloadPath(mProjectileGameObject.effectPath);
-		effectAtlasKey = StarlingAssetMapper.getActorAtlasKeyFromPath(effectSwfPath);
+		effectAtlasPath = DBFacade.buildFullDownloadPath(mProjectileGameObject.effectPath);
+		effectAtlasKey = StarlingAssetMapper.getActorAtlasKeyFromPath(effectAtlasPath);
 		if (effectAtlasKey == null) {
-			Logger.warn("ProjectileView: no Starling atlas for trail " + effectSwfPath + ", rendering body only");
+			Logger.warn("ProjectileView: no Starling atlas for trail " + effectAtlasPath + ", rendering body only");
 			createStarlingRenderer(bodyAnimation, bodyLabel, null, null);
 			return;
 		}
 		if (effectAtlasKey == atlasKey) {
-			onEffectAtlasLoaded(swfPath, bodyAnimation, bodyLabel, effectAtlasKey);
+			onEffectAtlasLoaded(bodyAnimation, bodyLabel, effectAtlasKey);
 			return;
 		}
 		createStarlingRenderer(bodyAnimation, bodyLabel, null, null);
-		mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(effectSwfPath, function() {
-			onLateEffectAtlasLoaded(swfPath, effectAtlasKey);
+		mDBFacade.assetLoadingComponent.queueStarlingAssetsForPath(effectAtlasPath, function() {
+			onLateEffectAtlasLoaded(effectAtlasKey);
 		}, false, mProjectileGameObject.belongsToRemotePlayer,
 			mProjectileGameObject.backgroundLoadTier);
 	}
 
-	function onEffectAtlasLoaded(swfPath:String, bodyAnimation:Animation, bodyLabel:String, effectAtlasKey:String) {
-		var _loc7_ = mProjectileGameObject.effectName;
-		var _loc6_ = mDBFacade.assetLoadingComponent.createAnimationFromAtlas(effectAtlasKey, _loc7_);
-		var _loc5_:String = null;
-		if (_loc6_ == null) {
-			_loc6_ = mDBFacade.assetLoadingComponent.createAnimationFromAssetManager(effectAtlasKey);
-			if (_loc6_ != null && _loc6_.getFrame(_loc7_) >= 0) {
-				_loc5_ = _loc7_;
-			} else if (_loc6_ != null) {
-				_loc6_.dispose();
-				_loc6_ = null;
+	function onEffectAtlasLoaded(bodyAnimation:Animation, bodyLabel:String, effectAtlasKey:String) {
+		var _loc6_ = mProjectileGameObject.effectName;
+		var _loc5_ = mDBFacade.assetLoadingComponent.createAnimationFromAtlas(effectAtlasKey, _loc6_);
+		var _loc4_:String = null;
+		if (_loc5_ == null) {
+			_loc5_ = mDBFacade.assetLoadingComponent.createAnimationFromAssetManager(effectAtlasKey);
+			if (_loc5_ != null && _loc5_.getFrame(_loc6_) >= 0) {
+				_loc4_ = _loc6_;
+			} else if (_loc5_ != null) {
+				_loc5_.dispose();
+				_loc5_ = null;
 			}
 		}
-		if (_loc6_ == null) {
-			Logger.warn("ProjectileView: no Starling trail " + _loc7_ + " in " + effectAtlasKey + ", rendering body only");
+		if (_loc5_ == null) {
+			Logger.warn("ProjectileView: no Starling trail " + _loc6_ + " in " + effectAtlasKey + ", rendering body only");
 			createStarlingRenderer(bodyAnimation, bodyLabel, null, null);
 			return;
 		}
-		createStarlingRenderer(bodyAnimation, bodyLabel, _loc6_, _loc5_);
+		createStarlingRenderer(bodyAnimation, bodyLabel, _loc5_, _loc4_);
 	}
 
-	function onLateEffectAtlasLoaded(swfPath:String, effectAtlasKey:String) {
+	function onLateEffectAtlasLoaded(effectAtlasKey:String) {
 		if (mProjectileGameObject == null || mStarlingRenderer == null) {
 			return;
 		}
-		var _loc5_ = mProjectileGameObject.effectName;
-		var _loc4_ = mDBFacade.assetLoadingComponent.createAnimationFromAtlas(effectAtlasKey, _loc5_);
-		var _loc3_:String = null;
-		if (_loc4_ == null) {
-			_loc4_ = mDBFacade.assetLoadingComponent.createAnimationFromAssetManager(effectAtlasKey);
-			if (_loc4_ != null && _loc4_.getFrame(_loc5_) >= 0) {
-				_loc3_ = _loc5_;
-			} else if (_loc4_ != null) {
-				_loc4_.dispose();
-				_loc4_ = null;
+		var _loc4_ = mProjectileGameObject.effectName;
+		var _loc3_ = mDBFacade.assetLoadingComponent.createAnimationFromAtlas(effectAtlasKey, _loc4_);
+		var _loc2_:String = null;
+		if (_loc3_ == null) {
+			_loc3_ = mDBFacade.assetLoadingComponent.createAnimationFromAssetManager(effectAtlasKey);
+			if (_loc3_ != null && _loc3_.getFrame(_loc4_) >= 0) {
+				_loc2_ = _loc4_;
+			} else if (_loc3_ != null) {
+				_loc3_.dispose();
+				_loc3_ = null;
 			}
 		}
-		if (_loc4_ == null) {
-			Logger.warn("ProjectileView: no Starling trail " + _loc5_ + " in " + effectAtlasKey + ", rendering body only");
+		if (_loc3_ == null) {
+			Logger.warn("ProjectileView: no Starling trail " + _loc4_ + " in " + effectAtlasKey + ", rendering body only");
 			return;
 		}
-		if (!mStarlingRenderer.attachEffect(_loc4_, _loc3_)) {
-			_loc4_.dispose();
+		if (!mStarlingRenderer.attachEffect(_loc3_, _loc2_)) {
+			_loc3_.dispose();
 			return;
 		}
 		startStarlingEffect();
@@ -233,15 +194,10 @@ class ProjectileView extends FloorView {
 		}
 	}
 
-	function fallBackToSwf(swfPath:String, reason:String = "unknown") {
-		reportSwfFallback(swfPath, reason);
-		mAssetLoadingComponent.getSwfAsset(swfPath, setupArt);
-	}
-
-	function reportSwfFallback(swfPath:String, reason:String) {
+	function artMissing(atlasPath:String, reason:String) {
 		var _loc3_ = mProjectileGameObject != null
 			&& mProjectileGameObject.gmProjectile != null ? mProjectileGameObject.gmProjectile.ProjModel : "?";
-		SwfFallbackDebug.report(mDBFacade, "PROJECTILE", _loc3_, swfPath, reason);
+		SwfFallbackDebug.report(mDBFacade, "PROJECTILE", _loc3_, atlasPath, "nothing drawn: " + reason, false);
 	}
 
 	function createStarlingRenderer(bodyAnimation:Animation, bodyLabel:String, effectAnimation:Animation, effectLabel:String) {
@@ -392,76 +348,7 @@ class ProjectileView extends FloorView {
 		}
 	}
 
-	function setupArt(swfAsset:SwfAsset) {
-		var _loc4_ = mProjectileGameObject.gmProjectile.ProjModel;
-		_loc4_ = mDBFacade.customSkinVisualsOverrideHandler.customSkinProjectileVisualOverrider(_loc4_, mProjectileGameObject.parentActorSkinId);
-		mProjectileRenderer = ASCompat.reinterpretAs(mDBFacade.movieClipPool.checkout(mDBFacade, swfAsset, _loc4_), MovieClipRenderController);
-		mBody = mProjectileRenderer.clip;
-		mProjectileRenderer.play((0 : UInt), true);
-		mRoot.addChild(mBody);
-		var _loc5_ = mProjectileGameObject.gmProjectile.Tint;
-		var _loc2_ = mProjectileGameObject.gmProjectile.Saturation;
-		applyColor(_loc5_, _loc2_, mBody);
-		if (mProjectileGameObject.rotationSpeed == 0) {
-			if (mProjectileGameObject.shouldRotate) {
-				mBody.rotation = Math.atan2(mProjectileGameObject.velocity.y, mProjectileGameObject.velocity.x) * 180 / 3.141592653589793;
-			}
-		} else {
-			mLogicalWorkComponent.doEveryFrame(updateRotation);
-		}
-		if (mProjectileGameObject.weapon != null) {
-			applyColorAndGlow(mBody);
-			mBody.scaleX *= mProjectileGameObject.weapon.collisionScale();
-			mBody.scaleY *= mProjectileGameObject.weapon.collisionScale();
-		}
-		SwfFallbackDebug.applyOutline(mDBFacade, mBody, "PROJECTILE");
-		mBodyScaleX = mBody.scaleX;
-		mBodyScaleY = mBody.scaleY;
-		var _loc3_ = effectDelayRemaining();
-		if (_loc3_ > 0) {
-			mLogicalWorkComponent.doLater(_loc3_, createEffect);
-		} else {
-			createEffect();
-		}
-	}
-
-	function applyColorAndGlow(node:DisplayObject) {
-		var _loc2_ = mProjectileGameObject.weapon.weaponAesthetic;
-		if (_loc2_.HasColor) {
-			node.transform.colorTransform = new ColorTransform(_loc2_.ItemR, _loc2_.ItemG, _loc2_.ItemB, 1, _loc2_.ItemRAdd, _loc2_.ItemGAdd, _loc2_.ItemBAdd,
-				0);
-		}
-		if (_loc2_.HasGlow) {
-			node.filters = cast([
-				new GlowFilter(_loc2_.GlowColor, 1, _loc2_.GlowDist, _loc2_.GlowDist, _loc2_.GlowStr)
-			]);
-		}
-		if (mProjectileGameObject.weapon.gmRarity.HasGlow) {
-			node.filters = cast([
-				new GlowFilter(mProjectileGameObject.weapon.gmRarity.GlowColor, 0.5,
-					mProjectileGameObject.weapon.gmRarity.GlowDist * mProjectileGameObject.weapon.collisionScale(),
-					mProjectileGameObject.weapon.gmRarity.GlowDist * mProjectileGameObject.weapon.collisionScale(),
-					mProjectileGameObject.weapon.gmRarity.GlowStr * mProjectileGameObject.weapon.collisionScale())
-			]);
-		}
-	}
-
-	function applyColor(tint:Float, saturation:Float, node:DisplayObject) {
-		var _loc4_:ColorMatrix = null;
-		if (tint != 0 || saturation != 1) {
-			_loc4_ = new ColorMatrix();
-			_loc4_.adjustHue(tint);
-			_loc4_.adjustSaturation(saturation);
-			node.filters = cast([_loc4_.filter]);
-		} else {
-			node.filters = cast([]);
-		}
-	}
-
 	function updateRotation(gameClock:GameClock) {
-		if (mBody != null) {
-			mBody.rotation += mProjectileGameObject.rotationSpeed * mLogicalWorkComponent.gameClock.tickLength;
-		}
 		mBodyRotation += mProjectileGameObject.rotationSpeed * mLogicalWorkComponent.gameClock.tickLength;
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.setBodyRotation(mBodyRotation);
@@ -469,9 +356,6 @@ class ProjectileView extends FloorView {
 	}
 
 	public function setRotation(newRotation:Float) {
-		if (mBody != null) {
-			mBody.rotation = newRotation;
-		}
 		mBodyRotation = newRotation;
 		if (mStarlingRenderer != null) {
 			mStarlingRenderer.setBodyRotation(newRotation);
@@ -500,18 +384,6 @@ class ProjectileView extends FloorView {
 		tearDownStarlingRenderer();
 		mLogicalWorkComponent.destroy();
 		mLogicalWorkComponent = null;
-		mAssetLoadingComponent.destroy();
-		mAssetLoadingComponent = null;
-		mBody = null;
-		mEffect = null;
-		if (mEffectRenderer != null) {
-			mDBFacade.movieClipPool.checkin(mEffectRenderer);
-			mEffectRenderer = null;
-		}
-		if (mProjectileRenderer != null) {
-			mDBFacade.movieClipPool.checkin(mProjectileRenderer);
-			mProjectileRenderer = null;
-		}
 		mProjectileGameObject = null;
 		super.destroy();
 	}

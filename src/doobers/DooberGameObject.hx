@@ -19,7 +19,7 @@ class DooberGameObject extends FloorObject implements IDistributedDooberGameObje
 
 	var mDooberView:DooberView;
 
-	var mSwfPath:String;
+	var mAtlasPath:String;
 
 	var mClassName:String;
 
@@ -34,7 +34,7 @@ class DooberGameObject extends FloorObject implements IDistributedDooberGameObje
 	public function new(facade:DBFacade, remoteId:UInt = (0 : UInt)) {
 		super(facade, remoteId);
 		this.layer = 20;
-		this.mSwfPath = DBFacade.buildFullDownloadPath("Resources/Art2D/Items/db_items_doobers.swf");
+		this.mAtlasPath = DBFacade.buildFullDownloadPath("Resources/Art2D/Doobers/db_items_doobers");
 		hasOwnership = false;
 	}
 
@@ -49,10 +49,10 @@ class DooberGameObject extends FloorObject implements IDistributedDooberGameObje
 		return this.mDooberView.position = pos;
 	}
 
-	@:isVar public var swfPath(get, never):String;
+	@:isVar public var atlasPath(get, never):String;
 
-	public function get_swfPath():String {
-		return this.mSwfPath;
+	public function get_atlasPath():String {
+		return this.mAtlasPath;
 	}
 
 	@:isVar public var className(get, never):String;
@@ -71,7 +71,7 @@ class DooberGameObject extends FloorObject implements IDistributedDooberGameObje
 		mDooberId = value;
 		this.mDooberData = ASCompat.coerce(mDBFacade.gameMaster.dooberById.itemFor(mDooberId), gameMasterDictionary.GMDoober);
 		this.mClassName = mDooberData.AssetClassName;
-		mSwfPath = DBFacade.buildFullDownloadPath(mDooberData.SwfFilePath);
+		mAtlasPath = DBFacade.buildFullDownloadPath(mDooberData.AtlasPath);
 		return value;
 	}
 
@@ -107,12 +107,16 @@ class DooberGameObject extends FloorObject implements IDistributedDooberGameObje
 				_loc5_ = ASCompat.reinterpretAs(mDBFacade.gameObjectManager.getReferenceFromId(heroId), HeroGameObjectOwner);
 				_loc4_ = Math.fround(mDooberData.HPPercentage * _loc5_.maxHitPoints);
 				_loc3_ = 0;
-				_loc5_.heroView.spawnHealFloater(ASCompat.floatToInt(_loc4_), true, true, _loc3_, (0 : UInt), "DAMAGE_MOVEMENT_TYPE");
+				if (_loc4_ > 0) {
+					_loc5_.heroView.spawnHealFloater(ASCompat.floatToInt(_loc4_), true, true, _loc3_, (0 : UInt), "DAMAGE_MOVEMENT_TYPE");
+				}
 			} else if (isHeroOwner && mDooberData.DooberType == "MANA") {
 				_loc5_ = ASCompat.reinterpretAs(mDBFacade.gameObjectManager.getReferenceFromId(heroId), HeroGameObjectOwner);
 				_loc4_ = Math.fround(mDooberData.MPPercentage * _loc5_.maxManaPoints);
 				_loc3_ = 0;
-				_loc5_.heroView.spawnHealFloater(ASCompat.floatToInt(_loc4_), true, true, _loc3_, (2 : UInt), "DAMAGE_MOVEMENT_TYPE");
+				if (_loc4_ > 0) {
+					_loc5_.heroView.spawnHealFloater(ASCompat.floatToInt(_loc4_), true, true, _loc3_, (2 : UInt), "DAMAGE_MOVEMENT_TYPE");
+				}
 			}
 		}
 	}

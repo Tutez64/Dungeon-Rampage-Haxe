@@ -104,6 +104,8 @@ class Locale {
 
 	public static inline final TAVERN_SKIN_STATUS_SIZE_MODIFIER:Float = 1.55;
 
+	public static inline final TAVERN_DROP_RATE_TOOLTIP_SIZE_MODIFIER:Float = 1.64;
+
 	public static inline final FRIEND_MANAGER_DESCRIPTION_SIZE_MODIFIER:Float = 2.73;
 
 	public static inline final FRIEND_INVITE_DESCRIPTION_SIZE_MODIFIER:Float = 2.73;

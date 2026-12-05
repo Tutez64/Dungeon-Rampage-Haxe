@@ -109,6 +109,11 @@ class UISlider extends UIObject {
 		}
 	}
 
+	public function trackResized() {
+		mHandle.setTrackSize(mBack.root.width, mBack.root.height);
+		positionHandle();
+	}
+
 	@:isVar public var backClick(get, set):Bool;
 
 	public function set_backClick(b:Bool):Bool {

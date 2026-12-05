@@ -764,7 +764,7 @@ class UIHud implements IGameHud {
 		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			setAllKeyboardIconsVisibility(false);
 		}
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			mInitControllerIconsLater = mLogicalWorkComponent.doLater(mControllerIconLoadDelay, initAllControllerIconsTask);
 		}
 		if (mHeroOwner != null) {
@@ -810,8 +810,7 @@ class UIHud implements IGameHud {
 	}
 
 	function initAllControllerIcons() {
-		if (!mDBFacade.steamInputManager.isSteamInputReady) {
-			Logger.warn("Attempted to display Controller Icons but no controllers are connected. Aborting.");
+		if (!mDBFacade.steamInputManager.wantsControllerPrompts) {
 			return;
 		}
 		unloadControllerIcons(mHudControllerIcons);
@@ -903,14 +902,14 @@ class UIHud implements IGameHud {
 			return;
 		}
 		var _loc3_:TextField;
-		final __ax4_iter_430:Array<ASAny> = [
+		final __ax4_iter_441:Array<ASAny> = [
 			(_loc4_ : ASAny)
 			.up.db_pressbutton_text,
 			(_loc4_ : ASAny)
 			.over.mc.db_pressbutton_text
 		];
-		if (checkNullIteratee(__ax4_iter_430))
-			for (_tmp_ in __ax4_iter_430) {
+		if (checkNullIteratee(__ax4_iter_441))
+			for (_tmp_ in __ax4_iter_441) {
 				_loc3_ = ASCompat.coerce(_tmp_, flash.text.TextField);
 				if (_loc3_ != null) {
 					_loc2_ = mBusterPressTextOriginals[_loc3_];
@@ -975,7 +974,7 @@ class UIHud implements IGameHud {
 		}
 		_loc7_.mPosition = iconPosition;
 		_loc7_.mScale = iconScale;
-		if (!mDBFacade.steamInputManager.isSteamInputReady) {
+		if (!mDBFacade.steamInputManager.wantsControllerPrompts) {
 			_loc7_.mIsHidden = true;
 			return;
 		}
@@ -1035,7 +1034,7 @@ class UIHud implements IGameHud {
 	}
 
 	function syncControllerPrompts() {
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initAllControllerIcons();
 			refreshControllerIcons(mExternalControllerIcons);
 		} else {
@@ -1790,7 +1789,7 @@ class UIHud implements IGameHud {
 		EventListeners.add(ASCompat.coerce((mUIRoot : ASAny).UI_XP, flash.events.IEventDispatcher), "mouseOver", mouseOverXpListener);
 		EventListeners.add(ASCompat.coerce((mUIRoot : ASAny).UI_XP, flash.events.IEventDispatcher), "mouseOut", mouseOutXpListener);
 		setAllKeyboardIconsVisibility(!mDBFacade.steamInputManager.wantsControllerPrompts);
-		if (mDBFacade.steamInputManager.isSteamInputReady && mInitControllerIconsLater == null) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts && mInitControllerIconsLater == null) {
 			mInitControllerIconsLater = mLogicalWorkComponent.doLater(mControllerIconLoadDelay, initAllControllerIconsTask);
 		}
 	}
@@ -2176,18 +2175,18 @@ class UIHud implements IGameHud {
 			mPetPortrait.destroy();
 		}
 		mPetPortrait = null;
-		final __ax4_iter_431 = mWeaponButtons;
-		if (checkNullIteratee(__ax4_iter_431))
-			for (_tmp_ in __ax4_iter_431) {
+		final __ax4_iter_442 = mWeaponButtons;
+		if (checkNullIteratee(__ax4_iter_442))
+			for (_tmp_ in __ax4_iter_442) {
 				_loc1_ = _tmp_;
 				if (_loc1_ != null) {
 					_loc1_.destroy();
 				}
 				_loc1_ = null;
 			}
-		final __ax4_iter_432 = mConsumableWeaponButtons;
-		if (checkNullIteratee(__ax4_iter_432))
-			for (_tmp_ in __ax4_iter_432) {
+		final __ax4_iter_443 = mConsumableWeaponButtons;
+		if (checkNullIteratee(__ax4_iter_443))
+			for (_tmp_ in __ax4_iter_443) {
 				_loc1_ = _tmp_;
 				if (_loc1_ != null) {
 					_loc1_.destroy();
@@ -2257,9 +2256,9 @@ class UIHud implements IGameHud {
 
 	public function setWeaponHighlight(currentWeaponIndex:Int) {
 		var _loc2_:UIButton;
-		final __ax4_iter_433 = mWeaponButtons;
-		if (checkNullIteratee(__ax4_iter_433))
-			for (_tmp_ in __ax4_iter_433) {
+		final __ax4_iter_444 = mWeaponButtons;
+		if (checkNullIteratee(__ax4_iter_444))
+			for (_tmp_ in __ax4_iter_444) {
 				_loc2_ = _tmp_;
 				ASCompat.setProperty((_loc2_.root : ASAny).selectionFrame, "visible", false);
 			}
@@ -2355,7 +2354,7 @@ class UIHud implements IGameHud {
 		if ((mUIRoot : ASAny).UI_center_message.visible == false) {
 			ASCompat.setProperty((mUIRoot : ASAny).UI_center_message, "visible", true);
 			Locale.setText(ASCompat.coerce((mUIRoot : ASAny).UI_center_message, flash.text.TextField), localeTextName);
-			mLogicalWorkComponent.doLater(0.35, function() {
+			mLogicalWorkComponent.doLater(0.35, function(param1:GameClock) {
 				ASCompat.setProperty((mUIRoot : ASAny).UI_center_message, "visible", false);
 			});
 		} else {
@@ -2490,7 +2489,7 @@ class UIHud implements IGameHud {
 	}
 
 	function onSteamInputGlyphsChanged(event:Event) {
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			syncControllerPrompts();
 		}
 	}

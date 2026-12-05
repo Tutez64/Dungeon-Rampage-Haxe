@@ -19,6 +19,8 @@ class TownState extends State {
 
 	public static inline final MAP_PATH = "Resources/Art2D/UI/db_UI_map.swf";
 
+	public static inline final MAIN_MENU_PATH = "Resources/Art2D/UI/db_UI_main_menu.swf";
+
 	public static inline final NAME = "TownState";
 
 	var mDBFacade:DBFacade;
@@ -35,6 +37,8 @@ class TownState extends State {
 
 	var mTownSwfAsset:SwfAsset;
 
+	var mMainMenuSwfAsset:SwfAsset;
+
 	var mTownStateMachine:TownStateMachine;
 
 	var mJumpToMapState:Bool = false;
@@ -47,6 +51,7 @@ class TownState extends State {
 	public static function preLoadAssets(dbFacade:DBFacade) {
 		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_town.swf"), dbFacade);
 		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_map.swf"), dbFacade);
+		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_main_menu.swf"), dbFacade);
 		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_screens.swf"), dbFacade);
 	}
 
@@ -54,6 +59,7 @@ class TownState extends State {
 		mDBFacade = null;
 		mMapSwfAsset = null;
 		mTownSwfAsset = null;
+		mMainMenuSwfAsset = null;
 		mPlayGameCallback = null;
 		super.destroy();
 	}
@@ -93,6 +99,7 @@ class TownState extends State {
 	function loadNecessarySwfs() {
 		mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_town.swf"), setTownSwf);
 		mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_map.swf"), setMapSwf);
+		mAssetLoadingComponent.getSwfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_main_menu.swf"), setMainMenuSwf);
 		mAssetLoadingComponent.setTransitionToEmptyCallback(setUpTownScreen);
 	}
 
@@ -104,9 +111,13 @@ class TownState extends State {
 		mMapSwfAsset = swfAsset;
 	}
 
+	function setMainMenuSwf(swfAsset:SwfAsset) {
+		mMainMenuSwfAsset = swfAsset;
+	}
+
 	function setUpTownScreen() {
 		mTownRoot = mTownSwfAsset.root;
-		mTownStateMachine.setSwfs(mTownSwfAsset, mMapSwfAsset);
+		mTownStateMachine.setSwfs(mTownSwfAsset, mMapSwfAsset, mMainMenuSwfAsset);
 		startLazyLoading();
 		if (mJumpToMapState) {
 			mTownStateMachine.enterMapState();
@@ -129,8 +140,8 @@ class TownState extends State {
 	}
 
 	function startLazyLoading() {
-		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/FX/db_fx_library.swf"), mDBFacade);
-		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/Doobers/db_items_doobers.swf"), mDBFacade);
+		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_doobers.swf"), mDBFacade);
+		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_revive_prompt.swf"), mDBFacade);
 		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath(DBGlobal.SFX_PATH), mDBFacade);
 		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_nametag.swf"), mDBFacade);
 		TrickleCacheLoader.swfAsset(DBFacade.buildFullDownloadPath("Resources/Art2D/UI/db_UI_loading_screen.swf"), mDBFacade);

@@ -102,7 +102,7 @@ class HeroWithEquipPicker extends UIObject {
 		mEventComponent.removeAllListeners();
 		mEventComponent.addListener("OnSteamInputGlyphsChanged", onSteamInputGlyphsChanged);
 		mEventComponent.addListener("ControllerConnectionChangedEvent", onControllerConnectionChanged);
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initControllerIcons();
 		}
 		mEquipSlots = new Vector<EquipSlot>();
@@ -133,14 +133,14 @@ class HeroWithEquipPicker extends UIObject {
 	}
 
 	function onSteamInputGlyphsChanged(inEvent:Event) {
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initControllerIcons();
 		}
 	}
 
 	function onControllerConnectionChanged(inEvent:Event) {
 		hideAndUnloadControllerIcons();
-		if (mDBFacade.steamInputManager.isSteamInputReady) {
+		if (mDBFacade.steamInputManager.wantsControllerPrompts) {
 			initControllerIcons();
 		}
 	}
@@ -148,16 +148,16 @@ class HeroWithEquipPicker extends UIObject {
 	public function hideAndUnloadControllerIcons() {
 		hideControllerIcons();
 		var _loc2_:String;
-		final __ax4_iter_495 = mGlyphFilePathToControllerIconData;
-		if (checkNullIteratee(__ax4_iter_495))
-			for (_tmp_ in __ax4_iter_495.keys()) {
+		final __ax4_iter_503 = mGlyphFilePathToControllerIconData;
+		if (checkNullIteratee(__ax4_iter_503))
+			for (_tmp_ in __ax4_iter_503.keys()) {
 				_loc2_ = _tmp_;
 				mGlyphFilePathToControllerIconData.remove(_loc2_);
 			}
 		var _loc1_:AvatarEquipElement;
-		final __ax4_iter_496 = mEquipElements;
-		if (checkNullIteratee(__ax4_iter_496))
-			for (_tmp_ in __ax4_iter_496) {
+		final __ax4_iter_504 = mEquipElements;
+		if (checkNullIteratee(__ax4_iter_504))
+			for (_tmp_ in __ax4_iter_504) {
 				_loc1_ = _tmp_;
 				_loc1_.setLabelAsText();
 			}
@@ -166,9 +166,9 @@ class HeroWithEquipPicker extends UIObject {
 	function hideControllerIcons() {
 		var _loc2_:ControllerIconData = null;
 		var _loc1_:String;
-		final __ax4_iter_497 = mGlyphFilePathToControllerIconData;
-		if (checkNullIteratee(__ax4_iter_497))
-			for (_tmp_ in __ax4_iter_497.keys()) {
+		final __ax4_iter_505 = mGlyphFilePathToControllerIconData;
+		if (checkNullIteratee(__ax4_iter_505))
+			for (_tmp_ in __ax4_iter_505.keys()) {
 				_loc1_ = _tmp_;
 				_loc2_ = ASCompat.coerce(ASDictionary.getString(mGlyphFilePathToControllerIconData, _loc1_), uI.ControllerIconData);
 				if (!_loc2_.mIsHidden) {
@@ -187,9 +187,9 @@ class HeroWithEquipPicker extends UIObject {
 		_loc1_.push("attack_weapon_3");
 		var _loc2_:Float = 0;
 		var _loc3_:AvatarEquipElement;
-		final __ax4_iter_498 = mEquipElements;
-		if (checkNullIteratee(__ax4_iter_498))
-			for (_tmp_ in __ax4_iter_498) {
+		final __ax4_iter_506 = mEquipElements;
+		if (checkNullIteratee(__ax4_iter_506))
+			for (_tmp_ in __ax4_iter_506) {
 				_loc3_ = _tmp_;
 				initControllerIcon(_loc3_, _loc1_[ASCompat.floatToInt(_loc2_)]);
 				_loc2_++;
@@ -263,9 +263,9 @@ class HeroWithEquipPicker extends UIObject {
 
 	function applyWeaponComparison() {
 		var _loc1_:HeroElement;
-		final __ax4_iter_499 = mHeroSlots;
-		if (checkNullIteratee(__ax4_iter_499))
-			for (_tmp_ in __ax4_iter_499) {
+		final __ax4_iter_507 = mHeroSlots;
+		if (checkNullIteratee(__ax4_iter_507))
+			for (_tmp_ in __ax4_iter_507) {
 				_loc1_ = _tmp_;
 				_loc1_.hideWeaponComparison();
 				if (mComparisonWeapon != null) {
@@ -306,38 +306,32 @@ class HeroWithEquipPicker extends UIObject {
 	}
 
 	function selectAdjacentHero(direction:Int) {
-		var _loc6_ = mDBFacade.gameMaster.Heroes;
-		if (_loc6_.length == 0) {
+		var _loc5_ = mDBFacade.gameMaster.Heroes;
+		if (_loc5_.length == 0) {
 			return;
 		}
-		var _loc5_ = selectedHeroIndex;
-		if (_loc5_ < 0 || _loc5_ >= _loc6_.length) {
-			_loc5_ = 0;
+		var _loc4_ = selectedHeroIndex;
+		if (_loc4_ < 0 || _loc4_ >= _loc5_.length) {
+			_loc4_ = 0;
 		}
-		var _loc2_ = mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false);
-		var _loc4_ = _loc5_;
-		while (true) {
-			_loc4_ = (_loc4_ + direction + _loc6_.length) % _loc6_.length;
-			if (!(_loc4_ != _loc5_
-				&& (_loc6_[_loc4_].Hidden
-					&& !_loc2_
-					|| !mAllowSelectingUnownedHeroes
-					&& !mDBFacade.dbAccountInfo.inventoryInfo.ownsItem(_loc6_[_loc4_].Id)))) {
-				break;
-			}
-		}
-		if (_loc4_ == _loc5_) {
+		var _loc3_ = _loc4_;
+		do {
+			_loc3_ = (_loc3_ + direction + _loc5_.length) % _loc5_.length;
+		} while (_loc3_ != _loc4_
+			&& !mAllowSelectingUnownedHeroes
+			&& !mDBFacade.dbAccountInfo.inventoryInfo.ownsItem(_loc5_[_loc3_].Id));
+		if (_loc3_ == _loc4_) {
 			return;
 		}
-		if ((_loc4_ : UInt) < mCurrentStartIndex) {
-			mCurrentStartIndex = (_loc4_ : UInt);
-		} else if ((_loc4_ : UInt) >= mCurrentStartIndex + mHeroSlots.length) {
-			mCurrentStartIndex = (_loc4_ - (mHeroSlots.length - 1) : UInt);
+		if ((_loc3_ : UInt) < mCurrentStartIndex) {
+			mCurrentStartIndex = (_loc3_ : UInt);
+		} else if ((_loc3_ : UInt) >= mCurrentStartIndex + mHeroSlots.length) {
+			mCurrentStartIndex = (_loc3_ - (mHeroSlots.length - 1) : UInt);
 		}
 		populateHeroSlots();
-		var _loc3_ = mHeroSlots[(_loc4_ - mCurrentStartIndex : Int)];
-		heroClicked(_loc3_, mDBFacade.dbAccountInfo.inventoryInfo.ownsItem(_loc3_.gmHero.Id));
-		mDBFacade.menuNavigationController.setFocusedUiObject(_loc3_);
+		var _loc2_ = mHeroSlots[(_loc3_ - mCurrentStartIndex : Int)];
+		heroClicked(_loc2_, mDBFacade.dbAccountInfo.inventoryInfo.ownsItem(_loc2_.gmHero.Id));
+		mDBFacade.menuNavigationController.setFocusedUiObject(_loc2_);
 	}
 
 	function rotateRosterLeft() {
@@ -446,8 +440,7 @@ class HeroWithEquipPicker extends UIObject {
 		_loc2_ = (0 : UInt);
 		while (_loc2_ < (mHeroSlots.length:UInt)) {
 			mHeroSlots[(_loc2_ : Int)].clear();
-			if (_loc1_ < (_loc3_.length:UInt)
-				&& (!_loc3_[(_loc1_ : Int)].Hidden || mDBFacade.dbConfigManager.getConfigBoolean("want_hidden_heroes", false))) {
+			if (_loc1_ < (_loc3_.length:UInt)) {
 				mHeroSlots[(_loc2_ : Int)].gmHero = _loc3_[(_loc1_ : Int)];
 			} else {
 				mHeroSlots[(_loc2_ : Int)].enabled = false;
