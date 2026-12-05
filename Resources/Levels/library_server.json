@@ -3054,15 +3054,6 @@
     "type": "LENPC"
   },
   {
-    "assetClassName": "db_rdr_brute",
-    "assetPath": "Resources/Art3D/Enemy/Brute/db_emy_brute.swf",
-    "combatCollisions": [{"radius": 35, "type": "circle", "x": 0, "y": -22}],
-    "constant": "STATIONARY_BRUTE",
-    "navCollisions": [{"radius": 35, "type": "circle", "x": 0, "y": -22}],
-    "tileTheme": "CASTLE",
-    "type": "LENPC"
-  },
-  {
     "assetClassName": "db_rdr_knight",
     "assetPath": "Resources/Art3D/Enemy/Knight/db_emy_knight.swf",
     "combatCollisions": [{"radius": 35, "type": "circle", "x": 0, "y": -22}],
@@ -8445,13 +8436,7 @@
     "tileTheme": "PRISON",
     "type": "LETriggerable"
   },
-  {
-    "assetClassName": null,
-    "assetPath": "Resources/Audio/soundEffects.swf",
-    "constant": "CASTLE_SPIKES_SOUNDOBJ",
-    "tileTheme": "SHARED",
-    "type": "LETriggerable"
-  },
+  {"assetClassName": null, "assetPath": null, "constant": "CASTLE_SPIKES_SOUNDOBJ", "tileTheme": "SHARED", "type": "LETriggerable"},
   {
     "assetClassName": "db_grd_nordic_temple_0001",
     "assetPath": "Resources/Art2D/Environments/nordic/ground_nordic_temple/db_grd_nordic_temple_library.swf",
@@ -13117,6 +13102,22 @@
     "type": "LENPC"
   },
   {
+    "assetClassName": "db_fx_char_pyro_db_fireGround",
+    "assetPath": "Resources/Art2D/FX/db_fx_char_pyro_library.swf",
+    "constant": "PYRO_DBUSTER_INVIS_SPAWN",
+    "isAnimated": true,
+    "tileTheme": null,
+    "type": "LENPC"
+  },
+  {
+    "assetClassName": "db_fx_char_pyro_db_fireGround",
+    "assetPath": "Resources/Art2D/FX/db_fx_char_pyro_library.swf",
+    "constant": "PYRO_DBUSTER_INVIS_SPAWN_METEORS",
+    "isAnimated": true,
+    "tileTheme": null,
+    "type": "LENPC"
+  },
+  {
     "assetClassName": "db_rdr_specter",
     "assetPath": "Resources/Art3D/Enemy/Specter/db_emy_specter.swf",
     "combatCollisions": [{"radius": 35, "type": "circle", "x": 0, "y": -22}],
@@ -13507,30 +13508,6 @@
     "type": "LETriggerable"
   },
   {
-    "assetClassName": "db_fx_char_pyro_fireballAOE_fire",
-    "assetPath": "Resources/Art2D/FX/db_fx_char_pyro_library.swf",
-    "constant": "EXPLOSIVE_FLAME",
-    "isAnimated": true,
-    "tileTheme": null,
-    "type": "LETriggerable"
-  },
-  {
-    "assetClassName": "db_fx_char_pyro_db_fireGround",
-    "assetPath": "Resources/Art2D/FX/db_fx_char_pyro_library.swf",
-    "constant": "PYRO_DBUSTER_INVIS_SPAWN",
-    "isAnimated": true,
-    "tileTheme": null,
-    "type": "LETriggerable"
-  },
-  {
-    "assetClassName": "db_fx_char_pyro_db_fireGround",
-    "assetPath": "Resources/Art2D/FX/db_fx_char_pyro_library.swf",
-    "constant": "PYRO_DBUSTER_INVIS_SPAWN_METEORS",
-    "isAnimated": true,
-    "tileTheme": null,
-    "type": "LETriggerable"
-  },
-  {
     "assetClassName": null,
     "assetPath": "Resources/Art2D/FX/db_fx_library.swf",
     "constant": "CONSUMABLE_DEMOLITION_BOMB",
@@ -13548,6 +13525,14 @@
   },
   {"assetClassName": null, "assetPath": "Resources/Art2D/FX/db_fx_library.swf", "constant": "CONSUMABLE_VOLT_BOMB", "tileTheme": null, "type": "LETriggerable"},
   {"assetClassName": null, "assetPath": "Resources/Art2D/FX/db_fx_library.swf", "constant": "DEATH_BOMB", "tileTheme": null, "type": "LETriggerable"},
+  {
+    "assetClassName": "db_fx_char_pyro_fireballAOE_fire",
+    "assetPath": "Resources/Art2D/FX/db_fx_char_pyro_library.swf",
+    "constant": "EXPLOSIVE_FLAME",
+    "isAnimated": true,
+    "tileTheme": null,
+    "type": "LETriggerable"
+  },
   {
     "assetClassName": "db_fx_FireBomb",
     "assetPath": "Resources/Art2D/FX/db_fx_library.swf",
@@ -13946,6 +13931,69 @@
     "assetClassName": "db_doobers_treasure_chest_basic",
     "assetPath": "Resources/Art2D/Doobers/db_items_doobers.swf",
     "constant": "WOODEN_CHEST",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_candycane",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_CANDY_CANE",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_eggnog",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_EGGNOG",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_fruitcake",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_FRUITCAKE",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_gingerbread",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_GINGERBREAD",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_gingerbread_house",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_GINGERBREAD_HOUSE",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_hotcocoa",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_HOT_COCOA",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_hotcrossbuns",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_HOT_CROSS_BUNS",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_milk_cookies",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_MILK_AND_COOKIES",
+    "isAnimated": true,
+    "type": "LECollectable"
+  },
+  {
+    "assetClassName": "doober_xmas_yulelog",
+    "assetPath": "Resources/Art2D/Doobers/db_items_doobers_xmas.swf",
+    "constant": "XMAS_YULE_LOG",
     "isAnimated": true,
     "type": "LECollectable"
   },

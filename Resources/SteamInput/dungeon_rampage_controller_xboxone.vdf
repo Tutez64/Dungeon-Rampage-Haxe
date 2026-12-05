@@ -1,7 +1,7 @@
 "controller_mappings"
 {
 	"version"		"3"
-	"revision"		"86"
+	"revision"		"87"
 	"title"		"Gamepad"
 	"description"		"Full Controller and Steam Deck Support"
 	"creator"		"76561199106298983"
@@ -1301,6 +1301,7 @@
                         "bindings"
                         {
                             "binding"		"game_action InGameControls hold_in_place, Hold In Place, , "
+                            "binding"		"game_action InGameControls chat_scroll_up, Chat Scroll Up, , "
                         }
                     }
                 }
@@ -1317,6 +1318,7 @@
                         "bindings"
                         {
                             "binding"		"game_action InGameControls use_dungeon_buster, Dungeon Buster, , "
+                            "binding"		"game_action InGameControls chat_scroll_down, Chat Scroll Down, , "
                         }
                     }
                 }
@@ -1471,6 +1473,7 @@
                         "bindings"
                         {
                             "binding"        "game_action MenuControls menu_previous_category, Previous Category, , "
+                            "binding"        "game_action MenuControls menu_chat_scroll_up, Chat Scroll Up, , "
                         }
                     }
                 }
@@ -1487,6 +1490,7 @@
                         "bindings"
                         {
                             "binding"        "game_action MenuControls menu_next_category, Next Category, , "
+                            "binding"        "game_action MenuControls menu_chat_scroll_down, Chat Scroll Down, , "
                         }
                     }
                 }

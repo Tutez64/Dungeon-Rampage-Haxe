@@ -1,14 +1,14 @@
 {
-    "FullAggro": false,
     "tileLibrary": "Resources/Levels/castle/arena/db_tiles_ARENA_GAUNTLET.json",
     "tiles": [
-        {"type": "LEFloorTile", "tileId": "832.1334880576954", "y": 1800, "id": "1012.1334880817505", "x": 3600},
-        {"type": "LEFloorTile", "tileId": "294.1334878782452", "y": 3600, "id": "362.1334878907575", "x": 3600},
-        {"type": "LEFloorTile", "tileId": "454.1334879446281", "y": 2700, "id": "642.1334879850933", "x": 3600},
-        {"type": "LEFloorTile", "tileId": "70.1334872172452", "y": 900, "id": "76.1334872251798", "x": 3600},
-        {"type": "LEFloorTile", "tileId": "2.1334871912225", "y": 5400, "id": "77.1334872255261", "x": 3600},
-        {"type": "LEFloorTile", "tileId": "12.1334871984864", "y": 4500, "id": "78.1334872258877", "x": 3600}
+        {"id": "1012.1334880817505", "type": "LEFloorTile", "x": 3600, "y": 1800, "tileId": "832.1334880576954"},
+        {"id": "362.1334878907575", "type": "LEFloorTile", "x": 3600, "y": 3600, "tileId": "294.1334878782452"},
+        {"id": "642.1334879850933", "type": "LEFloorTile", "x": 3600, "y": 2700, "tileId": "454.1334879446281"},
+        {"id": "76.1334872251798", "type": "LEFloorTile", "x": 3600, "y": 900, "tileId": "70.1334872172452"},
+        {"id": "77.1334872255261", "type": "LEFloorTile", "x": 3600, "y": 5400, "tileId": "2.1334871912225"},
+        {"id": "78.1334872258877", "type": "LEFloorTile", "x": 3600, "y": 4500, "tileId": "12.1334871984864"}
     ],
     "version": "Version 2.9.0",
-    "fileType": "floor"
+    "fileType": "floor",
+    "FullAggro": false
 }

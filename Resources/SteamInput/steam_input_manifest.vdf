@@ -11,7 +11,7 @@
 		}
 	}
     "major_revision" "2"
-    "minor_revision" "5"
+    "minor_revision" "6"
     "major_revision_affects_xinput" "0"
     "major_revision_affects_mousekb" "1"
 	"actions"
@@ -41,6 +41,8 @@
 				"open_chat_keyboard"	"#Action_Open_Chat_Keyboard"
 				"toggle_chat_log"		"#Action_Toggle_Chat_Log"
 				"open_options_menu"		"#Action_Open_Options_Menu"
+				"chat_scroll_up"		"#Action_Chat_Scroll_Up"
+				"chat_scroll_down"		"#Action_Chat_Scroll_Down"
 			}
 		}
 		"MenuControls"
@@ -69,6 +71,8 @@
 				"menu_previous_category" "#Menu_PreviousCategory"
 				"menu_next_category" "#Menu_NextCategory"
 				"menu_options"	"#Menu_Options"
+				"menu_chat_scroll_up"	"#Action_Chat_Scroll_Up"
+				"menu_chat_scroll_down"	"#Action_Chat_Scroll_Down"
 			}
 		}
 	}
@@ -91,6 +95,8 @@
 			"Action_Open_Chat_Keyboard" "Open Chat Keyboard"
 			"Action_Toggle_Chat_Log"	"Toggle Chat Log"
 			"Action_Open_Options_Menu"	"Open Options Menu"
+			"Action_Chat_Scroll_Up"		"Chat Scroll Up"
+			"Action_Chat_Scroll_Down"	"Chat Scroll Down"
 			"Action_ToggleMenu_Move"    "Navigate Menu"
 			"Action_ReturnToGame"	    "Return To Game"
 			"Menu_Up"				    "Up"
