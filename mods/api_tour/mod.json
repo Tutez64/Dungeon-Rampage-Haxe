@@ -3,9 +3,9 @@
   "name": "API tour",
   "version": "1.0.0",
   "author": "DRH",
-  "api": "1.6",
+  "api": "1.7",
   "uses": ["extends"],
-  "drh": "19",
+  "drh": "20",
   "entry": "Main",
   "dependencies": {}
 }
