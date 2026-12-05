@@ -1,3 +1,2 @@
 # SWF libraries that need generated linkage classes on cpp.
-Resources/Art2D/Doobers/db_items_doobers.swf
-Resources/Art2D/Environments/*
+# One rule per line, as in preload.txt. None at the moment.
