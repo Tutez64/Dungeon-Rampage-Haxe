@@ -246,6 +246,8 @@ class FRESteamWorks extends EventDispatcher {
 	public function isSteamRunningOnSteamDeck():Bool {
 		#if air
 		return ASCompat.asBool(_ExtensionContext.call("AIRSteam_IsSteamRunningOnSteamDeck"));
+		#elseif (cpp && !air)
+		return Steam.isSteamRunningOnSteamDeck();
 		#else
 		return false;
 		#end
