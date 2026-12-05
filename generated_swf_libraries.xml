@@ -1,39 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
 	<library path="Resources/Art2D/cutscene/db_cutscene_intro_minotaur.swf" id="ax4_swf_resources_art2d_cutscene_db_cutscene_intro_minotaur_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/Doobers/db_items_doobers.swf" id="ax4_swf_resources_art2d_doobers_db_items_doobers_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/boss/db_prop_boss_dragon.swf" id="ax4_swf_resources_art2d_environments_boss_db_prop_boss_dragon_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/boss/db_prop_boss_golem.swf" id="ax4_swf_resources_art2d_environments_boss_db_prop_boss_golem_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/boss/db_prop_boss_library.swf" id="ax4_swf_resources_art2d_environments_boss_db_prop_boss_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/boss/db_props_boss_princess.swf" id="ax4_swf_resources_art2d_environments_boss_db_props_boss_princess_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/boss/db_props_intro_boss_minotaur.swf" id="ax4_swf_resources_art2d_environments_boss_db_props_intro_boss_minotaur_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/boss/db_props_intro_boss_treasure_chest_library.swf" id="ax4_swf_resources_art2d_environments_boss_db_props_intro_boss_treasure_chest_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/castle/ground_castle_arena/db_grd_castle_arena_library.swf" id="ax4_swf_resources_art2d_environments_castle_ground_castle_arena_db_grd_castle_arena_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/castle/ground_castle_catacomb/db_grd_castle_catacomb_library.swf" id="ax4_swf_resources_art2d_environments_castle_ground_castle_catacomb_db_grd_castle_catacomb_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/castle/ground_castle_prison/db_grd_castle_prison_library.swf" id="ax4_swf_resources_art2d_environments_castle_ground_castle_prison_db_grd_castle_prison_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/castle/prop_castle_arena/db_prop_castle_arena_library.swf" id="ax4_swf_resources_art2d_environments_castle_prop_castle_arena_db_prop_castle_arena_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/castle/prop_castle_catacomb/db_prop_castle_catacomb_library.swf" id="ax4_swf_resources_art2d_environments_castle_prop_castle_catacomb_db_prop_castle_catacomb_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/castle/prop_castle_prison/db_prop_castle_prison_library.swf" id="ax4_swf_resources_art2d_environments_castle_prop_castle_prison_db_prop_castle_prison_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/jurassic/ground_jurassic_aztec/db_grd_jurassic_aztec_library.swf" id="ax4_swf_resources_art2d_environments_jurassic_ground_jurassic_aztec_db_grd_jurassic_aztec_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/jurassic/ground_jurassic_dino/db_grd_jurassic_dino_library.swf" id="ax4_swf_resources_art2d_environments_jurassic_ground_jurassic_dino_db_grd_jurassic_dino_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/jurassic/ground_jurassic_tribal/db_grd_jurassic_tribal_library.swf" id="ax4_swf_resources_art2d_environments_jurassic_ground_jurassic_tribal_db_grd_jurassic_tribal_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/jurassic/prop_jurassic_aztec/db_prop_jurassic_aztec_library.swf" id="ax4_swf_resources_art2d_environments_jurassic_prop_jurassic_aztec_db_prop_jurassic_aztec_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/jurassic/prop_jurassic_dino/db_prop_jurassic_dino_library.swf" id="ax4_swf_resources_art2d_environments_jurassic_prop_jurassic_dino_db_prop_jurassic_dino_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/jurassic/prop_jurassic_tribal/db_prop_jurassic_tribal_library.swf" id="ax4_swf_resources_art2d_environments_jurassic_prop_jurassic_tribal_db_prop_jurassic_tribal_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/nordic/ground_nordic_caves/db_grd_nordic_caves_library.swf" id="ax4_swf_resources_art2d_environments_nordic_ground_nordic_caves_db_grd_nordic_caves_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/nordic/ground_nordic_temple/db_grd_nordic_temple_library.swf" id="ax4_swf_resources_art2d_environments_nordic_ground_nordic_temple_db_grd_nordic_temple_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/nordic/ground_nordic_village/db_grd_nordic_village_library.swf" id="ax4_swf_resources_art2d_environments_nordic_ground_nordic_village_db_grd_nordic_village_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/nordic/prop_nordic_caves/db_prop_nordic_caves_library.swf" id="ax4_swf_resources_art2d_environments_nordic_prop_nordic_caves_db_prop_nordic_caves_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/nordic/prop_nordic_temple/db_prop_nordic_temple_library.swf" id="ax4_swf_resources_art2d_environments_nordic_prop_nordic_temple_db_prop_nordic_temple_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/nordic/prop_nordic_village/db_prop_nordic_village_library.swf" id="ax4_swf_resources_art2d_environments_nordic_prop_nordic_village_db_prop_nordic_village_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/Environments/shared/props/db_prop_shared_library.swf" id="ax4_swf_resources_art2d_environments_shared_props_db_prop_shared_library_swf" preload="false" generate="true" />
-	<library path="Resources/Art2D/FX/db_fx_char_dragonknight_library.swf" id="ax4_swf_resources_art2d_fx_db_fx_char_dragonknight_library_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/FX/db_fx_char_library.swf" id="ax4_swf_resources_art2d_fx_db_fx_char_library_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/FX/db_fx_char_pyro_library.swf" id="ax4_swf_resources_art2d_fx_db_fx_char_pyro_library_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/FX/db_fx_consumable.swf" id="ax4_swf_resources_art2d_fx_db_fx_consumable_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/FX/db_fx_library.swf" id="ax4_swf_resources_art2d_fx_db_fx_library_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/FX/death/db_anm_brute_death_fx.swf" id="ax4_swf_resources_art2d_fx_death_db_anm_brute_death_fx_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/FX/death/db_anm_knight_death_fx.swf" id="ax4_swf_resources_art2d_fx_death_db_anm_knight_death_fx_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_berserker.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_berserker_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_berserker_braveheart.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_berserker_braveheart_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_berserker_leader.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_berserker_leader_swf" preload="false" generate="false" />
@@ -52,6 +19,7 @@
 	<library path="Resources/Art2D/Icons/Avatars/db_icon_death.swf" id="ax4_swf_resources_art2d_icons_avatars_db_icon_death_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_icons_pet_avatars.swf" id="ax4_swf_resources_art2d_icons_avatars_db_icons_pet_avatars_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Buff/db_icons_buff.swf" id="ax4_swf_resources_art2d_icons_buff_db_icons_buff_swf" preload="false" generate="false" />
+	<library path="Resources/Art2D/Icons/Buff/db_icons_buff_xmas.swf" id="ax4_swf_resources_art2d_icons_buff_db_icons_buff_xmas_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Charge/db_icons_charge.swf" id="ax4_swf_resources_art2d_icons_charge_db_icons_charge_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Items/db_icons_items.swf" id="ax4_swf_resources_art2d_icons_items_db_icons_items_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Modifier/db_icons_modifier.swf" id="ax4_swf_resources_art2d_icons_modifier_db_icons_modifier_swf" preload="false" generate="false" />
@@ -78,16 +46,18 @@
 	<library path="Resources/Art2D/Icons/Weapons/db_icons_weapon_swords.swf" id="ax4_swf_resources_art2d_icons_weapons_db_icons_weapon_swords_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Weapons/db_icons_weapon_throwingweapons.swf" id="ax4_swf_resources_art2d_icons_weapons_db_icons_weapon_throwingweapons_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Weapons/db_icons_weapon_traps.swf" id="ax4_swf_resources_art2d_icons_weapons_db_icons_weapon_traps_swf" preload="false" generate="false" />
-	<library path="Resources/Art2D/projectiles/db_projectiles_library.swf" id="ax4_swf_resources_art2d_projectiles_db_projectiles_library_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_chest_reveal.swf" id="ax4_swf_resources_art2d_ui_db_ui_chest_reveal_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_cursors.swf" id="ax4_swf_resources_art2d_ui_db_ui_cursors_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_daily_reward.swf" id="ax4_swf_resources_art2d_ui_db_ui_daily_reward_swf" preload="false" generate="false" />
+	<library path="Resources/Art2D/UI/db_UI_doobers.swf" id="ax4_swf_resources_art2d_ui_db_ui_doobers_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_game_loading_screen.swf" id="ax4_swf_resources_art2d_ui_db_ui_game_loading_screen_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_HUD.swf" id="ax4_swf_resources_art2d_ui_db_ui_hud_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_leaderboard.swf" id="ax4_swf_resources_art2d_ui_db_ui_leaderboard_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_loading_screen.swf" id="ax4_swf_resources_art2d_ui_db_ui_loading_screen_swf" preload="false" generate="false" />
+	<library path="Resources/Art2D/UI/db_UI_main_menu.swf" id="ax4_swf_resources_art2d_ui_db_ui_main_menu_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_map.swf" id="ax4_swf_resources_art2d_ui_db_ui_map_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_nametag.swf" id="ax4_swf_resources_art2d_ui_db_ui_nametag_swf" preload="false" generate="false" />
+	<library path="Resources/Art2D/UI/db_UI_revive_prompt.swf" id="ax4_swf_resources_art2d_ui_db_ui_revive_prompt_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_score_report.swf" id="ax4_swf_resources_art2d_ui_db_ui_score_report_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_screens.swf" id="ax4_swf_resources_art2d_ui_db_ui_screens_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/UI/db_UI_settings.swf" id="ax4_swf_resources_art2d_ui_db_ui_settings_swf" preload="false" generate="false" />
