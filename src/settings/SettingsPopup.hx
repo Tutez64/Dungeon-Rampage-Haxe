@@ -56,6 +56,9 @@ class SettingsPopup extends DBUIPopup {
 
 	override function setupUI(swfAsset:SwfAsset, titleText:String, content:ASAny, allowClose:Bool, closeCallback:ASFunction) {
 		super.setupUI(swfAsset, titleText, content, allowClose, closeCallback);
+		#if cpp
+		modding.ModSettings.popupArt(mPopup, swfAsset);
+		#end
 		centerPopup();
 		mDBFacade.displayTimingSettings.refreshMonitors();
 		mTabs = new SettingsCategoryTabs(mDBFacade, mPopup, onCategorySelected);
