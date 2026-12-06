@@ -23,11 +23,12 @@ import settings.view.rows.SettingRow;
  *
  * A setting added here is a definition of the game's catalog like the game's own: its row, its place in
  * the menu's reset, and for a key the game's rule that it is one action's. What differs is done here:
- * a tab of its own (`CATEGORY`), a header over each group, a button's own caption, and values that stay
- * out of the game's `settings.json`, since whoever added them keeps them.
+ * a tab of its own (`CATEGORY`, laid out by `ModsTab`: search, a folding header per mod, favorites), a
+ * header over each group of keys in CONTROLS, a button's own caption, and values that stay out of the game's
+ * `settings.json`, since whoever added them keeps them.
  *
- * `modding.Hooks` has the game call this at four points: the settings file being written, a list of rows
- * shown, a row made, and the popup's art set up.
+ * `modding.Hooks` has the game call this at five points: the settings file being written, a list of rows
+ * shown, a list's rows about to be destroyed, a row made, and the popup's art set up.
  */
 @:access(modding.Host)
 @:access(facade.Locale)
@@ -191,20 +192,46 @@ class ModSettings {
 		return new CaptionedActionRow(facade, swfAsset, definition, model, index, setting.caption);
 	}
 
-	/** The game has built a tab's rows: each group gets its header, and a label too long is brought to fit. */
+	/**
+	 * The game has built a tab's rows. The MODS tab is laid out by `ModsTab` (search, a folding header per
+	 * mod, favorites); in another tab, CONTROLS with the mods' keys, each group gets its header. A label too
+	 * long is brought to fit.
+	 */
 	public static function listShown(list:SettingsList):Void {
+		for (header in headers)
+			if (header.parent != null)
+				header.parent.removeChild(header);
+		headers = [];
 		try {
-			dress(list);
+			if (isModsTab(list))
+				ModsTab.lay(list);
+			else
+				dress(list);
 		} catch (e:Dynamic) {
 			warn("the settings rows keep no header: " + Host.errorText(e));
 		}
 	}
 
+	/** The game is about to destroy a tab's rows: `ModsTab` gives back the ones it left off the list. */
+	public static function listClearing(list:SettingsList):Void {
+		try {
+			ModsTab.clearing(list);
+		} catch (e:Dynamic) {
+			warn("the MODS tab's rows were not all given back: " + Host.errorText(e));
+		}
+	}
+
+	static function isModsTab(list:SettingsList):Bool {
+		var rows = list.mRows;
+		if (rows == null || rows.length == 0 || list.mScrollPane == null)
+			return false;
+		for (row in rows)
+			if (row.definition == null || row.definition.category != CATEGORY)
+				return false;
+		return true;
+	}
+
 	static function dress(list:SettingsList):Void {
-		for (header in headers)
-			if (header.parent != null)
-				header.parent.removeChild(header);
-		headers = [];
 		var rows = list.mRows;
 		if (rows == null || rows.length == 0 || list.mScrollPane == null || added.length == 0)
 			return;

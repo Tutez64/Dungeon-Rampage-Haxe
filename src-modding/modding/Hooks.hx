@@ -15,8 +15,9 @@ import haxe.macro.Type;
  * - Every generated network component (`generatedCode.*NetworkComponent`) gets a table of the fields
  *   its `recvById` dispatches, by id, as its `recv_` methods name them, so mods see a field's name and
  *   not only its number.
- * - The game's settings call `modding.ModSettings` at four points, which is what lets mods have
- *   settings there: its file being written, a tab's rows shown, a row made, the popup's art set up. A
+ * - The game's settings call `modding.ModSettings` at five points, which is what lets mods have
+ *   settings there: its file being written, a tab's rows shown, a tab's rows about to be destroyed, a row
+ *   made, the popup's art set up. A
  *   method that is no longer where it is expected fails the build, so a game update cannot drop one
  *   silently.
  * - `DBFacade.startInitialLoading`, which makes the loading screen's clip, ends by handing it to
@@ -47,8 +48,9 @@ class Hooks {
 				// write(blob)
 				patch("write", 1, function(f, body) return [macro modding.ModSettings.written($i{f.args[0].name})].concat(body));
 			case "settings.view.SettingsList":
-				// showCategory(category), createRow(definition, index)
+				// showCategory(category), destroyRows(), createRow(definition, index)
 				var fields = patch("showCategory", 1, function(f, body) return body.concat([macro modding.ModSettings.listShown(this)]));
+				patch("destroyRows", 0, function(f, body) return [macro modding.ModSettings.listClearing(this)].concat(body), fields);
 				patch("createRow", 2, function(f, body) return [
 					macro {
 						var made = modding.ModSettings.row(mDBFacade, mSwfAsset, $i{f.args[0].name}, mModel, $i{f.args[1].name});
