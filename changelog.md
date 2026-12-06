@@ -8,7 +8,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 
 ### Improved
 
-- Mods: the MODS tab of the settings has a search line, which matches a mod's name or an option's label, and a header per mod that folds its options and marks it as a favorite. Favorites come first, the other mods by name, and the mods left open and the favorites are kept from one session to the next. Thanks to MasterAlexS for the idea of the search, and to RB7 for that of the favorites.
+- Mods: the MODS tab of the settings has a search line, which matches a mod's name or an option's label, and a header per mod that folds its options and marks it as a favorite; a button opens or folds them all. Favorites come first, the other mods by name, and the mods left open and the favorites are kept from one session to the next. Thanks to MasterAlexS for the idea of the search, and to RB7 for that of the favorites.
 
 ### Internal
 

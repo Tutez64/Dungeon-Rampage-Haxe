@@ -272,7 +272,7 @@ Each answers its current value, from `init` on, and calls its change handlers wh
 - A key is bound once: assigning one takes it from any other action, the game's or a mod's, compared by the key alone (R and Shift+R are the same key). An action whose key another already holds when its mod loads, the game's first, then the mods' in load order, starts unassigned, and has it at a later start once it is free.
 - The keys that can be bound are the game's (`KeyBindings.isBindable`).
 
-**Where.** Keys go at the end of CONTROLS, grouped by mod under a header with its name. Options go in the MODS tab, which the menu has while a mod has one: a search line on top, matching a mod's name or an option's label, then a header per mod, folded until the player opens it, favorites first, then by name. The open mods and the favorites are kept by mod name in `mods/settings-menu.json`; a search ends with its tab. A mod does not choose.
+**Where.** Keys go at the end of CONTROLS, grouped by mod under a header with its name. Options go in the MODS tab, which the menu has while a mod has one: a search line on top, matching a mod's name or an option's label, then a header per mod, folded until the player opens it, favorites first, then by name; a button at the end of the search line opens every mod, or folds them all. The open mods and the favorites are kept by mod name in `mods/settings-menu.json`; a search ends with its tab. A mod does not choose.
 
 **Kept** in `data/<id>/settings.json`, read and written by `api`. Ids are the mod's own: two mods may use the same. An entry the mod no longer declares is ignored. The menu's reset puts a mod's options and keys back to their declared defaults. A failed mod's entries leave the menu.
 
