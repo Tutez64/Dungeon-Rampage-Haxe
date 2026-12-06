@@ -743,7 +743,7 @@ function Invoke-Import {
     if (-not (Test-Ref "refs/heads/edits/latest")) { Die "no edits/latest" }
     $current = (git branch --show-current).Trim()
     if ($current -ne "master") { Invoke-Git checkout master }
-    $source = (git rev-parse --abbrev-ref edits/latest).Trim()
+    $source = "edits/" + (Get-PairSuffixFromStamp "edits/latest")
     # checkout adds and updates, but keeps what edits/latest no longer has (a class the game dropped)
     # forced: the pair's files are replaced by edits/latest's whatever their changes
     Invoke-Git rm -r -q -f --ignore-unmatch -- @PairPaths

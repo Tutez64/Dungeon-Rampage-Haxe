@@ -803,7 +803,7 @@ cmd_import() {
   local current source
   current="$(git branch --show-current)"
   [[ "$current" == master ]] || git checkout master
-  source="$(git rev-parse --abbrev-ref edits/latest)"
+  source="edits/$(pair_suffix_from_stamp edits/latest)"
   # checkout adds and updates, but keeps what edits/latest no longer has (a class the game dropped)
   # forced: the pair's files are replaced by edits/latest's whatever their changes
   git rm -r -q -f --ignore-unmatch -- "${PAIR_PATHS[@]}"
