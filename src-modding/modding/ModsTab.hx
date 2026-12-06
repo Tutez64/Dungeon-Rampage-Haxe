@@ -26,7 +26,8 @@ import settings.view.rows.SettingRow;
  * The rows left off are given back to the game when it destroys the list's rows.
  *
  * On a header, select (or a click) opens or folds the mod and right (or a click on the star) makes it a
- * favorite, as right changes the value of the other rows.
+ * favorite, as right changes the value of the other rows. On the search line, right (or a click on the
+ * button at its end) opens every mod, or folds them all.
  */
 @:access(modding.Host)
 @:access(modding.ModSettings)
@@ -78,6 +79,7 @@ class ModsTab {
 			arrange(null);
 		};
 		search.setText(query);
+		search.allToggled = toggleAll;
 		for (group in groups) {
 			group.header = new HeaderRow(facade, swf, group.name, false);
 			group.header.build();
@@ -157,6 +159,7 @@ class ModsTab {
 		}
 		if (shown.length == 1 && words.length > 0)
 			shown.push(notice);
+		search.setAll(groups.length > 0 && allOpen(), words.length == 0 && groups.length > 0);
 
 		// What is not shown leaves the list; what is shown takes its place, row after row.
 		var every:Array<SettingRow> = [search, notice];
@@ -217,6 +220,27 @@ class ModsTab {
 			open.set(group.name, true);
 		save();
 		arrange(header);
+	}
+
+	static function allOpen():Bool {
+		for (group in groups)
+			if (!open.exists(group.name))
+				return false;
+		return true;
+	}
+
+	/** Opens every mod, or folds them all when they all are open. */
+	static function toggleAll():Void {
+		if (query.length > 0 || groups.length == 0)
+			return;
+		var opening = !allOpen();
+		for (group in groups)
+			if (opening)
+				open.set(group.name, true);
+			else
+				open.remove(group.name);
+		save();
+		arrange(search);
 	}
 
 	static function star(group:ModGroup):Void {
@@ -535,7 +559,12 @@ private class HeaderRow extends PlainRow {
 private class SearchRow extends PlainRow {
 	static inline final BOX_X = 250.0;
 
-	static inline final BOX_RIGHT = 760.0;
+	static inline final BOX_RIGHT = 690.0;
+
+	/** The button that opens or folds every mod: in the column of the headers' stars. */
+	static inline final ALL_X = 730.0;
+
+	static inline final GOLD = 0xFFC400;
 
 	static inline final HINT = "MOD OR OPTION NAME";
 
@@ -548,6 +577,14 @@ private class SearchRow extends PlainRow {
 	var box:Sprite;
 
 	public var changed:Null<String->Void>;
+
+	var allShape:Sprite;
+
+	var allIsOpen:Bool = false;
+
+	var allEnabled:Bool = true;
+
+	public var allToggled:Null<Void->Void>;
 
 	public function new(facade:DBFacade, swfAsset:SwfAsset, list:SettingsList) {
 		super(facade, swfAsset);
@@ -590,6 +627,60 @@ private class SearchRow extends PlainRow {
 		field.addEventListener(MouseEvent.CLICK, swallow);
 		field.addEventListener(FocusEvent.FOCUS_IN, onFocusIn);
 		field.addEventListener(FocusEvent.FOCUS_OUT, onFocusOut);
+		allShape = new Sprite();
+		allShape.buttonMode = true;
+		allShape.x = ALL_X;
+		allShape.y = middle;
+		allShape.addEventListener(MouseEvent.CLICK, onAllClicked);
+		mRoot.addChild(allShape);
+		drawAll();
+	}
+
+	/** Shows whether every mod is open, and whether the button can be used (not while searching). */
+	public function setAll(isOpen:Bool, enabled:Bool):Void {
+		allIsOpen = isOpen;
+		allEnabled = enabled;
+		drawAll();
+	}
+
+	/** Two of the headers' arrows, one over the other: down when every mod is open, right otherwise. */
+	function drawAll():Void {
+		if (allShape == null)
+			return;
+		var g = allShape.graphics;
+		g.clear();
+		// A wider hit area than the arrows themselves.
+		g.beginFill(0, 0);
+		g.drawRect(-30, PlainRow.TOP - middle, 60, rowHeight - PlainRow.TOP);
+		g.endFill();
+		// Apart enough that the highlight's glow does not join them.
+		for (dy in [-11.0, 11.0]) {
+			g.beginFill(GOLD);
+			if (allIsOpen) {
+				g.moveTo(-9, dy - 5);
+				g.lineTo(9, dy - 5);
+				g.lineTo(0, dy + 6);
+			} else {
+				g.moveTo(-5, dy - 7);
+				g.lineTo(6, dy);
+				g.lineTo(-5, dy + 7);
+			}
+			g.endFill();
+		}
+		allShape.alpha = allEnabled ? 1 : 0.35;
+		allShape.buttonMode = allEnabled;
+	}
+
+	function onAllClicked(event:MouseEvent):Void {
+		event.stopPropagation();
+		if (allEnabled && allToggled != null)
+			allToggled();
+	}
+
+	/** Right, as on the headers: open or fold every mod. */
+	override public function nudgeUp() {
+		if (allEnabled && allToggled != null)
+			allToggled();
 	}
 
 	/** While the box has the keyboard, the game's own keys (the settings' shortcut among them) do not see it. */
@@ -649,6 +740,10 @@ private class SearchRow extends PlainRow {
 			if (mDBFacade != null && mDBFacade.stageRef != null && mDBFacade.stageRef.focus == field)
 				mDBFacade.stageRef.focus = null;
 		}
+		if (allShape != null)
+			allShape.removeEventListener(MouseEvent.CLICK, onAllClicked);
+		allShape = null;
+		allToggled = null;
 		field = null;
 		hint = null;
 		box = null;
