@@ -61,6 +61,9 @@ class LocalSettingsFile {
 	}
 
 	public function write(blob:ASObject) {
+		#if cpp
+		modding.ModSettings.written(blob);
+		#end
 		var _loc2_ = new FileStream();
 		{
 			try {

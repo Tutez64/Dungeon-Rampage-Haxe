@@ -108,6 +108,9 @@ class SettingsList {
 		mContentHeight = _loc5_;
 		linkRowNavigation();
 		updateScrollRange();
+		#if cpp
+		modding.ModSettings.listShown(this);
+		#end
 	}
 
 	public function scrollRowIntoView(row:SettingRow) {
@@ -267,6 +270,12 @@ class SettingsList {
 	}
 
 	function createRow(definition:SettingDefinition, index:Int):SettingRow {
+		#if cpp
+		var made = modding.ModSettings.row(mDBFacade, mSwfAsset, definition, mModel, index);
+		if (made != null) {
+			return made;
+		}
+		#end
 		if (definition.isAction) {
 			return new ActionSettingRow(mDBFacade, mSwfAsset, definition, mModel, index);
 		}
@@ -283,6 +292,9 @@ class SettingsList {
 	}
 
 	function destroyRows() {
+		#if cpp
+		modding.ModSettings.listClearing(this);
+		#end
 		var _loc1_:SettingRow;
 		final __ax4_iter_426 = mRows;
 		if (checkNullIteratee(__ax4_iter_426))
