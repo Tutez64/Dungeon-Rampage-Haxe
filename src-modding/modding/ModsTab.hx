@@ -295,8 +295,26 @@ private class PlainRow extends SettingRow {
 
 	public static inline final HEIGHT = 72.0;
 
-	public function new(facade:DBFacade, swfAsset:SwfAsset) {
+	/** Where the art's bands start: what is drawn is centered under it. */
+	static inline final TOP = 6.0;
+
+	var rowHeight:Float;
+
+	public function new(facade:DBFacade, swfAsset:SwfAsset, rowHeight:Float = HEIGHT) {
 		super(facade, swfAsset, LINKAGE, null, null, 0);
+		this.rowHeight = rowHeight;
+	}
+
+	/** The middle of the band, for what is drawn on it. */
+	var middle(get, never):Float;
+
+	function get_middle():Float {
+		return (TOP + rowHeight) / 2;
+	}
+
+	/** Its own height, what its name's field or a hit area may pass. */
+	override public function get_height():Float {
+		return rowHeight;
 	}
 
 	override public function build() {
@@ -313,7 +331,7 @@ private class PlainRow extends SettingRow {
 				continue;
 			var full = band.height / band.scaleY;
 			var top = band.getBounds(mRoot).top;
-			band.scaleY = (HEIGHT - top) / full;
+			band.scaleY = (rowHeight - top) / full;
 			band.y += top - band.getBounds(mRoot).top;
 		}
 		mRoot.buttonMode = isActivatable;
@@ -345,7 +363,10 @@ private class PlainRow extends SettingRow {
 	}
 }
 
-/** A mod's header: the fold arrow, its name, its favorite star. Or, `notice`, a line that only says something. */
+/**
+ * A mod's header: the fold arrow, its name, its favorite star. Or, `notice`, a line that only says something.
+ * As tall as one line of its name.
+ */
 @:access(modding.ModSettings)
 @:access(settings.view.rows.SettingRow)
 private class HeaderRow extends PlainRow {
@@ -356,6 +377,8 @@ private class HeaderRow extends PlainRow {
 	static inline final NAME_X = 58.0;
 
 	static inline final STAR_X = 730.0;
+
+	static inline final HEADER_HEIGHT = 56.0;
 
 	var title:String;
 
@@ -374,34 +397,59 @@ private class HeaderRow extends PlainRow {
 	public var starred:Null<Void->Void>;
 
 	public function new(facade:DBFacade, swfAsset:SwfAsset, title:String, notice:Bool) {
-		super(facade, swfAsset);
+		super(facade, swfAsset, HEADER_HEIGHT);
 		this.title = title;
 		this.notice = notice;
 	}
 
 	override function bindControls() {
 		if (mNameLabel != null) {
+			// One line: a name too long is made smaller, then cut, ending in "...".
+			mNameLabel.wordWrap = false;
+			mNameLabel.multiline = false;
 			mNameLabel.text = title.toUpperCase();
 			mNameLabel.textColor = notice ? 0xBBBBBB : GOLD;
 			mNameLabel.x = notice ? ARROW_X : NAME_X;
 			mNameLabel.width = STAR_X - 40 - mNameLabel.x;
-			mNameLabel.y = (PlainRow.HEIGHT - mNameLabel.height) / 2 + 2;
-			ModSettings.fit(mNameLabel);
+			shorten(mNameLabel);
+			mNameLabel.height = mNameLabel.textHeight + 4;
+			mNameLabel.y = middle - mNameLabel.height / 2 + 1;
 		}
 		if (notice)
 			return;
 		arrow = new Sprite();
 		arrow.mouseEnabled = false;
 		arrow.x = ARROW_X;
-		arrow.y = PlainRow.HEIGHT / 2 + 3;
+		arrow.y = middle;
 		mRoot.addChild(arrow);
 		starShape = new Sprite();
 		starShape.buttonMode = true;
 		starShape.x = STAR_X;
-		starShape.y = PlainRow.HEIGHT / 2 + 3;
+		starShape.y = middle;
 		starShape.addEventListener(MouseEvent.CLICK, onStarClicked);
 		mRoot.addChild(starShape);
 		draw();
+	}
+
+	/**
+	 * A name wider than its field: its letters are made smaller, down to `ModSettings.SMALLEST`, then its end
+	 * gives way to "...". Smaller letters, not a scaled field, so that it starts where the other names do.
+	 */
+	static function shorten(label:TextField):Void {
+		var room = label.width - 4;
+		if (label.length == 0 || label.textWidth <= room)
+			return;
+		var format = label.getTextFormat(0, 1);
+		var size:Float = format.size;
+		format.size = Std.int(Math.max(size * ModSettings.SMALLEST, Math.floor(size * room / label.textWidth)));
+		label.defaultTextFormat = format;
+		label.setTextFormat(format, 0, label.length);
+		var text = label.text;
+		var length = text.length;
+		while (length > 1 && label.textWidth > room) {
+			length--;
+			label.text = StringTools.rtrim(text.substr(0, length)) + "...";
+		}
 	}
 
 	/** Shows whether it is open and a favorite. */
@@ -431,7 +479,7 @@ private class HeaderRow extends PlainRow {
 		s.clear();
 		// A wider hit area than the star itself.
 		s.beginFill(0, 0);
-		s.drawRect(-30, -30, 60, 60);
+		s.drawRect(-30, PlainRow.TOP - middle, 60, rowHeight - PlainRow.TOP);
 		s.endFill();
 		s.lineStyle(3, GOLD, 1);
 		if (isFavorite)
