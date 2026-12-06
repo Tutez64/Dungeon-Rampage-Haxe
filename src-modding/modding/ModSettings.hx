@@ -27,7 +27,7 @@ import settings.view.rows.SettingRow;
  * header over each group of keys in CONTROLS, a button's own caption, and values that stay out of the game's
  * `settings.json`, since whoever added them keeps them.
  *
- * `modding.Hooks` has the game call this at five points: the settings file being written, a list of rows
+ * The game calls this at five points: the settings file being written, a list of rows
  * shown, a list's rows about to be destroyed, a row made, and the popup's art set up.
  */
 @:access(modding.Host)
