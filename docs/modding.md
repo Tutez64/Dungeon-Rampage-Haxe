@@ -272,11 +272,11 @@ Each answers its current value, from `init` on, and calls its change handlers wh
 - A key is bound once: assigning one takes it from any other action, the game's or a mod's, compared by the key alone (R and Shift+R are the same key). An action whose key another already holds when its mod loads, the game's first, then the mods' in load order, starts unassigned, and has it at a later start once it is free.
 - The keys that can be bound are the game's (`KeyBindings.isBindable`).
 
-**Where.** Keys go at the end of CONTROLS, options in the MODS tab, which the menu has while a mod has one, both grouped by mod under a header with its name. A mod does not choose.
+**Where.** Keys go at the end of CONTROLS, grouped by mod under a header with its name. Options go in the MODS tab, which the menu has while a mod has one: a search line on top, matching a mod's name or an option's label, then a header per mod, folded until the player opens it, favorites first, then by name. The open mods and the favorites are kept by mod name in `mods/settings-menu.json`; a search ends with its tab. A mod does not choose.
 
 **Kept** in `data/<id>/settings.json`, read and written by `api`. Ids are the mod's own: two mods may use the same. An entry the mod no longer declares is ignored. The menu's reset puts a mod's options and keys back to their declared defaults. A failed mod's entries leave the menu.
 
-The host opens the game's settings to the `api` (`modding.ModSettings`, not for mods): a definition added there joins the game's catalog, so its row, the menu's reset and the rule that a key is one action's are the game's own. The host does what the game has nothing for: the MODS tab, a seventh laid out with the game's six from a second copy of the popup's art; the headers; a button's row; and values kept out of the game's `settings.json`. `modding.Hooks` has the game call it at four points, with no edit of `src/`: its settings file written, a tab's rows shown, a row made, the popup's art set up. A game method that is no longer where the macro expects it fails the build.
+The host opens the game's settings to the `api` (`modding.ModSettings`, not for mods): a definition added there joins the game's catalog, so its row, the menu's reset and the rule that a key is one action's are the game's own. The host does what the game has nothing for: the MODS tab, a seventh laid out with the game's six from a second copy of the popup's art, and its search, folding and favorites (`modding.ModsTab`); the headers; a button's row; and values kept out of the game's `settings.json`. `modding.Hooks` has the game call it at five points, with no edit of `src/`: its settings file written, a tab's rows shown, a tab's rows about to be destroyed, a row made, the popup's art set up. A game method that is no longer where the macro expects it fails the build.
 
 Before V18 the game has none of this: `api` then puts the definitions in the catalog itself, options in ADVANCED, draws the headers, and shows no button. Modifiers the player sets come later and change nothing a mod declares.
 
@@ -293,6 +293,7 @@ Mods live outside `Dungeon Rampage Haxe/current/`, so they survive updates and r
   mods/
     enabled.json      # launcher-owned: enabled ids, the user's load order
     last-run.json     # game-owned: last session outcome per mod
+    settings-menu.json # game-owned: the MODS tab's open mods and favorites
     data/
       some_mod/       # what the mod writes (ctx.data), kept through updates and uninstall
     some_mod/         # folder name = id
