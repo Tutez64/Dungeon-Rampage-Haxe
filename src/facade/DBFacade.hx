@@ -545,6 +545,9 @@ class DBFacade extends Facade {
 		mFPSReadout = new FPSReadout(this);
 		addRootDisplayObject(mInitialLoadingClip);
 		mEventComponent.addListener("enterFrame", this.stagetwo_init);
+		#if cpp
+		modding.LoadingCredits.show(mInitialLoadingClip);
+		#end
 	}
 
 	function toggleFullscreen(event:KeyboardEvent) {
