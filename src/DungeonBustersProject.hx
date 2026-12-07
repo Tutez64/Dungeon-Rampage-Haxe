@@ -67,7 +67,8 @@ class DungeonBustersProject extends GameEntry {
 				_loc4_ = true;
 			}
 		} else if (Std.isOfType(param1.error, ErrorEvent)) {
-			_loc2_ = cast(param1.error, ErrorEvent).text;
+			// The whole event, its class and type with its text: the text alone can be empty
+			_loc2_ = Std.string(param1.error);
 		} else {
 			#if cpp
 			// A Haxe exception (hxcpp's Null Object Reference, Invalid field access, a thrown
