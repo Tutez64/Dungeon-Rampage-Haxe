@@ -44,6 +44,10 @@
 	<!-- A null dereference throws, and the game's uncaughtError listener keeps it running like AIR,
 	     instead of crashing. Covers mod code too. About 7-8% more CPU in a dungeon. -->
 	<haxedef name="HXCPP_CHECK_POINTER" />
+	<!-- Each throw keeps its native stack, which that listener writes to the log as
+	     "Called from <module>.0x<address>": tools/debug/symbolize.py names the functions
+	     with the release's symbols. Costs a throw a few microseconds, nothing else. -->
+	<haxedef name="HXCPP_NATIVE_EXCEPTION_STACK" if="cpp" />
 	<haxedef name="HXCPP_GC_BIG_BLOCKS" />
 	<haxedef name="HXCPP_GC_GENERATIONAL" />
 	<haxedef name="HXCPP_GC_SUMMARY" />
