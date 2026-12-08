@@ -5,6 +5,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 ### Fixed
 
 - Mods: a mod that reads or writes a static property of the game or of OpenFL, such as `openfl.Lib.current` or `flash.Lib.current`, is compiled. That module was refused and left interpreted, where a mod extending `mods.api.Mod` then failed with `Unknown identifier: Hub`, a name it never wrote (hxScript #81).
+- Mods: the game no longer closes at loading with a mod that reads an array of objects a function returned, such as Benchmark's compact panel. libhxcpp now reads such an array's elements in place, and the array was not built as one; hxScript converts it first (hxScript #82 and #83).
 
 ### Improved
 
