@@ -5,6 +5,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 ### Fixed
 
 - Mods: a mod that reads or writes a static property of the game or of OpenFL, such as `openfl.Lib.current` or `flash.Lib.current`, is compiled. That module was refused and left interpreted, where a mod extending `mods.api.Mod` then failed with `Unknown identifier: Hub`, a name it never wrote (hxScript #81).
+- Mods: a mod no longer closes the game when one of its methods passes a text to another of its methods for an optional argument. Chest Hunter did when a run stopped on a wanted weapon (hxScript #84).
 
 ### Improved
 
@@ -16,4 +17,4 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 - Conversion: `refresh import` names its commit after the pair, `Refresh src from edits/<pair>`, where it wrote `edits/latest`.
 - Errors: an uncaught error's log line ends with where it was thrown, as `Called from Dungeon Rampage Haxe.exe.0x14000cd59` lines: release builds kept no stack, so a `Null Object Reference` said nothing of its place. `tools/debug/symbolize.py <log> <folder>` names those functions with the release's published symbols. An uncaught error event is written whole, with its class and type, where its text alone could be empty.
 - libhxcpp: follows its upstream `main` again, 100 commits later, with two PRs merged on top: `HXCPP_NATIVE_EXCEPTION_STACK`, and a fix for a `-Wenum-compare` warning GCC gave once per typed call signature.
-- hxScript: follows its upstream `main` (the NME and ceramic presets), with the open pull requests on top, #81, #82 and #83 among them.
+- hxScript: follows its upstream `main` (the NME and ceramic presets), with the open pull requests on top, #81 to #84 among them.
