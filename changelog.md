@@ -6,6 +6,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 
 - Mods: a mod that reads or writes a static property of the game or of OpenFL, such as `openfl.Lib.current` or `flash.Lib.current`, is compiled. That module was refused and left interpreted, where a mod extending `mods.api.Mod` then failed with `Unknown identifier: Hub`, a name it never wrote (hxScript #81).
 - Mods: a mod no longer closes the game when one of its methods passes a text to another of its methods for an optional argument. Chest Hunter did when a run stopped on a wanted weapon (hxScript #84).
+- Dungeons: the game could freeze for good when the physics stepped two bodies whose collision fell just short of the end of the frame. The original game's physics library looped forever on it, which Flash Player probably cut short after 15 seconds.
 
 ### Improved
 
