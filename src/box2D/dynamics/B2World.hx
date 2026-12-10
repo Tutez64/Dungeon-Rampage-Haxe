@@ -403,7 +403,9 @@ class B2World {
 					_loc10_ = _loc10_.m_next;
 				}
 			}
-			if (_loc12_ == null || 1 - 100 * ASCompat.MIN_FLOAT < _loc13_) {
+			// Box2D's b2_epsilon (FLT_EPSILON), which Box2DFlash wrote as Number.MIN_VALUE: 1 - 100 * MIN_VALUE
+			// is 1, and a TOI a few ulps below 1 was picked again and again, forever.
+			if (_loc12_ == null || 1 - 100 * 1.1920929e-7 < _loc13_) {
 				break;
 			}
 			_loc2_ = _loc12_.m_fixtureA;
