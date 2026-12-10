@@ -10,6 +10,7 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 
 ### Improved
 
+- Mods: the game starts several seconds faster with many mods: compiling 29 mods took about 6 seconds, which grew faster than their number, and now takes under half a second (hxScript #85).
 - Mods: the MODS tab of the settings has a search line, which matches a mod's name or an option's label, and a header per mod that folds its options and marks it as a favorite; a button opens or folds them all. Favorites come first, the other mods by name, and the mods left open and the favorites are kept from one session to the next. Thanks to MasterAlexS for the idea of the search, and to RB7 for that of the favorites.
 
 ### Internal
@@ -18,4 +19,4 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 - Conversion: `refresh import` names its commit after the pair, `Refresh src from edits/<pair>`, where it wrote `edits/latest`.
 - Errors: an uncaught error's log line ends with where it was thrown, as `Called from Dungeon Rampage Haxe.exe.0x14000cd59` lines: release builds kept no stack, so a `Null Object Reference` said nothing of its place. `tools/debug/symbolize.py <log> <folder>` names those functions with the release's published symbols. An uncaught error event is written whole, with its class and type, where its text alone could be empty.
 - libhxcpp: follows its upstream `main` again, 100 commits later, with two PRs merged on top: `HXCPP_NATIVE_EXCEPTION_STACK`, and a fix for a `-Wenum-compare` warning GCC gave once per typed call signature.
-- hxScript: follows its upstream `main` (the NME and ceramic presets), with the open pull requests on top, #81 to #84 among them.
+- hxScript: follows its upstream `main` (the NME and ceramic presets), with the open pull requests on top, #81 to #85 among them.
