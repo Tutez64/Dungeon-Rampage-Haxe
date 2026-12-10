@@ -164,6 +164,26 @@ Its default is the main screen's refresh rate, or 120 FPS when that is unknown.
 Earlier native builds accept `--fps auto` or `--fps <value>` instead, which
 [DRH Launcher](https://github.com/Tutez64/DRH-Launcher) sets for them.
 
+## Contributing
+
+Issues and pull requests are welcome. Many fixes belong in a separate project rather than
+in this repository: one of the submodules, or the decompiler, since a bug can come from
+a wrong decompilation. When that project is a fork:
+
+1. Open a pull request to the upstream project:
+   [OpenFL](https://github.com/openfl/openfl), [Lime](https://github.com/openfl/lime),
+   [SWF](https://github.com/openfl/swf), [libhxcpp](https://github.com/openfl/libhxcpp),
+   [hxScript](https://github.com/MeguminBOT/hxscript), or
+   [JPEXS](https://github.com/jindrapetrik/jpexs-decompiler). Everyone gets the fix,
+   and the fork has one less patch to carry.
+2. Open a pull request with the same commit to the fork (`Tutez64/<project>`), with a
+   link to the upstream one. DRH uses the forks, so the fix reaches DRH without
+   waiting for upstream.
+
+A fix to code that exists only in the fork goes to the fork alone, as does any fix to
+SteamWrap, whose upstream is no longer maintained. Projects that are not forks, such
+as ax4, take pull requests directly.
+
 ## License and disclaimer
 
 Dungeon Rampage Haxe is an unofficial, fan-made project and is not affiliated
