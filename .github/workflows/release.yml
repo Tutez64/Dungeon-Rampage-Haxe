@@ -73,6 +73,12 @@ jobs:
           tools/release/generate_manifest.sh "$GITHUB_REF_NAME" dist
           git diff --exit-code -- tools/release/launch_options.tsv
 
+          # The same manifest under a name every release shares: DRH Launcher
+          # downloads the latest one from releases/latest/download/manifest.json,
+          # which is not a request to GitHub's API (60 requests an hour without
+          # an account, used up by players behind a shared address).
+          cp "dist/Dungeon.Rampage.Haxe.$GITHUB_REF_NAME.manifest.json" dist/manifest.json
+
           python3 - <<'PY'
           import hashlib
           from pathlib import Path
