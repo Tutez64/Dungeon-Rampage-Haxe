@@ -42,7 +42,7 @@ jobs:
       version: ${{ github.ref_name }}
 
   release:
-    name: Create draft GitHub release
+    name: Create GitHub release
     needs: package
     runs-on: ubuntu-24.04
     env:
@@ -93,9 +93,23 @@ jobs:
                   output.write(f"{digest}  {path.name}\n")
           PY
 
+      # DRH Launcher shows what follows "## Changelog"; what comes before is for GitHub's page.
       - name: Generate release download notes
+        shell: bash
         run: |
-          cat > "$RUNNER_TEMP/release-downloads.md" <<'EOF'
+          if [[ "$GITHUB_REF_NAME" =~ ^V[0-9]+-preview\.[0-9]+$ ]]; then
+            cat > "$RUNNER_TEMP/release-downloads.md" <<'EOF'
+          # Preview of Dungeon Rampage Haxe
+
+          A version of DRH to try before its release, to find what goes wrong in it: it can have bugs a release does not. **DRH Launcher** offers it to the players who turned on **Offer previews of DRH** in its Settings, and offers to go back to the release once they turn it off.
+
+          **[Download DRH Launcher](https://github.com/Tutez64/DRH-Launcher#readme)**
+
+          ## Changelog
+
+          EOF
+          else
+            cat > "$RUNNER_TEMP/release-downloads.md" <<'EOF'
           # Download Dungeon Rampage Haxe
 
           Install, update, configure, and play Dungeon Rampage Haxe easily with **DRH Launcher**:
@@ -105,18 +119,26 @@ jobs:
           ## Changelog
 
           EOF
+          fi
 
-      - name: Create draft release
+      # A tag with a suffix, such as V21-rc.1, makes a pre-release. A preview, tagged
+      # V<N>-preview.<K>, is published at once, for DRH Launcher to offer it to the players
+      # who turned previews on; anything else stays a draft, published by hand once tested.
+      - name: Create GitHub release
         shell: bash
         run: |
+          draft=(--draft)
           prerelease=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             prerelease=(--prerelease)
           fi
+          if [[ "$GITHUB_REF_NAME" =~ ^V[0-9]+-preview\.[0-9]+$ ]]; then
+            draft=()
+          fi
           release_notes="$(cat "$RUNNER_TEMP/release-downloads.md")"
 
           gh release create "$GITHUB_REF_NAME" \
-            --draft \
+            "${draft[@]}" \
             --verify-tag \
             --title "Dungeon Rampage Haxe $GITHUB_REF_NAME" \
             --generate-notes \
