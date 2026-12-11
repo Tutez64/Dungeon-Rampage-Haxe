@@ -1,5 +1,5 @@
 Working changelog for the next release. Update it as work lands.
-At tag time, copy these sections into the GitHub release notes under `Changelog`.
+The release workflow puts these sections, as the tag has them, in the GitHub release notes under `Changelog`, a preview's too; empty sections and bullets are left out. Edit a release's draft there to change them.
 
 
 ### Fixed
@@ -20,3 +20,6 @@ At tag time, copy these sections into the GitHub release notes under `Changelog`
 - Errors: an uncaught error's log line ends with where it was thrown, as `Called from Dungeon Rampage Haxe.exe.0x14000cd59` lines: release builds kept no stack, so a `Null Object Reference` said nothing of its place. `tools/debug/symbolize.py <log> <folder>` names those functions with the release's published symbols. An uncaught error event is written whole, with its class and type, where its text alone could be empty.
 - libhxcpp: follows its upstream `main` again, 100 commits later, with two PRs merged on top: `HXCPP_NATIVE_EXCEPTION_STACK`, and a fix for a `-Wenum-compare` warning GCC gave once per typed call signature.
 - hxScript: follows its upstream `main` (the NME and ceramic presets), with the open pull requests on top, #81 to #85 among them.
+- Releases: a release also carries its manifest as `manifest.json`, which DRH Launcher downloads from the latest release without GitHub's API. Players on an internet address many share (a mobile connection, a VPN, a school) found the API's 60 requests an hour without an account used up, and the launcher could not check for updates ("403 rate limit exceeded"). V20 got the file too.
+- Releases: a tag `V<N>-preview.<K>` makes a preview, a pre-release published at once, which DRH Launcher offers to the players who turned previews on; other tags still make a draft, published by hand. A preview's notes say what it is.
+- Releases: the notes take the sections of `changelog.md` as the tag has them, empty ones left out, where they were copied by hand.

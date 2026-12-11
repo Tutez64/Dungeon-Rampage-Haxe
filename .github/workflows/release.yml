@@ -121,6 +121,26 @@ jobs:
           EOF
           fi
 
+          # The sections of changelog.md as the tag has them: what changed since the last release,
+          # for a preview too. Its first lines, a note to whoever edits it, are left out, and so are
+          # the sections and bullets left empty once it was cleared after a release.
+          python3 - changelog.md >> "$RUNNER_TEMP/release-downloads.md" <<'PY'
+          import sys
+
+          lines = open(sys.argv[1], encoding="utf-8").read().splitlines()
+          start = next((i for i, line in enumerate(lines) if line.startswith("#")), len(lines))
+          sections = []
+          for line in lines[start:]:
+              if line.startswith("#"):
+                  sections.append([line])
+              elif line.strip() != "-":
+                  sections[-1].append(line)
+          for heading, *body in sections:
+              text = "\n".join(body).strip("\n")
+              if text.strip():
+                  print(f"{heading}\n\n{text}\n")
+          PY
+
       # A tag with a suffix, such as V21-rc.1, makes a pre-release. A preview, tagged
       # V<N>-preview.<K>, is published at once, for DRH Launcher to offer it to the players
       # who turned previews on; anything else stays a draft, published by hand once tested.
