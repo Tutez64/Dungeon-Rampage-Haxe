@@ -607,6 +607,8 @@ The compiled path is not automatic: the host must call `Compiler.compile(env)` a
 - **Blast radius of `Module.boot()`.** A loader reject recompiles the batch without one module at a time, the module the reject names first, and keeps the first batch the loader takes: the bad module and the modules using it stay interpreted, the rest compiles. Only when no single module is to blame is the batch split (`narrowOnFailure`, default on), which leaves modules using a class of the other half interpreted. Per-mod worlds would confine that and forbid compiled inter-mod use.
 - **No selective unload.** Dropping the world drops all mods. v1 does not unload.
 
+**Interpreted on request.** `DRH_MODS_INTERPRETED`, in the game's environment (DRH Launcher's pre-launch command takes `NAME=value`), leaves the mods it names out of the batch: ids separated by commas, or `*` for every mod, `api` included. The others compile as usual, and a module naming a class of one left out stays interpreted too, as with a skip. It shows how a mod fares when the compiler cannot take it, which otherwise only happens by accident; the session log names the mods it left out.
+
 Name collisions are excluded by the [package rule](#modjson), not by isolation.
 
 Bytecode cache (cppia bytes on disk, invalidated when the game version, `mod.json`, or sources change) is a future optimization, not what makes mods "compiled".

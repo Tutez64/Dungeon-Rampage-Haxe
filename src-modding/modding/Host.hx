@@ -724,15 +724,38 @@ class Host {
 	 * hxScript turns the JIT on itself before the first module loads (`Compiler.jit`, on by default).
 	 * A throw is the compiler's fault, not a mod's: every module already started interpreted, so what
 	 * did not compile keeps running that way and `assignModes` reports it.
+	 *
+	 * `DRH_MODS_INTERPRETED` leaves mods interpreted on purpose: ids separated by commas, or `*`
+	 * for every mod, `api` included. The others compile as usual. It shows how a mod fares when the
+	 * compiler cannot take it, which otherwise only happens by accident.
 	 */
 	static function compileWorld():Void {
 		if (world == null)
 			return;
+		var kept = interpretedOnRequest();
+		if (kept != null && kept.indexOf("*") >= 0) {
+			note("info", "modding: DRH_MODS_INTERPRETED=*: every mod runs interpreted");
+			return;
+		}
+		var offered:Array<hxscript.Module> = null;
+		if (kept != null) {
+			offered = [for (module in world.modules) if (kept.indexOf(moduleOwner.get(module.path)) < 0) module];
+			note("info", "modding: DRH_MODS_INTERPRETED: " + kept.join(", ") + " run interpreted");
+		}
 		try {
-			hxscript.compile.Compiler.compile(world);
+			hxscript.compile.Compiler.compile(world, offered);
 		} catch (e:Dynamic) {
 			note("warn", "modding: compile failed, mods run interpreted: " + errorText(e));
 		}
+	}
+
+	/** The ids `DRH_MODS_INTERPRETED` names, or null when it names none. */
+	static function interpretedOnRequest():Null<Array<String>> {
+		var value = Sys.getEnv("DRH_MODS_INTERPRETED");
+		if (value == null)
+			return null;
+		var ids = [for (id in value.split(",")) if (StringTools.trim(id) != "") StringTools.trim(id)];
+		return ids.length == 0 ? null : ids;
 	}
 
 	static function assignModes():Void {
