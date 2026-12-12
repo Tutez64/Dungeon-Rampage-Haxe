@@ -1,21 +1,51 @@
 name: Release
+run-name: Release ${{ inputs.tag || github.ref_name }}
 
 on:
   push:
     tags:
       - "V*"
+  # What a tag push starts on master: see the relay job.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to release, such as V21 or V21-preview.3
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name }}-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  # GitHub lets a run read the caches of its own ref and of the default branch only. Built on its
+  # tag, a release started from master's last compile cache and saved one no later build could
+  # read: after a compiler update, every release compiled the whole game until a run on master
+  # saved a cache again. A tag push therefore only starts the release of that tag on master,
+  # where releases and test packages all read and save the same caches. The GITHUB_TOKEN may start
+  # a workflow_dispatch run, unlike the other events it causes.
+  relay:
+    name: Start the release on master
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH" -f tag="$GITHUB_REF_NAME"
+
+  # The jobs below run on master and build the tag; on a tag push, they are skipped.
   export-fonts:
     name: Export SWF fonts
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/export-ffdec-fonts.yml
+    with:
+      ref: ${{ inputs.tag }}
 
   package:
     name: Package ${{ matrix.name }}
@@ -35,21 +65,27 @@ jobs:
             platform: macos
     uses: ./.github/workflows/package-drh.yml
     with:
+      ref: ${{ inputs.tag }}
       artifact_name: drh-${{ matrix.platform }}
       package_name: ${{ matrix.name }}
       platform: ${{ matrix.platform }}
       runner: ${{ matrix.runner }}
-      version: ${{ github.ref_name }}
+      version: ${{ inputs.tag }}
 
   release:
     name: Create GitHub release
     needs: package
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
 
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: ${{ inputs.tag }}
 
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -62,22 +98,22 @@ jobs:
           set -euo pipefail
 
           find dist -maxdepth 1 -type f -print | sort
-          test -f "dist/Dungeon.Rampage.Haxe.$GITHUB_REF_NAME.Linux.tar.gz"
-          test -f "dist/Dungeon.Rampage.Haxe.$GITHUB_REF_NAME.Windows.zip"
-          test -f "dist/Dungeon.Rampage.Haxe.$GITHUB_REF_NAME.macOS.zip"
+          test -f "dist/Dungeon.Rampage.Haxe.$TAG.Linux.tar.gz"
+          test -f "dist/Dungeon.Rampage.Haxe.$TAG.Windows.zip"
+          test -f "dist/Dungeon.Rampage.Haxe.$TAG.macOS.zip"
 
       - name: Generate release manifest and checksums
         run: |
           set -euo pipefail
 
-          tools/release/generate_manifest.sh "$GITHUB_REF_NAME" dist
+          tools/release/generate_manifest.sh "$TAG" dist
           git diff --exit-code -- tools/release/launch_options.tsv
 
           # The same manifest under a name every release shares: DRH Launcher
           # downloads the latest one from releases/latest/download/manifest.json,
           # which is not a request to GitHub's API (60 requests an hour without
           # an account, used up by players behind a shared address).
-          cp "dist/Dungeon.Rampage.Haxe.$GITHUB_REF_NAME.manifest.json" dist/manifest.json
+          cp "dist/Dungeon.Rampage.Haxe.$TAG.manifest.json" dist/manifest.json
 
           python3 - <<'PY'
           import hashlib
@@ -97,7 +133,7 @@ jobs:
       - name: Generate release download notes
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_NAME" =~ ^V[0-9]+-preview\.[0-9]+$ ]]; then
+          if [[ "$TAG" =~ ^V[0-9]+-preview\.[0-9]+$ ]]; then
             cat > "$RUNNER_TEMP/release-downloads.md" <<'EOF'
           # Preview of Dungeon Rampage Haxe
 
@@ -149,18 +185,18 @@ jobs:
         run: |
           draft=(--draft)
           prerelease=()
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          if [[ "$TAG" == *-* ]]; then
             prerelease=(--prerelease)
           fi
-          if [[ "$GITHUB_REF_NAME" =~ ^V[0-9]+-preview\.[0-9]+$ ]]; then
+          if [[ "$TAG" =~ ^V[0-9]+-preview\.[0-9]+$ ]]; then
             draft=()
           fi
           release_notes="$(cat "$RUNNER_TEMP/release-downloads.md")"
 
-          gh release create "$GITHUB_REF_NAME" \
+          gh release create "$TAG" \
             "${draft[@]}" \
             --verify-tag \
-            --title "Dungeon Rampage Haxe $GITHUB_REF_NAME" \
+            --title "Dungeon Rampage Haxe $TAG" \
             --generate-notes \
             --notes "$release_notes" \
             "${prerelease[@]}" \
