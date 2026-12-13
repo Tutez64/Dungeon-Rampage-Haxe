@@ -9,6 +9,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 - Mods: a mod's `using` of one of its own classes works whatever ran before it. It was dropped without an error when nothing of the mods had run yet, and the calls through it failed with `has no field` (hxScript #87).
 - Mods: a mod no longer closes the game when one of its methods passes a text to another of its methods for an optional argument. Chest Hunter did when a run stopped on a wanted weapon (hxScript #84).
 - Dungeons: the game could freeze for good when the physics stepped two bodies whose collision fell just short of the end of the frame. The original game's physics library looped forever on it, which Flash Player probably cut short after 15 seconds.
+- Town: the yellow and orange background of the BATTLE! sign no longer shows past its letters, which it did until the mouse first went over the door (lately, for a moment). OpenFL drew a glowing element with a masked part without its mask on one redraw in two. Thanks to Infezione for the fix (openfl/openfl#2975).
 
 ### Improved
 
