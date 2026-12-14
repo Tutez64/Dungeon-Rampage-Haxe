@@ -32,8 +32,8 @@ The game owns the runtime. The launcher owns the folder, enablement, and launch.
 | Mod page in the launcher | decided | `description` above the long description: the index entry's `longDescription`, else the shown zone of `README.md` ([Mod repository](#mod-repository)). The rest is DRH Launcher's. |
 | Mod repository and publishing | decided | Repo = mod folder from `DRH-Mods-Template`, DRH Launcher commands for every step (checks implemented once, also run by the index CI), `vX.Y.Z` tags, flat zip, PR to the index with git. [Mod repository](#mod-repository) |
 | Thunderstore / Nexus / itch as mirrors | open | Optional later; must not replace `mod.json` or the index. |
-| Mod settings and keys | decided | Declared through `api`, shown in the game's settings menu: keys in CONTROLS, options in ADVANCED until a MODS tab. [Mod settings and keys](#mod-settings-and-keys) |
-| Resource overlay rules | open | Until DR's Starling update, a mod's `Resources/` are its own files only, read from that folder; overriding the game's assets (precedence, SWF vs JSON, `Locale/` merge) comes after. |
+| Mod settings and keys | decided | Declared through `api`, shown in the game's settings menu: keys in CONTROLS, options in the MODS tab (in ADVANCED before V18). [Mod settings and keys](#mod-settings-and-keys) |
+| Resource overlay rules | open | For now, a mod's `Resources/` are its own files only, read from that folder; overriding the game's assets (precedence, SWF vs JSON, `Locale/` merge) comes after. |
 | Type blacklist | decided | None. Interpreted and compiled see the same types. [Compilation](#compilation) |
 | Host build (cppia) | decided | `-dce no`, force-include std, patch hxcpp, JIT on, verbose log, `HXCPP_CHECK_POINTER`. [Compilation](#compilation) |
 | Mod `id` and zip extract | decided | `id` = folder = package `mods.<id>`. Regex + keyword/reserved-name lists. No zip-slip, no size cap. [`mod.json`](#modjson) |
@@ -43,9 +43,9 @@ The game owns the runtime. The launcher owns the folder, enablement, and launch.
 
 ## Context
 
-Dungeon Rampage Haxe (DRH) is a Haxe/OpenFL port, compiled natively with **hxcpp**. Official Dungeon Rampage is still moving (art overhaul, Starling for 1.0), so DRH internals will keep changing.
+Dungeon Rampage Haxe (DRH) is a Haxe/OpenFL port, compiled natively with **hxcpp**. Official Dungeon Rampage is still updated, so DRH internals will keep changing.
 
-The script runtime is a **fork** of [hxScript](https://github.com/MeguminBOT/hxscript), pinned as [`submodules/hxscript`](https://github.com/Tutez64/hxscript): mods in ordinary Haxe, compiled **in-process** to cppia, no Haxe toolchain on the player's machine. Same model as the other submodules: rebase on upstream, stack our commits, PR immediately, do not wait for acceptance. Stock hxScript bridges whole packages (`-D hxscript_bridge_packages`). The fork adds the classpath-entry scan, the exclude list, and `replace`.
+The script runtime is a **fork** of [hxScript](https://github.com/MeguminBOT/hxscript), pinned as [`submodules/hxscript`](https://github.com/Tutez64/hxscript): mods in ordinary Haxe, compiled **in-process** to cppia, no Haxe toolchain on the player's machine. Same model as the other submodules: rebase on upstream, stack our commits, PR immediately, do not wait for acceptance. Stock hxScript bridges whole packages (`-D hxscript_bridge_packages`). The fork adds the classpath-entry scan and the exclude list, and is to add `replace`.
 
 Constraints:
 
@@ -615,12 +615,12 @@ Name collisions are excluded by the [package rule](#modjson), not by isolation.
 
 Bytecode cache (cppia bytes on disk, invalidated when the game version, `mod.json`, or sources change) is a future optimization, not what makes mods "compiled".
 
-## Starling / 1.0
+## Official updates
 
-Vanilla code will follow DR.
+Vanilla code follows DR.
 
 - **`api` mods** follow [Versioning](#versioning). Internals can move behind wrappers.
-- **`extends` / `replace`** depend on host types. They can break on Starling without an `api` bump. `drh` is how the launcher warns (not a hard refuse).
+- **`extends` / `replace`** depend on host types. They can break on an official update without an `api` bump. `drh` is how the launcher warns (not a hard refuse).
 - The game still tries to load; failures go to `last-run.json`.
 
 ## Technical prerequisites

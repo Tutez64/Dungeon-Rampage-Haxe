@@ -29,9 +29,9 @@ on Steam and keep Steam open while playing. Otherwise, DRH cannot connect to the
 
 The official game can run poorly and suffer from input delay issues.
 DRH is a native build: it usually provides much better performance,
-especially in **Quality** mode, and avoids the input delay issue.
+avoids the input delay issue and supports mods.
 
-Like the official game, restarting before each new party is recommended because performance can degrade over time.
+Like in the official game, restarting occasionally is recommended as performance degrades over time.
 
 ## Mods
 
@@ -63,17 +63,22 @@ This project required months of work, most of it in the following open-source pr
 - [OpenFL](https://github.com/Tutez64/openfl), [SWF](https://github.com/Tutez64/swf), [Lime](https://github.com/Tutez64/lime), and [libhxcpp](https://github.com/Tutez64/libhxcpp), which continues hxcpp.
 - [SteamWrap](https://github.com/Tutez64/SteamWrap), used to replace the Steam ANE.
 - [hxScript](https://github.com/Tutez64/hxscript), the in-process Haxe/cppia runtime for mods.
+- [air-compat](https://github.com/Tutez64/air-compat), AIR's newer `air.*` APIs for OpenFL, such as the WebSocket the game connects with.
 
 ## Build from source
 
-The project depends on forked versions of OpenFL, Lime, SWF, libhxcpp, SteamWrap, and hxScript,
-which are included as Git submodules.
+The project depends on forked versions of OpenFL, Lime, SWF, libhxcpp, SteamWrap, hxScript, and wsproto,
+and on air-compat and ax4, which are included as Git submodules.
+The release workflow, [`.github/workflows/package-drh.yml`](.github/workflows/package-drh.yml),
+runs every step below on each system.
 
 ### Requirements
 
-- [Haxe](https://haxe.org/)
+- [Haxe](https://haxe.org/) 4.3.7, the version releases are built with
 - A C++ toolchain supported by hxcpp
   - Windows: install the [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads) (tick `Desktop development with C++`)
+- The [Steamworks SDK](https://partner.steamgames.com/doc/sdk), for SteamWrap
+  (the release workflow takes it from [rlabrecque/SteamworksSDK](https://github.com/rlabrecque/SteamworksSDK))
 
 Install the regular haxelib dependencies:
 
@@ -113,22 +118,31 @@ haxelib dev air-compat submodules/air-compat
 
 libhxcpp is registered under its own name and as `hxcpp`, as its setup does.
 
-Lime depends on libraries of its own. Install the versions its `haxelib.json` names:
+Lime depends on libraries of its own. Install the versions its `haxelib.json` names, and
+CrossByte, which Lime's command-line tools are built with:
 
 ```bash
 haxelib install submodules/lime/haxelib.json
+haxelib install crossbyte 1.0.1
 ```
 
 ### Rebuild helper tools
 
 ```bash
-haxelib run lime rebuild hxcpp
-haxelib run lime rebuild cpp -debug
+haxelib run lime rebuild cpp -debug # add -64 on Linux, which otherwise builds 32-bit too
 haxelib run lime rebuild tools
+haxelib run lime rebuild hxcpp
 haxelib run lime rebuild swf
 ```
 
-SteamWrap:
+Then Lime's native library, for your system:
+
+```bash
+haxelib run lime rebuild linux -64 # Windows: windows -64; macOS: mac
+```
+
+SteamWrap: `setup` asks for the Steamworks SDK's folder and for hxcpp's, which is
+`submodules/libhxcpp` (give full paths), and copies their files into `native/`.
 
 ```bash
 cd submodules/SteamWrap
@@ -136,6 +150,9 @@ cd submodules/SteamWrap
 ./build # .bat on Windows
 cd ../..
 ```
+
+`build` also tries a 32-bit build (and an ARM one on Linux and macOS), which can fail on your
+system: only the 64-bit one (ARM on Apple Silicon) is needed.
 
 ### Build the game
 
@@ -173,7 +190,8 @@ a wrong decompilation. When that project is a fork:
 1. Open a pull request to the upstream project:
    [OpenFL](https://github.com/openfl/openfl), [Lime](https://github.com/openfl/lime),
    [SWF](https://github.com/openfl/swf), [libhxcpp](https://github.com/openfl/libhxcpp),
-   [hxScript](https://github.com/MeguminBOT/hxscript), or
+   [hxScript](https://github.com/MeguminBOT/hxscript),
+   [wsproto](https://github.com/DimensionscapeOrg/wsproto), or
    [JPEXS](https://github.com/jindrapetrik/jpexs-decompiler). Everyone gets the fix,
    and the fork has one less patch to carry.
 2. Open a pull request with the same commit to the fork (`Tutez64/<project>`), with a
@@ -182,7 +200,7 @@ a wrong decompilation. When that project is a fork:
 
 A fix to code that exists only in the fork goes to the fork alone, as does any fix to
 SteamWrap, whose upstream is no longer maintained. Projects that are not forks, such
-as ax4, take pull requests directly.
+as ax4 and air-compat, take pull requests directly.
 
 ## License and disclaimer
 

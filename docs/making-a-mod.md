@@ -8,7 +8,7 @@ The steps to make, test and publish a mod for DRH. Each one is a DRH Launcher co
 
 ## Commands
 
-They run in a terminal, from the launcher's executable (DRH Launcher 0.4.3 or later). Below, `DRH-Launcher` stands for its path:
+They run in a terminal, from the launcher's executable (DRH Launcher 0.6.0 or later). Below, `DRH-Launcher` stands for its path:
 
 | System | Path |
 | --- | --- |
