@@ -1,5 +1,5 @@
 {
-  "Exported": 1795373515,
+  "Exported": 1797286667,
   "Instructions": {
     "DO NOT MODIFY ME AT ALL. Instead, to localize text see the .override.json file and modify that instead": {}
   },
@@ -1097,7 +1097,9 @@
       "SANTA_RANGER": "From roof top to roof top, to taverns and dungeons.  This Ranger is tired of gifting, and looking for enemies to bludgeon!",
       "SORCERER": "Commanding the power of lightning, the Sorcerer fries his foes with blasts of electricity. When his Volt Shield is up, enemies can\u0027t reach him without getting a nasty jolt.",
       "SUSHI_CHEF": "This chef has taken on all of the cooking masters from around the world, perfecting his raw killing style against the best of them!",
-      "VAMPIRE_HUNTER": "Certainly not daddy\u0027s little girl. She will steal your heart... and then drive a stake through it! Setting up traps and playing games of cat-and-mouse are the Vampire Hunter\u0027s specialty!"
+      "VAMPIRE_HUNTER": "Certainly not daddy\u0027s little girl. She will steal your heart... and then drive a stake through it! Setting up traps and playing games of cat-and-mouse are the Vampire Hunter\u0027s specialty!",
+      "VAMPIRE_HUNTER_PIRATE": "She plunders crypts now. The treasure is the same, the guards just bite more.",
+      "ZOMBIE_SAMURAI": "BRAIIINS! ALSO REVENNNNGE!"
     },
     "SKIN_DISLIKES": {
       "BATTLE_CHEF": "Special Orders",
@@ -1122,7 +1124,9 @@
       "SANTA_RANGER": "Coal",
       "SORCERER": "Static Cling",
       "SUSHI_CHEF": "Canned Tuna",
-      "VAMPIRE_HUNTER": "Halloween Parties"
+      "VAMPIRE_HUNTER": "Halloween Parties",
+      "VAMPIRE_HUNTER_PIRATE": "Scurvy",
+      "ZOMBIE_SAMURAI": "Losing His Head"
     },
     "SKIN_LIKES": {
       "BATTLE_CHEF": "Fresh Meat",
@@ -1147,7 +1151,9 @@
       "SANTA_RANGER": "Winter Cheer",
       "SORCERER": "High Voltage",
       "SUSHI_CHEF": "Bento Box",
-      "VAMPIRE_HUNTER": "Extra Garlic"
+      "VAMPIRE_HUNTER": "Extra Garlic",
+      "VAMPIRE_HUNTER_PIRATE": "Buried treasure",
+      "ZOMBIE_SAMURAI": "Brains"
     },
     "SKIN_NAME": {
       "BATTLE_CHEF": "Battle Chef",
@@ -1172,7 +1178,9 @@
       "SANTA_RANGER": "Sleigh-er",
       "SORCERER": "Sorcerer",
       "SUSHI_CHEF": "Tetsujin Chef",
-      "VAMPIRE_HUNTER": "Vampire Hunter"
+      "VAMPIRE_HUNTER": "Vampire Hunter",
+      "VAMPIRE_HUNTER_PIRATE": "Swashbuckler",
+      "ZOMBIE_SAMURAI": "Zombie Samurai"
     },
     "SKIN_NICKNAME": {
       "BATTLE_CHEF": "Culinary Killer",
@@ -1197,7 +1205,9 @@
       "SANTA_RANGER": "The Biting Cold",
       "SORCERER": "Shockingly Strong",
       "SUSHI_CHEF": "Raw Deal",
-      "VAMPIRE_HUNTER": "Slayer of the Supernatural"
+      "VAMPIRE_HUNTER": "Slayer of the Supernatural",
+      "VAMPIRE_HUNTER_PIRATE": "Crypt Corsair",
+      "ZOMBIE_SAMURAI": "Undead Champion"
     },
     "SKIN_STORE_DESCRIPTION": {
       "BATTLE_CHEF": "Uses Meat Cleavers \u0026 Cooking Pots.",
@@ -1222,7 +1232,9 @@
       "SANTA_RANGER": "Stop giving gifts, and start slinging arrows!",
       "SORCERER": "Uses Spellbooks, Staves, \u0026 Magic Scrolls.",
       "SUSHI_CHEF": "Serve up some raw killing power with this Chef style!",
-      "VAMPIRE_HUNTER": "Uses Dual Crossbows, Traps, \u0026 Swords."
+      "VAMPIRE_HUNTER": "Uses Dual Crossbows, Traps, \u0026 Swords.",
+      "VAMPIRE_HUNTER_PIRATE": "Swashbuckling Vampire Hunter.",
+      "ZOMBIE_SAMURAI": "Get reanimated, then get revenge with this Ghost Samurai style."
     },
     "STACKABLE_DESCRIPTION": {
       "CONSUMABLE_BUSTER_SHOT": "Use to fill up a bit of your Dungeon Buster!",

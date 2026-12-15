@@ -1,5 +1,5 @@
 {
-  "Exported": 1795373512,
+  "Exported": 1797286664,
   "Hero" : [
     {
       "Release" : "L",
@@ -1005,6 +1005,42 @@
     },
     {
       "Release" : "L",
+      "Id" : 165,
+      "Constant" : "ZOMBIE_SAMURAI",
+      "Name" : "Zombie Samurai",
+      "ForHero" : "GHOST_SAMURAI",
+      "AssetType" : "SPRITE_SHEET",
+      "SpriteWidth" : 230,
+      "SpriteHeight" : 230,
+      "AssetClassName" : "db_rdr_ghostSamuraiZombie",
+      "PortraitName" : "Resources/Art2D/Icons/Avatars/db_body_ghostsamurai_zombie.swf",
+      "IconSwfFilepath" : "Resources/Art2D/Icons/Avatars/db_body_ghostsamurai_zombie.swf",
+      "IconName" : "avatar_ghostsamurai_zombie_icon",
+      "BackgroundClassName" : "avatar_ghostsamurai_zombie_background",
+      "PortraitClassName" : "avatar_ghostsamurai_zombie_portrait",
+      "AtlasPath" : "Resources/Art3D/Avatar/ghostSamuraiZombie/db_char_ghostSamuraiZombie",
+      "UISwfFilepath" : "Resources/Art2D/Icons/Avatars/db_body_ghostsamurai_zombie.swf",
+      "Scale" : 1.176,
+      "NametagY" : 110,
+      "HealthbarScale" : 1,
+      "ProjEmitOffset" : -20,
+      "Brightness" : 0,
+      "Contrast" : 0,
+      "Saturation" : 0,
+      "Hue" : 0,
+      "HitVol" : 1,
+      "HitSound" : "TEMP_MaleSuffer1",
+      "DeathVol" : 1,
+      "DeathSound" : "TEMP_BerserkerDeath1",
+      "CharNickname" : "Undead Champion",
+      "CharLikes" : "Brains",
+      "CharDislikes" : "Losing His Head",
+      "CharUnlockLocation" : "Phantom Swordsman",
+      "Description" : "BRAIIINS! ALSO REVENNNNGE!",
+      "StoreDescription" : "Get reanimated, then get revenge with this Ghost Samurai style."
+    },
+    {
+      "Release" : "L",
       "Id" : 168,
       "Constant" : "DARK_SORCERER",
       "Name" : "Dark Mage",
@@ -1254,6 +1290,42 @@
       "CharUnlockLocation" : "Dragon Master",
       "Description" : "The Dragon Knight once led the vanguard of a lost army of Dragon Riders. With her arsenal of spears, poleaxes and dragon artifacts, baddies will have a hard time keeping up!",
       "StoreDescription" : "Uses Light Spears, Poleaxes, Throwing Spears, and Dragon Charms. Includes 5 slots of storage!"
+    },
+    {
+      "Release" : "L",
+      "Id" : 200,
+      "Constant" : "VAMPIRE_HUNTER_PIRATE",
+      "Name" : "Swashbuckler",
+      "ForHero" : "VAMPIRE_HUNTER",
+      "AssetType" : "SPRITE_SHEET",
+      "SpriteWidth" : 190,
+      "SpriteHeight" : 190,
+      "AssetClassName" : "db_rdr_vampireHunterColorPirate",
+      "PortraitName" : "Resources/Art2D/Icons/Avatars/db_body_vampirehunter_pirate.swf",
+      "IconSwfFilepath" : "Resources/Art2D/Icons/Avatars/db_body_vampirehunter_pirate.swf",
+      "IconName" : "avatar_vampirehunter_pirate_icon",
+      "BackgroundClassName" : "avatar_vampirehunter_pirate_background",
+      "PortraitClassName" : "avatar_vampirehunter_pirate_portrait",
+      "AtlasPath" : "Resources/Art3D/Avatar/vampireHunterColorPirate/db_char_vampireHunterColorPirate",
+      "UISwfFilepath" : "Resources/Art2D/Icons/Avatars/db_body_vampirehunter_pirate.swf",
+      "Scale" : 1.176,
+      "NametagY" : 110,
+      "HealthbarScale" : 1,
+      "ProjEmitOffset" : -20,
+      "Brightness" : 0,
+      "Contrast" : 0,
+      "Saturation" : 0,
+      "Hue" : 0,
+      "HitVol" : 1,
+      "HitSound" : "TEMP_FemaleSuffer1",
+      "DeathVol" : 1,
+      "DeathSound" : "TEMP_RangerDeath1",
+      "CharNickname" : "Crypt Corsair",
+      "CharLikes" : "Buried treasure",
+      "CharDislikes" : "Scurvy",
+      "CharUnlockLocation" : "Slayer of the Supernatural",
+      "Description" : "She plunders crypts now. The treasure is the same, the guards just bite more.",
+      "StoreDescription" : "Swashbuckling Vampire Hunter."
     }
   ],
   "SkinVisualOverrides" : [
@@ -1361,6 +1433,14 @@
       "Channel" : "PROJECTILE",
       "From" : "db_fx_sonicBoom",
       "To" : "db_fx_sonicBoom_dark"
+    },
+    {
+      "Id" : 17,
+      "Skin" : "ZOMBIE_SAMURAI",
+      "Channel" : "SUMMON",
+      "From" : "db_rdr_ghostSamurai",
+      "To" : "db_rdr_ghostSamuraiZombie",
+      "ToAtlasPath" : "Resources/Art3D/Avatar/ghostSamuraiZombie/db_char_ghostSamuraiZombie"
     }
   ],
   "Leveling" : [
@@ -116402,6 +116482,28 @@
     },
     {
       "Release" : "L",
+      "Id" : 52031,
+      "Price" : 900000,
+      "Name" : "Swashbuckler",
+      "CurrencyType" : "DLC",
+      "Tab" : "SKIN",
+      "Location" : "STORE",
+      "ReportingCategory" : "Skins",
+      "SteamAppId" : 5413200
+    },
+    {
+      "Release" : "L",
+      "Id" : 52032,
+      "Price" : 900000,
+      "Name" : "Zombie Samurai",
+      "CurrencyType" : "DLC",
+      "Tab" : "SKIN",
+      "Location" : "STORE",
+      "ReportingCategory" : "Skins",
+      "SteamAppId" : 5413130
+    },
+    {
+      "Release" : "L",
       "Id" : 70000,
       "Price" : 750,
       "Name" : "Consumable Small Key Coin",
@@ -170238,6 +170340,18 @@
       "OfferId" : 52028,
       "Name" : "Furfball the Destroyer",
       "PetId" : 3314
+    },
+    {
+      "Release" : "L",
+      "OfferId" : 52031,
+      "Name" : "Swashbuckler",
+      "SkinId" : 200
+    },
+    {
+      "Release" : "L",
+      "OfferId" : 52032,
+      "Name" : "Zombie Samurai",
+      "SkinId" : 165
     },
     {
       "Release" : "L",
