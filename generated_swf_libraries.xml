@@ -9,6 +9,7 @@
 	<library path="Resources/Art2D/Icons/Avatars/db_body_chef_sushi.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_chef_sushi_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_dragonknight.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_dragonknight_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_ghostsamurai.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_ghostsamurai_swf" preload="false" generate="false" />
+	<library path="Resources/Art2D/Icons/Avatars/db_body_ghostsamurai_zombie.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_ghostsamurai_zombie_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_pyromancer.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_pyromancer_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_ranger.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_ranger_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_ranger_red.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_ranger_red_swf" preload="false" generate="false" />
@@ -16,6 +17,7 @@
 	<library path="Resources/Art2D/Icons/Avatars/db_body_sorcerer.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_sorcerer_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_sorcerer_dark.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_sorcerer_dark_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_body_vampirehunter.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_vampirehunter_swf" preload="false" generate="false" />
+	<library path="Resources/Art2D/Icons/Avatars/db_body_vampirehunter_pirate.swf" id="ax4_swf_resources_art2d_icons_avatars_db_body_vampirehunter_pirate_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_icon_death.swf" id="ax4_swf_resources_art2d_icons_avatars_db_icon_death_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Avatars/db_icons_pet_avatars.swf" id="ax4_swf_resources_art2d_icons_avatars_db_icons_pet_avatars_swf" preload="false" generate="false" />
 	<library path="Resources/Art2D/Icons/Buff/db_icons_buff.swf" id="ax4_swf_resources_art2d_icons_buff_db_icons_buff_swf" preload="false" generate="false" />
