@@ -1,8 +1,10 @@
 package distributedObjects;
 
+import actor.ActorData;
 import actor.ActorGameObject;
 import actor.nPC.NPCView;
 import actor.stateMachine.ActorMacroStateMachine;
+import actor.SummonSkinActorData;
 import brain.logger.Logger;
 import brain.utils.MemoryTracker;
 import dungeon.NavCollider;
@@ -10,6 +12,7 @@ import facade.DBFacade;
 import dr_floor.FloorView;
 import gameMasterDictionary.GMNpc;
 import gameMasterDictionary.GMPlayerScale;
+import gameMasterDictionary.GMSkinVisualOverride;
 import generatedCode.DistributedNPCGameObjectNetworkComponent;
 import generatedCode.IDistributedNPCGameObject;
 
@@ -87,6 +90,20 @@ class NPCGameObject extends ActorGameObject implements IDistributedNPCGameObject
 
 	public function setNetworkComponentDistributedNPCGameObject(iface:DistributedNPCGameObjectNetworkComponent) {
 		mNPCGameObjectNetworkComponent = iface;
+	}
+
+	override function buildActorData():ActorData {
+		var _loc1_ = masterSkinVisualOverride();
+		return ASCompat.coerce(_loc1_ != null ? new SummonSkinActorData(mDBFacade, this, _loc1_) : super.buildActorData(), actor.ActorData);
+	}
+
+	function masterSkinVisualOverride():GMSkinVisualOverride {
+		var _loc2_ = ASCompat.reinterpretAs(mDBFacade.gameObjectManager.getReferenceFromId(mMasterId), ActorGameObject);
+		var _loc1_ = ASCompat.coerce(mDBFacade.gameMaster.npcById.itemFor(this.type), gameMasterDictionary.GMNpc);
+		if (_loc2_ == null || _loc2_.gmSkin == null || _loc1_ == null || !ASCompat.stringAsBool(_loc1_.AssetClassName)) {
+			return null;
+		}
+		return _loc2_.gmSkin.visualOverride(GMSkinVisualOverride.CHANNEL_SUMMON, _loc1_.AssetClassName);
 	}
 
 	override function buildView() {

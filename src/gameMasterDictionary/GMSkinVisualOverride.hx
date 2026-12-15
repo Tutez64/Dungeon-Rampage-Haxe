@@ -7,6 +7,8 @@ class GMSkinVisualOverride {
 
 	public static var CHANNEL_PROJECTILE:String = "PROJECTILE";
 
+	public static var CHANNEL_SUMMON:String = "SUMMON";
+
 	public var ToAtlasPath:String;
 
 	public var To:String;
@@ -29,8 +31,10 @@ class GMSkinVisualOverride {
 	}
 
 	public static function isChannel(channel:String):Bool {
-		if (!(channel == GMSkinVisualOverride.CHANNEL_EFFECT || channel == GMSkinVisualOverride.CHANNEL_BUFF_VFX)) {
-			return channel == GMSkinVisualOverride.CHANNEL_PROJECTILE;
+		if (!(channel == GMSkinVisualOverride.CHANNEL_EFFECT
+			|| channel == GMSkinVisualOverride.CHANNEL_BUFF_VFX
+			|| channel == GMSkinVisualOverride.CHANNEL_PROJECTILE)) {
+			return channel == GMSkinVisualOverride.CHANNEL_SUMMON;
 		}
 		return true;
 	}

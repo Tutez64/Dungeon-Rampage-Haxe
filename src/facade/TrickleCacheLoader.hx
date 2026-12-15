@@ -9,7 +9,6 @@ import brain.assetRepository.AssetLoadingComponent;
 import brain.assetRepository.StarlingAssetMapper;
 import brain.logger.Logger;
 import combat.weapon.WeaponRenderer;
-import dBGlobals.DBGlobal;
 import gameMasterDictionary.GMActor;
 import gameMasterDictionary.GMHero;
 import gameMasterDictionary.GMNpc;
@@ -228,8 +227,6 @@ class TrickleCacheLoader {
 	public static function collectStarlingAtlasPaths(gameMaster:GameMaster, timelineJson:ASFunction, gmSkin:GMSkin, weapons:Vector<GMWeaponItem>,
 			weaponModels:Vector<String>, consumables:Vector<GMStackable>, pets:Vector<GMNpc>, cacheNpc:Vector<UInt>):Vector<String> {
 		var addAttack:ASFunction = null;
-		var gmHero:GMHero;
-		var defaultSkin:GMSkin;
 		var weapon:GMWeaponItem;
 		var stackable:GMStackable;
 		var pet:GMNpc;
@@ -354,13 +351,6 @@ class TrickleCacheLoader {
 		};
 		if (gmSkin != null) {
 			addActor(gmSkin.AtlasPath, weaponModels);
-			gmHero = gameMaster.getHeroByConstant(gmSkin.ForHero);
-			if (gmHero != null && gmHero.Id == DBGlobal.GHOST_SAMURAI_TYPE_ID && !gameMaster.isSkinTypeADefaultSkin(gmSkin.Id)) {
-				defaultSkin = gameMaster.getSkinByConstant(gmHero.DefaultSkin);
-				if (defaultSkin != null) {
-					addActor(defaultSkin.AtlasPath, new Vector<String>());
-				}
-			}
 		}
 		if (checkNullIteratee(weapons))
 			for (_tmp_ in weapons) {
