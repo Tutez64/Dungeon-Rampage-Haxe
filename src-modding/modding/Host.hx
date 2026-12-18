@@ -23,6 +23,7 @@ import haxe.Json;
 @:allow(networkCode.DcSocket)
 @:allow(actor.ActorGameObject)
 @:allow(brain.stateMachine.StateMachine)
+@:allow(uI.hud.starlingConverted.StarlingInput)
 @:allow(modding.ModContext)
 @:allow(modding.ModSubscription)
 @:allow(modding.LoadingCredits)
@@ -235,6 +236,14 @@ class Host {
 		var network = Std.downcast(component, networkCode.DcNetworkClass);
 		var object:Null<GameObject> = network == null ? null : Std.downcast((network.instance : Dynamic), GameObject);
 		return object == null ? null : object.getTrueObject();
+	}
+
+	/**
+	 * Whether a mouse event's target is in the mods' overlay. The dungeon HUD listens on the stage before anyone
+	 * else and takes every click over its own buttons: it leaves to the overlay what lands on a mod's object.
+	 */
+	static function overOverlay(target:flash.display.DisplayObject):Bool {
+		return overlay != null && target != null && overlay.contains(target);
 	}
 
 	/** An actor (hero, monster, NPC) has its data and its floor, and is initialised. */
