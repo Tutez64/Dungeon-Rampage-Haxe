@@ -138,6 +138,11 @@ class StarlingInput {
 	}
 
 	function overFlash(target:DisplayObject):Bool {
+		#if cpp
+		if (modding.Host.overOverlay(target)) {
+			return true;
+		}
+		#end
 		var _loc2_:DisplayObjectContainer = null;
 		final __ax4_iter_197 = mGroups;
 		if (checkNullIteratee(__ax4_iter_197))
