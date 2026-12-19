@@ -14,6 +14,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 
 - Mods: in a dungeon, a mod's button over a HUD button gets its clicks. Thanks to RB7 for the cause and the fix.
 - Mods: a mod that writes another mod's static through `Type.resolveClass` reaches it (hxScript #91). Thanks to RB7 for finding it.
+- Settings: in a dungeon, a click in the menu, such as on the MODS tab's search line or headers, no longer moves the hero.
 
 ### Internal
 

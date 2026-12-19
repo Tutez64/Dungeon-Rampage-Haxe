@@ -7,6 +7,7 @@ import flash.display.DisplayObject;
 import flash.display.DisplayObjectContainer;
 import flash.display.MovieClip;
 import flash.display.Sprite;
+import flash.events.MouseEvent;
 import flash.text.TextField;
 import flash.text.TextFormatAlign;
 import settings.model.SettingBuilder;
@@ -47,6 +48,9 @@ class ModSettings {
 	static inline final POPUP_LINKAGE = "settings_popup";
 
 	static final PANEL_NAME = ~/^panel_(\d+)$/;
+
+	/** What the hero answers to in a dungeon: see `keepPress`. */
+	static final PRESSES = ["mouseDown", "rightMouseDown", "middleMouseDown"];
 
 	static inline final HEADER_COLOR = 0xFFC400;
 
@@ -317,15 +321,27 @@ class ModSettings {
 	 * The game sets its popup's art up, before it makes a tab of each `panel_N` clip it finds there, top
 	 * to bottom. The art has six, for the game's six tabs: while a mod has a setting of its own, a seventh
 	 * is taken from a second copy of the art, and the seven are laid out in the room of the six, a little
-	 * higher, the reset button a little lower.
+	 * higher, the reset button a little lower. The popup also keeps the presses made on it (`keepPress`).
 	 */
 	public static function popupArt(popup:MovieClip, swfAsset:SwfAsset):Void {
+		if (popup != null)
+			for (type in PRESSES)
+				popup.addEventListener(type, keepPress);
 		try {
 			if (popup != null && swfAsset != null && tabNeeded())
 				addTab(popup, swfAsset);
 		} catch (e:Dynamic) {
 			warn("the settings menu has no tab for the mods: " + Host.errorText(e));
 		}
+	}
+
+	/**
+	 * In a dungeon, a press that reaches the stage makes the hero walk or attack. The game's buttons keep
+	 * theirs, but not a row's name or ground, nor the MODS tab's search line, headers, stars and fold button:
+	 * the popup keeps every press made on it. Not the releases, which end a press started elsewhere.
+	 */
+	static function keepPress(event:MouseEvent):Void {
+		event.stopPropagation();
 	}
 
 	static function addTab(popup:MovieClip, swfAsset:SwfAsset):Void {
