@@ -12,7 +12,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 
 ### Fixed
 
-- Mods: in a dungeon, a mod's button drawn over a button of the HUD gets its clicks, which the HUD took. Thanks to RB7 for finding the cause and the fix.
+- Mods: in a dungeon, a mod's button over a HUD button gets its clicks. Thanks to RB7 for the cause and the fix.
 - Mods: a mod that writes another mod's static through `Type.resolveClass` reaches it (hxScript #91). Thanks to RB7 for finding it.
 
 ### Internal
