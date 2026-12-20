@@ -322,7 +322,7 @@ class RenderWorkers {
 	public static function recordFilter(filter:FragmentFilter, painter:Painter) {
 		var recorder:RecordingPainter = cast painter;
 		var target = filter._target;
-		if (target.is3D || (filter._cached && !filter._cacheRequested)) {
+		if (target.is3D || (filter._cached && !filter._cacheRequested) || filter.drawsKept(painter)) {
 			recorder.deferFilter(filter, null);
 		} else {
 			var sub = recorder.allocRecording();
