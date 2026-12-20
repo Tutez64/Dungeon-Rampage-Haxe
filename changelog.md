@@ -8,7 +8,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 
 ### Improved
 
-- 
+- Dungeons: glows and colour effects on heroes, monsters and projectiles are redrawn only when they change, for about 7% more FPS in a fight (#59). Thanks to Drandoxy.
 
 ### Fixed
 
