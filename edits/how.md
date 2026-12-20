@@ -98,7 +98,7 @@ The polyglot script `./edits/conversion/refresh.cmd` (Bash + PowerShell) drives 
 
 `commit -m "…"` appends a src-only commit on `edits/latest` from the worktree. A `Squash-with:` trailer is recorded on that commit and folded later by `rebase` / `replay` / `squash`.
 
-`import` copies `src/`, `src-steam/`, and the stamp from `edits/latest` onto `master`.
+`import` copies `src/`, `src-steam/`, and the stamp from `edits/latest` onto `master`. Its commit credits the edits it brings, so that a pull request merged on `edits/latest` counts on `master`: the author of most of them is its author (you on a tie, and always after a new pair, which brings your conversion), and each other author gets a `Co-authored-by:` line. The edits it brings are those after the commit whose `src/`, `src-steam/` and stamp are `master`'s; after a new pair, those whose author and title the previous pair's import did not have.
 
 `git range-diff converted/X..edits/X converted/Y..edits/Y` compares two stacks after a rebase.
 

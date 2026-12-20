@@ -25,6 +25,7 @@ Usage: $(basename "$0") <command> [options]
   continue          Resume rebase or cherry-pick after resolving conflicts
   abort             Abort rebase or cherry-pick
   import            Copy src/, src-steam/, and stamp from edits/latest onto master
+                    (credits the authors of the edits it brings)
 
 Stay on a full-tree branch (master). Do not check out converted/ or edits/.
 
@@ -796,19 +797,116 @@ cmd_abort() {
   die "no rebase or cherry-pick in progress"
 }
 
+# What an import copies from a commit: its pair trees.
+pair_trees() {
+  git ls-tree "$1" -- "${PAIR_PATHS[@]}"
+}
+
+# The newest commit of a pair branch that has master's pair trees: the last one imported from it.
+imported_point() {
+  local head_trees c
+  head_trees="$(pair_trees HEAD)"
+  for c in $(git rev-list "$1"); do
+    if [[ "$(pair_trees "$c")" == "$head_trees" ]]; then
+      echo "$c"
+      return
+    fi
+  done
+}
+
+# The edits a new pair brings, oldest first: those whose author and title are not among the ones
+# imported from the pair master has.
+new_pair_commits() {
+  local point old key c
+  local -A imported=()
+  git_has_ref "HEAD:$STAMP_PATH" || return 0
+  old="edits/$(pair_suffix_from_stamp HEAD)"
+  if git_has_ref "refs/heads/$old"; then
+    point="$(imported_point "$old")"
+  fi
+  if [[ -z "${point:-}" ]]; then
+    echo "import: cannot tell which edits are new, so it credits no one else" >&2
+    return 0
+  fi
+  while IFS= read -r key; do
+    imported["$key"]=1
+  done < <(git log --format='%ae%x09%s' "$point")
+  for c in $(git rev-list --reverse converted/latest..edits/latest); do
+    key="$(git log -1 --format='%ae%x09%s' "$c")"
+    [[ -n "${imported[$key]+x}" ]] || echo "$c"
+  done
+}
+
+# Who an import credits: the author of most of the edits it brings (you on a tie, and always after a
+# new pair, which brings your conversion) as its author, the others as co-authors.
+# Sets IMPORT_AUTHOR (empty when it is you) and IMPORT_COAUTHORS.
+import_credits() {
+  local me name email key point new_pair=0 best="" best_count=-1
+  local -a commits=() order=()
+  local -A count=() ident=()
+  IMPORT_AUTHOR=""
+  IMPORT_COAUTHORS=()
+  point="$(imported_point edits/latest)"
+  if [[ -n "$point" ]]; then
+    mapfile -t commits < <(git rev-list --reverse "$point..edits/latest")
+  else
+    new_pair=1
+    mapfile -t commits < <(new_pair_commits)
+  fi
+  [[ "${#commits[@]}" -gt 0 ]] || return 0
+  me="$(git config user.email || true)"
+  me="${me,,}"
+  if [[ "$new_pair" -eq 1 ]]; then
+    best="$me"
+    best_count=1000000
+  fi
+  while IFS=$'\t' read -r name email; do
+    key="${email,,}"
+    if [[ -z "${count[$key]+x}" ]]; then
+      order+=("$key")
+      count[$key]=0
+      ident[$key]="$name <$email>"
+    fi
+    count[$key]=$((${count[$key]} + 1))
+  done < <(git log --no-walk=unsorted --format='%an%x09%ae' "${commits[@]}")
+  for key in "${order[@]}"; do
+    if ((${count[$key]} > best_count)) || { ((${count[$key]} == best_count)) && [[ "$key" == "$me" ]]; }; then
+      best="$key"
+      best_count="${count[$key]}"
+    fi
+  done
+  [[ "$best" == "$me" ]] || IMPORT_AUTHOR="${ident[$best]}"
+  for key in "${order[@]}"; do
+    [[ "$key" == "$best" || "$key" == "$me" ]] || IMPORT_COAUTHORS+=("${ident[$key]}")
+  done
+}
+
 cmd_import() {
   assert_full_worktree
   require_no_sequencer
   git_has_ref refs/heads/edits/latest || die "no edits/latest"
-  local current source
+  local current source coauthor
+  local -a commit_args=()
   current="$(git branch --show-current)"
   [[ "$current" == master ]] || git checkout master
   source="edits/$(pair_suffix_from_stamp edits/latest)"
+  commit_args=(-m "Refresh src from ${source}")
+  import_credits
+  if [[ -n "$IMPORT_AUTHOR" ]]; then
+    commit_args+=(--author "$IMPORT_AUTHOR")
+    echo "import: author $IMPORT_AUTHOR"
+  fi
+  if [[ "${#IMPORT_COAUTHORS[@]}" -gt 0 ]]; then
+    commit_args+=(-m "$(printf 'Co-authored-by: %s\n' "${IMPORT_COAUTHORS[@]}")")
+    for coauthor in "${IMPORT_COAUTHORS[@]}"; do
+      echo "import: co-author $coauthor"
+    done
+  fi
   # checkout adds and updates, but keeps what edits/latest no longer has (a class the game dropped)
   # forced: the pair's files are replaced by edits/latest's whatever their changes
   git rm -r -q -f --ignore-unmatch -- "${PAIR_PATHS[@]}"
   git checkout edits/latest -- "${PAIR_PATHS[@]}"
-  git commit -m "Refresh src from ${source}"
+  git commit "${commit_args[@]}"
 }
 
 [[ $# -gt 0 ]] || { usage >&2; exit 1; }

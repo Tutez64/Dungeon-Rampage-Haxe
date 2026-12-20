@@ -25,6 +25,7 @@ Usage: refresh.cmd <command> [options]
   continue          Resume rebase or cherry-pick after resolving conflicts
   abort             Abort rebase or cherry-pick
   import            Copy src/, src-steam/, and stamp from edits/latest onto master
+                    (credits the authors of the edits it brings)
 
 Stay on a full-tree branch (master). Do not check out converted/ or edits/.
 
@@ -737,6 +738,97 @@ function Invoke-Abort {
     Die "no rebase or cherry-pick in progress"
 }
 
+# What an import copies from a commit: its pair trees.
+function Get-PairTrees([string]$Rev) {
+    (git ls-tree $Rev -- @PairPaths) -join "`n"
+}
+
+# The newest commit of a pair branch that has master's pair trees: the last one imported from it.
+function Get-ImportedPoint([string]$Branch) {
+    $headTrees = Get-PairTrees "HEAD"
+    foreach ($c in @(git rev-list $Branch)) {
+        if ((Get-PairTrees $c) -ceq $headTrees) { return $c }
+    }
+    return $null
+}
+
+# The edits a new pair brings, oldest first: those whose author and title are not among the ones
+# imported from the pair master has.
+function Get-NewPairCommits {
+    if (-not (Test-Ref "HEAD:$StampPath")) { return @() }
+    $old = "edits/" + (Get-PairSuffixFromStamp "HEAD")
+    $point = $null
+    if (Test-Ref "refs/heads/$old") { $point = Get-ImportedPoint $old }
+    if (-not $point) {
+        [Console]::Error.WriteLine("import: cannot tell which edits are new, so it credits no one else")
+        return @()
+    }
+    $imported = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($key in @(git log --format='%ae%x09%s' $point)) { [void]$imported.Add($key) }
+    $out = @()
+    foreach ($c in @(git rev-list --reverse "converted/latest..edits/latest")) {
+        $key = (git log -1 --format='%ae%x09%s' $c) -join "`n"
+        if (-not $imported.Contains($key)) { $out += $c }
+    }
+    return $out
+}
+
+# Who an import credits: the author of most of the edits it brings (you on a tie, and always after a
+# new pair, which brings your conversion) as its author, the others as co-authors.
+# Author is empty when it is you.
+function Get-ImportCredits {
+    $credits = @{ Author = ""; CoAuthors = @() }
+    $oldEncoding = [Console]::OutputEncoding
+    # names as git wrote them, accents included (without a console, left as it is)
+    try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+    try {
+        $newPair = $false
+        $point = Get-ImportedPoint "edits/latest"
+        if ($point) {
+            $commits = @(git rev-list --reverse "$point..edits/latest")
+        }
+        else {
+            $newPair = $true
+            $commits = @(Get-NewPairCommits)
+        }
+        if ($commits.Count -eq 0) { return $credits }
+        $me = ((git config user.email) -join "").Trim().ToLowerInvariant()
+        $order = @()
+        $count = @{}
+        $ident = @{}
+        foreach ($line in @(git log --no-walk=unsorted --format='%an%x09%ae' @commits)) {
+            $name, $email = $line -split "`t", 2
+            $key = $email.ToLowerInvariant()
+            if (-not $count.ContainsKey($key)) {
+                $order += $key
+                $count[$key] = 0
+                $ident[$key] = "$name <$email>"
+            }
+            $count[$key]++
+        }
+        $best = ""
+        $bestCount = -1
+        if ($newPair) {
+            $best = $me
+            $bestCount = [int]::MaxValue
+        }
+        foreach ($key in $order) {
+            if ($count[$key] -gt $bestCount -or ($count[$key] -eq $bestCount -and $key -eq $me)) {
+                $best = $key
+                $bestCount = $count[$key]
+            }
+        }
+        if ($best -ne $me) { $credits.Author = $ident[$best] }
+        $credits.CoAuthors = @($order | Where-Object { $_ -ne $best -and $_ -ne $me } | ForEach-Object { $ident[$_] })
+        if ($credits.Author) { Write-Host "import: author $($credits.Author)" }
+        foreach ($coAuthor in $credits.CoAuthors) { Write-Host "import: co-author $coAuthor" }
+        return $credits
+    }
+    finally {
+        try { [Console]::OutputEncoding = $oldEncoding } catch { }
+    }
+}
+
 function Invoke-Import {
     Assert-FullWorktree
     Assert-NoSequencer
@@ -744,11 +836,17 @@ function Invoke-Import {
     $current = (git branch --show-current).Trim()
     if ($current -ne "master") { Invoke-Git checkout master }
     $source = "edits/" + (Get-PairSuffixFromStamp "edits/latest")
+    $commitArgs = @("commit", "-m", "Refresh src from $source")
+    $credits = Get-ImportCredits
+    if ($credits.Author) { $commitArgs += @("--author", $credits.Author) }
+    if ($credits.CoAuthors.Count -gt 0) {
+        $commitArgs += @("-m", (($credits.CoAuthors | ForEach-Object { "Co-authored-by: $_" }) -join "`n"))
+    }
     # checkout adds and updates, but keeps what edits/latest no longer has (a class the game dropped)
     # forced: the pair's files are replaced by edits/latest's whatever their changes
     Invoke-Git rm -r -q -f --ignore-unmatch -- @PairPaths
     Invoke-Git checkout edits/latest -- @PairPaths
-    Invoke-Git commit -m "Refresh src from $source"
+    Invoke-Git @commitArgs
 }
 
 if ($args.Count -eq 0) { Show-Usage; exit 1 }
