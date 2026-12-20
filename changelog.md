@@ -8,13 +8,13 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 
 ### Improved
 
-- Dungeons: glows and colour effects on heroes, monsters and projectiles are redrawn only when they change, for about 7% more FPS in a fight (#59). Thanks to Drandoxy.
-- Dungeons: which props are out of view is checked less often, for a little less work each frame (#60). Thanks to Drandoxy.
+- Dungeons: glows and colour effects on heroes, monsters and projectiles are redrawn only when they change, for about 7% more FPS in a fight (#59). Thanks to @Drandoxy.
+- Dungeons: which props are out of view is checked less often, for a little less work each frame (#60). Thanks to @Drandoxy.
 
 ### Fixed
 
-- Mods: in a dungeon, a mod's button over a HUD button gets its clicks. Thanks to RB7 for the cause and the fix.
-- Mods: a mod that writes another mod's static through `Type.resolveClass` reaches it (hxScript #91). Thanks to RB7 for finding it.
+- Mods: in a dungeon, a mod's button over a HUD button gets its clicks. Thanks to @Ricardo-Bertolotti for the cause and the fix.
+- Mods: a mod that writes another mod's static through `Type.resolveClass` reaches it (hxScript #91). Thanks to @Ricardo-Bertolotti for finding it.
 - Settings: in a dungeon, a click in the menu, such as on the MODS tab's search line or headers, no longer moves the hero.
 
 ### Internal
