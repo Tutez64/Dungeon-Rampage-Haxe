@@ -91,7 +91,7 @@ import flash.errors.ArgumentError;
 
 	@:allow(starling.display) var _lastParentOrSelfChangeFrameID:UInt = 0;
 
-	@:allow(starling.display) var _lastChildChangeFrameID:UInt = 0;
+	@:allow(starling.display, starling.filters) var _lastChildChangeFrameID:UInt = 0;
 
 	@:allow(starling.display) var _tokenFrameID:UInt = 0;
 
@@ -451,10 +451,20 @@ import flash.errors.ArgumentError;
 		return _maskee != null;
 	}
 
+	/** The last frame that changed more of this object itself than its place or alpha, for `FragmentFilter`. **/
+	@:allow(starling.filters) var _lastLookChangeFrameID:UInt = 0;
+
+	function setPlaceChanged() {
+		var lookChange = _lastLookChangeFrameID;
+		setRequiresRedraw();
+		_lastLookChangeFrameID = lookChange;
+	}
+
 	public function setRequiresRedraw() {
 		var _loc1_ = ASCompat.coerce(if (_parent != null) _parent else _maskee, DisplayObject);
 		var _loc2_:Int = Starling.frameID;
 		_lastParentOrSelfChangeFrameID = (_loc2_ : UInt);
+		_lastLookChangeFrameID = (_loc2_ : UInt);
 		_hasVisibleArea = _alpha != 0 && _visible && _maskee == null && _scaleX != 0 && _scaleY != 0;
 		while (_loc1_ != null && _loc1_._lastChildChangeFrameID != (_loc2_ : UInt)) {
 			_loc1_._lastChildChangeFrameID = (_loc2_ : UInt);
@@ -482,7 +492,7 @@ import flash.errors.ArgumentError;
 	/*starling_internal*/
 	public function setTransformationChanged() {
 		_transformationChanged = true;
-		setRequiresRedraw();
+		setPlaceChanged();
 	}
 
 	/*starling_internal*/
@@ -586,7 +596,7 @@ import flash.errors.ArgumentError;
 	function set_transformationMatrix(matrix:Matrix):Matrix {
 		var _loc2_ = Math.NaN;
 		_loc2_ = 0.7853981633974483;
-		setRequiresRedraw();
+		setPlaceChanged();
 		_transformationChanged = false;
 		_transformationMatrix.copyFrom(matrix);
 		_pivotX = _pivotY = 0;
@@ -858,7 +868,7 @@ import flash.errors.ArgumentError;
 	function set_alpha(value:Float):Float {
 		if (value != _alpha) {
 			_alpha = value < 0 ? 0 : (value > 1 ? 1 : value);
-			setRequiresRedraw();
+			setPlaceChanged();
 		}
 		return value;
 	}

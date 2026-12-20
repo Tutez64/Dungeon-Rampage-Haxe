@@ -63,6 +63,9 @@ import starling.utils.SystemUtil;
 
 	var _batchCacheExclusions:Vector<DisplayObject>;
 
+	/** Counts the objects of the display list given to `excludeFromCache`, without the painter's own batches. **/
+	@:allow(starling.filters) var _numObjectExclusions:Int = 0;
+
 	var _batchTrimInterval:Int = 250;
 
 	var _batchProcessor:BatchProcessor;
@@ -452,6 +455,9 @@ import starling.utils.SystemUtil;
 	public function excludeFromCache(object:DisplayObject) {
 		if (object != null) {
 			_batchCacheExclusions[_batchCacheExclusions.length] = object;
+			if (object.parent != null) {
+				_numObjectExclusions++;
+			}
 		}
 	}
 

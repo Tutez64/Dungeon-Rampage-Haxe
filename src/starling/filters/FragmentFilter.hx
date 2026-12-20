@@ -91,6 +91,56 @@ import flash.errors.ArgumentError;
 		_quad = null;
 	}
 
+	// An animated target looks the same for several frames: the result of the passes is kept until it changes
+
+	/** Whether `_quad` holds a result drawn to be kept, with all of the target. **/
+	var _kept:Bool = false;
+
+	/** The frame of the last passes, 0 if their result is not to be used again. **/
+	var _passFrameID:UInt = 0;
+
+	var _passScale:Float = 0;
+
+	var _passMatrix:Matrix = new Matrix();
+
+	/** The passes draw the target with the blend mode it inherits. **/
+	var _passBlendMode:String;
+
+	/** For how many frames the last result was good. **/
+	var _goodFrames:Int = 0;
+
+	/** Whether the passes would give their last result again, at another place at most. **/
+	function isResultGood(painter:Painter):Bool {
+		var matrix = painter.state.modelviewMatrix;
+		return _passFrameID != 0
+			&& _target._lastLookChangeFrameID <= _passFrameID
+			&& _target._lastChildChangeFrameID <= _passFrameID
+			&& matrix.a == _passMatrix.a
+			&& matrix.b == _passMatrix.b
+			&& matrix.c == _passMatrix.c
+			&& matrix.d == _passMatrix.d
+			&& Starling.contentScaleFactor == _passScale
+			&& painter.state.blendMode == _passBlendMode;
+	}
+
+	/** Whether `render` draws the kept result, without the target. **/
+	@:allow(starling.rendering) function drawsKept(painter:Painter):Bool {
+		return _kept && isResultGood(painter);
+	}
+
+	/** Whether all of the target is on the stage: the passes leave out the rest, unless their result is to be kept. **/
+	function isTargetInView():Bool {
+		if (_target.stage == null) {
+			return false;
+		}
+		var bounds = _target.getBounds(_target.stage, Pool.getRectangle());
+		var view = Starling.current.stage.getStageBounds(null, Pool.getRectangle());
+		var inView = view.containsRect(bounds);
+		Pool.putRectangle(view);
+		Pool.putRectangle(bounds);
+		return inView;
+	}
+
 	function onContextCreated(event:ASObject) {
 		setRequiresRedraw();
 	}
@@ -109,6 +159,30 @@ import flash.errors.ArgumentError;
 		if (_target.is3D) {
 			_cached = _cacheRequested = false;
 		}
+		if (!_cached && !_alwaysDrawToBackBuffer && !_target.is3D) {
+			var good = isResultGood(painter);
+			if (good) {
+				_goodFrames++;
+				if (_kept) {
+					if (_quad.visible) {
+						_quad.render(painter);
+					}
+					return;
+				}
+			}
+			// Worth keeping from the second frame on, or at once if the one before was
+			_kept = (good || _goodFrames > 1) && isTargetInView();
+			if (!good) {
+				_goodFrames = 0;
+			}
+			_passFrameID = Starling.frameID;
+			_passScale = Starling.contentScaleFactor;
+			_passMatrix.copyFrom(painter.state.modelviewMatrix);
+			_passBlendMode = painter.state.blendMode;
+			renderPasses(painter, _kept);
+			return;
+		}
+		_kept = false;
 		if (!_cached || _cacheRequested) {
 			renderPasses(painter, _cacheRequested);
 			_cacheRequested = false;
@@ -137,7 +211,10 @@ import flash.errors.ArgumentError;
 		var _loc8_ = Starling.current.stage;
 		if (!forCache && (_alwaysDrawToBackBuffer || _target.requiresRedraw)) {
 			_loc10_ = painter.state.alpha == 1 && (!_maintainResolutionAcrossPasses || _resolution == 1);
+			// The target told of its change, so a filter around this one need not count it
+			var counted = painter._numObjectExclusions;
 			painter.excludeFromCache(_target);
+			painter._numObjectExclusions = counted;
 		}
 		if (_target == Starling.current.root) {
 			_loc8_.getStageBounds(_target, _loc11_);
@@ -176,10 +253,15 @@ import flash.errors.ArgumentError;
 		painter.state.setRenderTarget(_loc5_, true, _antiAliasing);
 		painter.state.setProjectionMatrix(_loc11_.x, _loc11_.y, _loc5_.root.width, _loc5_.root.height, _loc8_.stageWidth, _loc8_.stageHeight,
 			_loc8_.cameraPosition);
+		var exclusions = painter._numObjectExclusions;
 		if (_recorded != null) {
 			starling.rendering.RenderWorkers.replay(painter, _recorded);
 		} else {
 			_target.render(painter);
+		}
+		if (painter._numObjectExclusions != exclusions) {
+			// Something below the target may look different without telling
+			_passFrameID = 0;
 		}
 		painter.finishMeshBatch();
 		painter.state.setModelviewMatricesToIdentity();
@@ -297,6 +379,7 @@ import flash.errors.ArgumentError;
 	}
 
 	function setRequiresRedraw() {
+		_passFrameID = 0;
 		dispatchEventWith("change");
 		if (_target != null) {
 			_target.setRequiresRedraw();
@@ -426,6 +509,7 @@ import flash.errors.ArgumentError;
 		if (target != _target) {
 			_loc2_ = _target;
 			_target = target;
+			_passFrameID = 0;
 			if (target == null) {
 				if (_helper != null) {
 					_helper.purge();
