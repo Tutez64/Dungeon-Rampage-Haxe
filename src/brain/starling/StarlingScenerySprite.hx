@@ -228,6 +228,12 @@ class StarlingScenerySprite extends Sprite {
 
 	override public function setRequiresRedraw() {
 		mBoundsValid = false;
+		if (mCulled && !mQuiet) {
+			var layer = ASCompat.reinterpretAs(parent, StarlingLayer);
+			if (layer != null) {
+				layer.cullingDue = true;
+			}
+		}
 		super.setRequiresRedraw();
 		if (!mQuiet) {
 			queueBake(3);

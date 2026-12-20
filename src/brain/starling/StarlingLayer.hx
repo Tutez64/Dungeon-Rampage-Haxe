@@ -70,6 +70,31 @@ class StarlingLayer extends Sprite {
 
 	var mScreenSpace:Bool = false;
 
+	// On how many frames the props are checked against a view that stays about the same
+	static inline final CULL_FRAMES = 4;
+
+	// How far the view may move before they are: well under StarlingScenerySprite.CULL_MARGIN, by which a prop is
+	// shown before it comes into view
+	static inline final CULL_MOVE:Float = 64;
+
+	static var sLayers:Int = 0;
+
+	// Each layer starts on another frame, so they do not all check on the same one
+	var mCullFrame:Int = sLayers++;
+
+	var mCullLeft:Float = Math.NaN;
+
+	var mCullTop:Float = 0;
+
+	var mCullRight:Float = 0;
+
+	var mCullBottom:Float = 0;
+
+	// A culled prop changed and may be in view now, or a bake has shown props that are out of view
+	@:allow(brain.starling) var cullingDue:Bool = false;
+
+	var mCulledProps:Int = 0;
+
 	var mBakeStaticImages:Bool = false;
 
 	var mBaked:Bool = false;
@@ -227,6 +252,23 @@ class StarlingLayer extends Sprite {
 		}
 	}
 
+	function isCullingDue(left:Float, top:Float, right:Float, bottom:Float):Bool {
+		if (!cullingDue
+			&& ++mCullFrame % CULL_FRAMES != 0
+			&& Math.abs(left - mCullLeft) < CULL_MOVE
+			&& Math.abs(top - mCullTop) < CULL_MOVE
+			&& Math.abs(right - mCullRight) < CULL_MOVE
+			&& Math.abs(bottom - mCullBottom) < CULL_MOVE) {
+			return false;
+		}
+		cullingDue = false;
+		mCullLeft = left;
+		mCullTop = top;
+		mCullRight = right;
+		mCullBottom = bottom;
+		return true;
+	}
+
 	function cullScenerySprites() {
 		var _loc13_ = 0;
 		var _loc3_ = Math.NaN;
@@ -268,6 +310,10 @@ class StarlingLayer extends Sprite {
 			}
 			_loc13_++;
 		}
+		if (!isCullingDue(_loc14_, _loc12_, _loc9_, _loc4_)) {
+			propsCulledLastFrame += mCulledProps;
+			return;
+		}
 		var _loc2_ = 0;
 		_loc8_ = 0;
 		while (_loc8_ < _loc6_) {
@@ -281,6 +327,7 @@ class StarlingLayer extends Sprite {
 			}
 			_loc8_++;
 		}
+		mCulledProps = _loc2_;
 		propsCulledLastFrame += _loc2_;
 	}
 
@@ -383,6 +430,7 @@ class StarlingLayer extends Sprite {
 		mAnyViolated = false;
 		mNewStatics = false;
 		mQuietFrames = 0;
+		cullingDue = true;
 		bakeFull = bakeFull + 1;
 		bakeRebuilds = bakeRebuilds + 1;
 	}
@@ -672,6 +720,7 @@ class StarlingLayer extends Sprite {
 			bakeSpan(_loc1_, _loc4_);
 		}
 		mAnyViolated = false;
+		cullingDue = true;
 		bakeRebuilds = bakeRebuilds + 1;
 	}
 
