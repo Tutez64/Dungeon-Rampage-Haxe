@@ -10,7 +10,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 
 - Dungeons: glows and colour effects on heroes, monsters and projectiles are redrawn only when they change, for about 7% more FPS in a fight (#59). Thanks to @Drandoxy.
 - Dungeons: which props are out of view is checked less often, for a little less work each frame (#60). Thanks to @Drandoxy.
-- Interface: objects with no cached bitmap skip its update, for a little less work each frame (Tutez64/openfl#3). Thanks to @Drandoxy.
+- Interface: objects with no cached bitmap skip its update, and containers with nothing to draw are left out of the render until they change, for a little less work each frame (Tutez64/openfl#3, Tutez64/openfl#4). Thanks to @Drandoxy.
 
 ### Fixed
 
