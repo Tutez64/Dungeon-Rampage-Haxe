@@ -18,6 +18,8 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 - Mods: a mod that writes another mod's static through `Type.resolveClass` reaches it (hxScript #91). Thanks to @Ricardo-Bertolotti for finding it.
 - Settings: in a dungeon, a click in the menu, such as on the MODS tab's search line or headers, no longer moves the hero.
 - Dungeons: a teammate whose name has characters such as 𝔎 or 😀 no longer makes the HUD disappear until a restart, and the end screen break, after a short chat message.
+- Mods: `onStateExit` also tells of the town's screen that closes when the town is left. Thanks to @Drandoxy for finding it.
+- Dungeons: a growth effect cut short no longer causes an error.
 
 ### Internal
 
