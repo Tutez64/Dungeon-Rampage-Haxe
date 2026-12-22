@@ -3,6 +3,9 @@ package mods.api_tour;
 import dBGlobals.DBGlobal;
 import distributedObjects.DistributedDungeonFloor;
 import distributedObjects.NPCGameObject;
+import facade.DBFacade;
+import gameMasterDictionary.GMHero;
+import gameMasterDictionary.GMMap;
 import mods.api.Mod;
 import mods.api.Context;
 import mods.api.Dictionaries;
@@ -255,6 +258,34 @@ class Main extends Mod {
 			throws(function() Dictionaries.set(null, "a", 1)) && throws(function() Dictionaries.get([], "a")));
 	}
 
+	/** The game's own classes around a dictionary, empty ones and then two it filled. */
+	function checkGameMaps(facade:DBFacade):Void {
+		for (map in ([new collections.Map(), new GMMap()] : Array<Dynamic>)) {
+			var name = Type.getClassName(Type.getClass(map)) + ": ";
+			Dictionaries.set(map, "panel_1", "text");
+			Dictionaries.set(map, 7, "number");
+			Dictionaries.set(map, "panel_1", "again");
+			Dictionaries.set(map, 7, "eight");
+			check(name + "a value set again is read back, as one entry",
+				Dictionaries.get(map, "panel_1") == "again" && Dictionaries.get(map, 7) == "eight" && map.size == 2 && map.itemFor(7) == "eight");
+			check(name + "a key without an entry reads null", !Dictionaries.exists(map, 8) && Dictionaries.get(map, 8) == null
+				&& !Dictionaries.exists(map, "panel_2") && Dictionaries.get(map, "panel_2") == null);
+			var keys = Dictionaries.keys(map);
+			var values = Dictionaries.values(map);
+			check(name + "every key and value listed", keys.length == 2 && keys.indexOf("panel_1") >= 0 && keys.indexOf(7) >= 0 && values.length == 2
+				&& values.indexOf("again") >= 0 && values.indexOf("eight") >= 0);
+			keys.push(null);
+			check(name + "keys is a copy", Dictionaries.keys(map).length == 2);
+			check(name + "an entry removed is gone, twice is false", Dictionaries.remove(map, 7) && !Dictionaries.remove(map, 7)
+				&& Dictionaries.remove(map, "panel_1") && !Dictionaries.remove(map, "panel_1") && map.size == 0);
+		}
+		var hero:GMHero = Dictionaries.get(facade.gameMaster.heroById, 101);
+		check("the game's heroes: one read by its id, none under another", hero != null && hero.Id == 101
+			&& Dictionaries.get(facade.gameMaster.heroById, 7) == null);
+		check("the account's friends: none under an id that is not one's",
+			Dictionaries.get(facade.dbAccountInfo.friendInfos, 7) == null);
+	}
+
 	function throws(run:Void->Void):Bool {
 		try {
 			run();
@@ -266,6 +297,7 @@ class Main extends Mod {
 
 	override public function ready(ctx:Context):Void {
 		readySeen = true;
+		checkGameMaps(ctx.core.facade);
 		check("ready: tablesLoaded came first", tablesSeen);
 		check("isActive: this mod and the api run", ctx.isActive("api_tour") && ctx.isActive("api"));
 		check("isActive: a mod that is not there does not, nor a null id", !ctx.isActive("no_such_mod") && !ctx.isActive(null));
