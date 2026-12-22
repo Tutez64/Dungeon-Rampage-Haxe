@@ -3,7 +3,7 @@
   "name": "API tour",
   "version": "1.0.0",
   "author": "DRH",
-  "api": "1.7",
+  "api": "1.8",
   "uses": ["extends"],
   "drh": "21",
   "entry": "Main",
