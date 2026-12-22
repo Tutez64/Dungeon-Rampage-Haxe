@@ -13,12 +13,14 @@ import mods.api.MenuButton;
 import mods.api.Subscription;
 import mods.api.account.Account;
 import mods.api.account.OwnedHero;
+import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
 import mods.api.dungeon.Monster;
 import mods.api.dungeon.Tile;
 import mods.api.settings.KeyAction;
 import mods.api_tour.ui.Panel;
+import openfl.display.MovieClip;
 import openfl.display.Sprite;
 import openfl.events.KeyboardEvent;
 import settings.model.KeyBindingValue;
@@ -28,6 +30,8 @@ import settings.model.KeyBindingValue;
  * Each check logs `ok` or `FAIL`; the panel shows the totals and the last check.
  */
 class Main extends Mod {
+	static inline final TOWN_SWF = "Resources/Art2D/UI/db_UI_town.swf";
+
 	var ctx:Context;
 
 	var panel:Panel;
@@ -74,6 +78,9 @@ class Main extends Mod {
 
 	var watch:Null<haxe.Timer>;
 
+	/** The dungeon of the last floor entered. */
+	var toured:Null<Dungeon>;
+
 	var tourKey:KeyAction;
 
 	/** The same key with Ctrl and Shift. */
@@ -95,6 +102,7 @@ class Main extends Mod {
 
 		check("init: account empty", ctx.state.account == null);
 		check("init: no floor", ctx.state.floor == null);
+		check("init: no dungeon", ctx.state.dungeon == null);
 		check("init: no heroes", ctx.state.heroes.length == 0);
 		check("init: not in town", !ctx.state.inTown);
 		check("init: reads its own resources", sys.io.File.getContent(ctx.resources + "/tour.txt") == "api_tour\n");
@@ -124,6 +132,7 @@ class Main extends Mod {
 			check("townEnter after ready", readySeen);
 			check("cancelled handler never ran", cancelledCalls == 0);
 			check("town: no floor", ctx.state.floor == null);
+			check("town: no dungeon", ctx.state.dungeon == null);
 			check("town: no players", ctx.state.players.length == 0);
 			check("town: inTown", ctx.state.inTown);
 			checkEquipPet();
@@ -142,6 +151,7 @@ class Main extends Mod {
 			check("closure keeps its string literal", literal.length == 15 && literal.charAt(8) == "l");
 		});
 		checkSettings();
+		checkSaved();
 		checkMenuButton();
 		checkDictionaries();
 
@@ -272,6 +282,41 @@ class Main extends Mod {
 		});
 	}
 
+	/** A value kept from one run to the next, and what the mod finds when its file was damaged or removed. */
+	function checkSaved():Void {
+		var file = ctx.data + "/tour_saved.json";
+		var before:Dynamic = ctx.load("tour_saved");
+		check("save: kept since the last run", before == null || before.runs > 0);
+		var runs:Int = before == null ? 1 : before.runs + 1;
+		check("save: written", ctx.save("tour_saved", {runs: runs, name: "Zoé", list: [1, 2.5, null], on: true}));
+		var held:Dynamic = ctx.load("tour_saved");
+		check("load: what was saved", held.runs == runs && held.name == "Zoé" && held.list.length == 3 && held.list[1] == 2.5 && held.on == true);
+		check("load: nothing under a name never saved", ctx.load("tour_never") == null);
+		ctx.save("tour_saved", {runs: runs});
+		sys.io.File.saveContent(file, "{\"runs\": ");
+		held = ctx.load("tour_saved");
+		check("load: a damaged file gives its last content", held != null && held.runs == runs && held.on == true);
+		sys.FileSystem.deleteFile(file);
+		check("load: nothing once the file is removed", ctx.load("tour_saved") == null);
+		ctx.save("tour_saved", {runs: runs});
+		check("save: the name of the settings or a path is refused",
+			throws(function() ctx.save("Settings", 1)) && throws(function() ctx.load("../tour")) && throws(function() ctx.save("", 1)));
+		check("art: none before ready", throws(function() ctx.art(TOWN_SWF, "popup", function(_) {})));
+	}
+
+	/** The game's popup, twice, then what the game does not have. */
+	function checkArt():Void {
+		var clips:Array<MovieClip> = [];
+		for (i in 0...2)
+			ctx.art(TOWN_SWF, "popup", function(clip) {
+				clips.push(clip);
+				if (clips.length == 2)
+					check("art: a new clip of the game's each time", clips[0] != null && clips[0].numChildren > 0 && clips[1] != null && clips[0] != clips[1]);
+			});
+		ctx.art(TOWN_SWF, "no_such_symbol", function(clip) check("art: null for a symbol the game does not have", clip == null));
+		ctx.art("Resources/Art2D/UI/no_such_file.swf", "popup", function(clip) check("art: null for a file the game does not have", clip == null));
+	}
+
 	/** On a map of the mod's own, which the game's functions take as one of its dictionaries. */
 	function checkDictionaries():Void {
 		var dictionary = new haxe.ds.ObjectMap<Dynamic, Dynamic>();
@@ -343,6 +388,7 @@ class Main extends Mod {
 		readySeen = true;
 		checkGameMaps(ctx.core.facade);
 		checkSharedKey(ctx.core.facade);
+		checkArt();
 		check("ready: tablesLoaded came first", tablesSeen);
 		check("isActive: this mod and the api run", ctx.isActive("api_tour") && ctx.isActive("api"));
 		check("isActive: a mod that is not there does not, nor a null id", !ctx.isActive("no_such_mod") && !ctx.isActive(null));
@@ -421,6 +467,12 @@ class Main extends Mod {
 		check("floorEnter: state.floor is this floor", ctx.state.floor == floor);
 		check("floorEnter: number >= 1", floor.number >= 1);
 		check("floorEnter: map set", floor.map != "");
+		var dungeon = ctx.state.dungeon;
+		check("floorEnter: its dungeon there, the same on each floor", dungeon != null && (floor.number == 1) == (dungeon != toured));
+		toured = dungeon;
+		check("dungeon: name set", dungeon.name != "" && dungeon.name.indexOf("GML:") != 0);
+		check("dungeon: as many floors as this one's number at least", dungeon.floorCount >= floor.number);
+		check("dungeon: map is its floors'", dungeon.map == floor.map);
 		check("floorEnter: not in town", !ctx.state.inTown);
 		var tiles = floor.tiles;
 		check("floorEnter: tiles set, each with a category", tiles.length > 0 && Lambda.foreach(tiles, tile -> tile.id != "" && tile.category != ""));
@@ -431,7 +483,7 @@ class Main extends Mod {
 		for (tile in floor.tiles)
 			categories.set(tile.category, (categories.exists(tile.category) ? categories.get(tile.category) : 0) + 1);
 		check("floorEnter: tiles have four sides", Lambda.foreach(floor.tiles, tile -> tile.exits.length == 4));
-		ctx.log("floor " + floor.id + " #" + floor.number + " " + floor.map + ", tiles "
+		ctx.log("floor " + floor.id + " #" + floor.number + " of " + dungeon.floorCount + ", " + floor.map + " " + dungeon.name + ", tiles "
 			+ [for (category => count in categories) category + " " + count].join(", ") + ", one-sided exits " + oneSided(floor.tiles));
 		// Monsters come after the floor and its heroes.
 		haxe.Timer.delay(() -> checkMonsters(floor), 3000);
@@ -478,6 +530,7 @@ class Main extends Mod {
 	function onFloorExit(floor:Floor):Void {
 		check("floorExit: floor was entered", floorsEntered.exists(Std.string(floor.id)));
 		check("floorExit: state.floor moved off it", ctx.state.floor != floor);
+		check("floorExit: its dungeon still there", ctx.state.dungeon != null && ctx.state.dungeon == toured);
 		if (watch != null) {
 			watch.stop();
 			watch = null;
@@ -584,6 +637,7 @@ class Main extends Mod {
 		check("heroSpawned: after its floorEnter", ctx.state.floor != null);
 		check("heroSpawned: in state.heroes", ctx.state.heroes.indexOf(hero) >= 0);
 		check("heroSpawned: class and level set", hero.classId != 0 && hero.className != "" && hero.level > 0);
+		check("heroSpawned: hit points and mana within their most", hero.hp > 0 && hero.hp <= hero.maxHp && hero.mana <= hero.maxMana && hero.maxMana > 0);
 		check("heroSpawned: on a tile of its floor", Lambda.exists(ctx.state.floor.tiles, tile -> tile.contains(hero.x, hero.y)));
 		var player = hero.player;
 		check("heroSpawned: player set", player != null);
@@ -622,7 +676,7 @@ class Main extends Mod {
 			ctx.overlay.removeChild(icon);
 		}
 		ctx.log("hero " + hero.id + " of " + player.accountId + " " + player.name + (hero.local ? " (local)" : "") + ", " + hero.className
-			+ " lv " + hero.level + ", friend " + player.isFriend);
+			+ " lv " + hero.level + ", hp " + hero.hp + "/" + hero.maxHp + ", mana " + hero.mana + "/" + hero.maxMana + ", friend " + player.isFriend);
 	}
 
 	function onHeroDespawned(hero:Hero):Void {
@@ -641,7 +695,7 @@ class Main extends Mod {
 			return;
 		check("heroDespawned: read empty after its handlers",
 			Lambda.foreach(despawned, hero -> hero.classId == 0 && hero.className == "" && hero.level == 0 && hero.weapons.length == 0 && hero.x == 0
-				&& hero.y == 0));
+				&& hero.y == 0 && hero.hp == 0 && hero.maxHp == 0 && hero.mana == 0 && hero.maxMana == 0));
 		despawned = [];
 	}
 
