@@ -27,16 +27,18 @@ They need git. Publishing needs a GitHub account.
 Three things no command checks, which the index's reviewer does ([Mod repository](modding.md#mod-repository)):
 
 - **License.** Keep the template's GPLv3 or pick another GPL-compatible one.
-- **The game's art.** `Resources/` is for your own files. An icon or a picture that is in the game is loaded from the game when the mod runs, never copied into the mod.
+- **The game's art.** `Resources/` is for your own files. An icon or a picture that is in the game is loaded from the game when the mod runs, with `context.art`, never copied into the mod.
 - **A mod made from another.** If yours starts from a mod of the index, its shown zone says which one, and whether yours replaces it, so that a player does not enable both.
 
 ## Write
 
 The entry is `src/Main.hx`, a `mods.api.Mod`. Each file under `src/` is in `mods.<id>` or the sub-package of its folder ([package rule](modding.md#modjson)). The [`api` reference](https://github.com/Tutez64/DRH-Mod-API/blob/master/docs/api.md) lists what the mod gets: its lifecycle, the game's events and live state, the overlay to draw on, and its folders, `Resources/` to read and `data` to write.
 
-A mod that only uses the `api` keeps working across DRH updates. Reaching the game's own classes, through `context.core`, makes it `extends`: add `"uses": ["extends"]` and `drh`, the DRH tags it was tested on, to `mod.json` ([Mod kinds](modding.md#mod-kinds)). The launcher warns its players that a DRH update may break it. Inspector shows how, and what there is to reach.
+A mod that only uses the `api` keeps working across DRH updates. Reaching the game itself, its classes through `context.core`, its pictures with `context.art` or its dictionaries with `Dictionaries`, makes it `extends`: add `"uses": ["extends"]` and `drh`, the DRH tags it was tested on, to `mod.json` ([Mod kinds](modding.md#mod-kinds)). The launcher warns its players that a DRH update may break it. Inspector shows how, and what there is to reach.
 
 An option, in the game's MODS tab, changes how the mod behaves. Turning the whole mod off is the launcher's, and showing or hiding what it draws during play is a key action, in CONTROLS: neither needs a row in the settings. A panel of the mod's own is not for its options: it is for what is set while seeing the result, such as a position, a size or a look, and the row or key action that opens it names what it sets.
+
+What the mod keeps from one run to the next goes through `context.save` and `context.load`: a file it writes over by itself can be lost when the game stops meanwhile. Options and key actions are kept without it.
 
 A mod with a window to open from the town or a dungeon puts its button under the game's settings one with `context.menuButton`, rather than at a place of its own, where another mod's may be. The player chooses where it shows, so the mod has no option for that.
 
