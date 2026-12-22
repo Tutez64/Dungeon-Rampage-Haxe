@@ -121,15 +121,11 @@ class TeleportTimelineAction extends AttackTimelineAction {
 	}
 
 	function ResetMovement() {
-		var _loc1_:HeroGameObjectOwner = null;
 		mFramesElapsed = (0 : UInt);
 		if (mActorView != null && mActorView.body != null) {}
 		if (mMovementTask != null) {
 			mMovementTask.destroy();
 			mMovementTask = null;
-		}
-		if (Std.isOfType(mDBFacade.gameObjectManager.getReferenceFromId(mActorGameObject.id), HeroGameObjectOwner)) {
-			_loc1_ = ASCompat.reinterpretAs(mDBFacade.gameObjectManager.getReferenceFromId(mActorGameObject.id), HeroGameObjectOwner);
 		}
 	}
 
