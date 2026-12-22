@@ -38,6 +38,8 @@ A mod that only uses the `api` keeps working across DRH updates. Reaching the ga
 
 An option, in the game's MODS tab, changes how the mod behaves. Turning the whole mod off is the launcher's, and showing or hiding what it draws during play is a key action, in CONTROLS: neither needs a row in the settings. A panel of the mod's own is not for its options: it is for what is set while seeing the result, such as a position, a size or a look, and the row or key action that opens it names what it sets.
 
+A mod with a window to open from the town or a dungeon puts its button under the game's settings one with `context.menuButton`, rather than at a place of its own, where another mod's may be. The player chooses where it shows, so the mod has no option for that.
+
 ## Performance
 
 What a mod runs on every frame, in an `ENTER_FRAME` handler or a timer as frequent, is added to every frame of every player who has it. That is where a mod's cost is: one that goes through every actor on each frame can cost more than all the other mods together.
