@@ -229,6 +229,9 @@ class TownStateMachine extends StateMachine {
 
 	public function exit() {
 		mTownHeader.hide();
+		#if cpp
+		modding.Host.stateExited(this, this.currentState);
+		#end
 		this.currentState.exitState();
 		this.currentState = null;
 	}
