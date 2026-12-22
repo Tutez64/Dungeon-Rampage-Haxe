@@ -6,6 +6,7 @@ import distributedObjects.NPCGameObject;
 import mods.api.Mod;
 import mods.api.Context;
 import mods.api.Dictionaries;
+import mods.api.MenuButton;
 import mods.api.Subscription;
 import mods.api.account.Account;
 import mods.api.account.OwnedHero;
@@ -15,6 +16,7 @@ import mods.api.dungeon.Monster;
 import mods.api.dungeon.Tile;
 import mods.api.settings.KeyAction;
 import mods.api_tour.ui.Panel;
+import openfl.display.Sprite;
 
 /**
  * Touches every member of the modding API and checks what docs/modding.md promises.
@@ -71,6 +73,9 @@ class Main extends Mod {
 
 	var pressSeen:Bool = false;
 
+	/** Times the tour's round button had its icon drawn. */
+	var iconsDrawn:Int = 0;
+
 	override public function init(ctx:Context):Void {
 		this.ctx = ctx;
 		panel = new Panel();
@@ -125,6 +130,7 @@ class Main extends Mod {
 			check("closure keeps its string literal", literal.length == 15 && literal.charAt(8) == "l");
 		});
 		checkSettings();
+		checkMenuButton();
 		checkDictionaries();
 
 		ctx.onFloorEnter(onFloorEnter);
@@ -191,6 +197,31 @@ class Main extends Mod {
 				pressSeen = true;
 				check("keys: pressed under the key its label gives", tourKey.label != "");
 			}
+		});
+	}
+
+	/** The tour's round button, under the settings one: a yellow disc, pressed by hand. */
+	function checkMenuButton():Void {
+		check("menuButton: no place is refused", throws(function() ctx.menuButton(null, [])));
+		check("menuButton: a place that is not one is refused", throws(function() ctx.menuButton(null, [MenuButton.TOWN, "shop"])));
+		var button = ctx.menuButton(null, [MenuButton.TOWN, MenuButton.DUNGEONS]);
+		check("menuButton: a second one is refused", throws(function() ctx.menuButton(null, [MenuButton.TOWN])));
+		check("menuButton: visible at first", button.visible);
+		button.icon = function(into:Sprite) {
+			iconsDrawn++;
+			into.graphics.beginFill(0xFFD23A);
+			into.graphics.drawCircle(0, 0, 16);
+			into.graphics.endFill();
+		};
+		check("menuButton: its icon waits for the game", iconsDrawn == 0);
+		button.onPress(function() ctx.log("ok   menuButton: the tour's button pressed"));
+		var told = false;
+		ctx.onTownEnter(function() {
+			if (told)
+				return;
+			told = true;
+			// Not when the player hid it, in the settings of the api.
+			haxe.Timer.delay(function() check("menuButton: its icon drawn in town", iconsDrawn > 0), 5000);
 		});
 	}
 
