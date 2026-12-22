@@ -7,6 +7,8 @@ import brain.stateMachine.StateMachine;
 import modding.ModContext;
 import mods.api.Context;
 import mods.api.Mod;
+import stateMachine.mainStateMachine.LoadingScreenState;
+import town.TownStateMachine;
 
 /**
  * Checks what the core's generic events promise (docs/modding.md, lifecycle): nothing before `ready`,
@@ -30,6 +32,9 @@ class Main extends Mod {
 	/** Every id ever ready, to count those a later object takes again. */
 	var idsSeen:Map<String, Bool> = new Map();
 
+	/** The town's screen entered (home, inventory, map...) and not left yet. */
+	var townScreen:State;
+
 	var counts:Map<String, Int> = new Map();
 
 	var breaches:Map<String, String> = new Map();
@@ -47,7 +52,8 @@ class Main extends Mod {
 			"fields only for ready objects",
 			"fields named",
 			"state entered is current",
-			"state exited is current"
+			"state exited is current",
+			"town's screen left with the town"
 		])
 			rules.push(rule);
 		core.onObjectReady(objectReady);
@@ -104,11 +110,17 @@ class Main extends Mod {
 
 	function stateEnter(machine:StateMachine, state:State):Void {
 		bump("states");
+		if (Std.isOfType(machine, TownStateMachine))
+			townScreen = state;
+		else if (Std.isOfType(state, LoadingScreenState))
+			check("town's screen left with the town", townScreen == null, townScreen == null ? "" : townScreen.name);
 		check("nothing before ready", readySeen, "a state before ready");
 		check("state entered is current", machine.currentState == state, state.name);
 	}
 
 	function stateExit(machine:StateMachine, state:State):Void {
+		if (Std.isOfType(machine, TownStateMachine))
+			townScreen = null;
 		check("nothing before ready", readySeen, "a state before ready");
 		check("state exited is current", machine.currentState == state, state.name);
 	}
