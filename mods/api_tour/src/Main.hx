@@ -20,6 +20,8 @@ import mods.api.dungeon.Tile;
 import mods.api.settings.KeyAction;
 import mods.api_tour.ui.Panel;
 import openfl.display.Sprite;
+import openfl.events.KeyboardEvent;
+import settings.model.KeyBindingValue;
 
 /**
  * Touches every member of the modding API and checks what docs/modding.md promises.
@@ -73,6 +75,13 @@ class Main extends Mod {
 	var watch:Null<haxe.Timer>;
 
 	var tourKey:KeyAction;
+
+	/** The same key with Ctrl and Shift. */
+	var tourCombo:KeyAction;
+
+	var comboPresses:Int = 0;
+
+	var keyPresses:Int = 0;
 
 	var pressSeen:Bool = false;
 
@@ -200,7 +209,42 @@ class Main extends Mod {
 				pressSeen = true;
 				check("keys: pressed under the key its label gives", tourKey.label != "");
 			}
+			keyPresses++;
 		});
+		tourCombo = ctx.keys.action("tourCombo", "Tour combo", "The tour key with Ctrl and Shift.", 113, true, true);
+		tourCombo.onPress(function() comboPresses++);
+	}
+
+	/** F2 and Ctrl+Shift+F2 are two actions': pressed here, then moved as the settings menu does. */
+	function checkSharedKey(facade:DBFacade):Void {
+		check("keys: two actions share a key under different modifiers", tourKey.label == "F2" && tourCombo.label == "CTRL+SHIFT+F2");
+		check("keys: the key alone is the plain one's", pressed(facade, false, false) == "key");
+		check("keys: with Shift too, which nobody asks for", pressed(facade, true, false) == "key");
+		check("keys: with Ctrl and Shift, the other's only", pressed(facade, true, true) == "combo");
+		var model = facade.settingsModel;
+		var plain = "mods.api_tour.key.tourKey";
+		var combo = "mods.api_tour.key.tourCombo";
+		model.assignKey(plain, "primary", 114);
+		check("keys: one moved leaves the other its key", tourKey.label == "F3" && tourCombo.label == "CTRL+SHIFT+F2");
+		model.assignKey(plain, "primary", 113);
+		check("keys: moved back, both have it", tourKey.label == "F2" && tourCombo.label == "CTRL+SHIFT+F2");
+		model.assignKey(combo, "alternate", 113);
+		check("keys: a second slot takes it from its own first one only",
+			tourKey.label == "F2" && KeyBindingValue.equals(model.getValue(combo), KeyBindingValue.make(0, 113)));
+		model.resetKeyBinding(combo);
+		check("keys: reset, both have it", tourKey.label == "F2" && KeyBindingValue.equals(model.getValue(combo), KeyBindingValue.make(113, 0)));
+	}
+
+	/** Presses F2 with these modifiers and says whose the press is, and which action is held meanwhile. */
+	function pressed(facade:DBFacade, shift:Bool, ctrl:Bool):String {
+		var keys = keyPresses;
+		var combos = comboPresses;
+		facade.stageRef.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, 0, 113, 0, ctrl, false, shift));
+		var whose = (keyPresses > keys && tourKey.held ? "key" : "") + (comboPresses > combos && tourCombo.held ? "combo" : "");
+		if (tourKey.held && tourCombo.held)
+			whose += " both held";
+		facade.stageRef.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, true, 0, 113, 0, false, false, false));
+		return tourKey.held || tourCombo.held ? whose + " still held" : whose;
 	}
 
 	/** The tour's round button, under the settings one: a yellow disc, pressed by hand. */
@@ -298,6 +342,7 @@ class Main extends Mod {
 	override public function ready(ctx:Context):Void {
 		readySeen = true;
 		checkGameMaps(ctx.core.facade);
+		checkSharedKey(ctx.core.facade);
 		check("ready: tablesLoaded came first", tablesSeen);
 		check("isActive: this mod and the api run", ctx.isActive("api_tour") && ctx.isActive("api"));
 		check("isActive: a mod that is not there does not, nor a null id", !ctx.isActive("no_such_mod") && !ctx.isActive(null));
