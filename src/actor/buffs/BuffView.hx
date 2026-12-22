@@ -24,6 +24,8 @@ class BuffView extends FloorView {
 
 	var mTween:TweenHandle;
 
+	var mScaleUpTween:TweenHandle;
+
 	var mStarlingTintTween:TweenHandle;
 
 	var mStarlingTintProxy:ASObject;
@@ -162,9 +164,11 @@ class BuffView extends FloorView {
 		if (mParentView.root.scaleX <= mNewScale - mScaleUpIncrementScale) {
 			mParentView.root.scaleX += mScaleUpIncrementScale;
 			mParentView.root.scaleY += mScaleUpIncrementScale;
-			mDBFacade.mTween.tweenMaxTo(mParentView.body, mScaleUpIncrementTime / 2, {
+			mDBFacade.mTween.killTween(mScaleUpTween);
+			mScaleUpTween = mDBFacade.mTween.tweenMaxTo(mParentView.body, mScaleUpIncrementTime / 2, {
 				"tint": mTintColor,
 				"onCompleteListener": function() {
+					mScaleUpTween = null;
 					mDBFacade.mTween.tweenMaxTo(mParentView.body, 0, {"removeTint": true});
 				}
 			});
@@ -201,6 +205,10 @@ class BuffView extends FloorView {
 			mDBFacade.mTween.completeTween(mTween);
 			mDBFacade.mTween.killTween(mTween);
 			mTween = null;
+		}
+		if (mScaleUpTween != null) {
+			mDBFacade.mTween.killTween(mScaleUpTween);
+			mScaleUpTween = null;
 		}
 		if (mStarlingTintTween != null) {
 			mDBFacade.mTween.completeTween(mStarlingTintTween);
