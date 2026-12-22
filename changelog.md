@@ -19,7 +19,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 - Settings: in a dungeon, a click in the menu, such as on the MODS tab's search line or headers, no longer moves the hero.
 - Dungeons: a teammate whose name has characters such as 𝔎 or 😀 no longer makes the HUD disappear until a restart, and the end screen break, after a short chat message.
 - Mods: `onStateExit` also tells of the town's screen that closes when the town is left. Thanks to @Drandoxy for finding it.
-- Dungeons: a growth effect cut short no longer causes an error.
+- Dungeons: a growth effect cut short, or a floor that ends during a teleport attack, no longer causes an error.
 
 ### Internal
 
