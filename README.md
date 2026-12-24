@@ -18,8 +18,8 @@ DRH Launcher also provides additional features such as mods, launch option prese
 custom launch arguments, session history with logs and playtime, release history,
 and more.
 
-See the [DRH Launcher README](https://github.com/Tutez64/DRH-Launcher#readme)
-for downloads and installation instructions.
+Download it from [drhlauncher.com](https://drhlauncher.com), which also has the
+installation instructions, the list of mods and the modding docs.
 
 You need to own the official
 [Dungeon Rampage](https://store.steampowered.com/app/3053950/Dungeon_Rampage/)
