@@ -4,7 +4,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 
 ### Added
 
-- 
+- Discord: your profile shows that you play DRH: in town, or your dungeon, its floor and how many play it. `Discord status`, in the interface settings, turns it off.
 
 ### Improved
 

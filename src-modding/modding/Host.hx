@@ -171,6 +171,8 @@ class Host {
 	}
 
 	static function ready(facade:DBFacade):Void {
+		// Not a mod's, but the game is ready for it at the same moment, with or without mods.
+		discord.RichPresence.start(facade);
 		if (!booted || reportReady)
 			return;
 		Host.facade = facade;

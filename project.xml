@@ -69,6 +69,7 @@
 	<source path="src" />
 	<source path="src-steam" if="cpp" />
 	<source path="src-modding" if="cpp" />
+	<source path="src-discord" if="cpp" />
 	<source path="submodules/ax4/compat" />
 
 	<assets path="Resources" embed="false" exclude="*.swf" if="cpp" />
