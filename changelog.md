@@ -20,6 +20,7 @@ The release workflow puts these sections, as the tag has them, in the GitHub rel
 - Dungeons: a teammate whose name has characters such as 𝔎 or 😀 no longer makes the HUD disappear until a restart, and the end screen break, after a short chat message.
 - Mods: a button made from the settings button's art no longer turns opaque in dungeons and back in town.
 - Mods: `onStateExit` also tells of the town's screen that closes when the town is left. Thanks to @Drandoxy for finding it.
+- Controllers: plugging one in or unplugging it no longer freezes the game on Windows (#61). Thanks to @MasterAlexS for the report.
 - Dungeons: a growth effect cut short, or a floor that ends during a teleport attack, no longer causes an error.
 
 ### Internal

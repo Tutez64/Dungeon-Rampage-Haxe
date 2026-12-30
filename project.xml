@@ -62,6 +62,9 @@
 	<define name="openfl_flash_strict" />
 	<define name="openfl_big_endian" />
 	<define name="openfl_capabilities_version" value="51,4,1,0" />
+	<!-- The game reads controllers through Steam Input. SDL, for its own, looked for devices on the main
+	     thread at each one plugged in or unplugged, and froze the game on some Windows machines. -->
+	<define name="lime-disable-gamepads" />
 
 	<setenv name="STEAM_APP_ID" value="3053950" if="cpp" />
 	<dependency name="com.amanitadesign.steam.FRESteamWorks" path="extensions/FRESteamWorks.ane" if="air" />
