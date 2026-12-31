@@ -10,19 +10,31 @@ import openfl.text.TextFormatAlign;
 
 /**
  * What the loading screen shows under its bar: this build's release, the mods that run and those
- * that do not, and a button to the community's Discord server.
+ * that do not, and buttons to the website and to the community's Discord server.
  * `DBFacade.startInitialLoading` calls `show` once the screen's clip is made.
  */
 class LoadingCredits {
+	/** Read as much as clicked: the screen is seen in videos and streams too. */
+	static inline final WEBSITE = "drhlauncher.com";
+
 	static inline final DISCORD = "discord.gg/VvWbNspZrQ";
 
 	static inline final FONT = "Fat Rhino PB";
 
 	static inline final RED = 0xFF0000;
 
-	static inline final BUTTON = 0x5865F2;
+	static inline final WEBSITE_COLOR = 0xC2331F;
 
-	static inline final BUTTON_OVER = 0x7983F5;
+	static inline final WEBSITE_OVER = 0xE0503A;
+
+	static inline final DISCORD_COLOR = 0x5865F2;
+
+	static inline final DISCORD_OVER = 0x7983F5;
+
+	static inline final BUTTON_SIZE = 20;
+
+	/** Between the two buttons. */
+	static inline final GAP = 10;
 
 	/** The block's width before its scale; every line is centred in it. */
 	static inline final WIDTH = 500;
@@ -73,7 +85,14 @@ class LoadingCredits {
 		var failed = stoppedLine(stopped);
 		if (failed != null)
 			y = line(block, failed, 17, y);
-		button(block, "Join the Discord server", "https://" + DISCORD, 26, y + 8);
+		// Its own address on the site, a redirect to the home page, tells how many come from here
+		var website = button(WEBSITE, "https://" + WEBSITE + "/from-game", WEBSITE_COLOR, WEBSITE_OVER);
+		var discord = button("Discord", "https://" + DISCORD, DISCORD_COLOR, DISCORD_OVER);
+		website.x = (WIDTH - website.width - GAP - discord.width) / 2;
+		discord.x = website.x + website.width + GAP;
+		website.y = discord.y = y + 8;
+		block.addChild(website);
+		block.addChild(discord);
 		// On the clip's 1920x1080 stage, right of the studio's logo
 		block.x = 1000;
 		block.y = 600;
@@ -104,27 +123,28 @@ class LoadingCredits {
 		return field;
 	}
 
-	/** A centred button at `y` that opens `url` in the browser. */
-	static function button(block:Sprite, text:String, url:String, size:Int, y:Float):Void {
-		var field = label(text, size, 0xFFFFFF);
-		var width = field.textWidth + size * 1.4;
-		var height = size * 1.5;
+	/** A button, its left edge at 0, that opens `url` in the browser. */
+	static function button(text:String, url:String, color:Int, over:Int):Sprite {
+		var field = label(text, BUTTON_SIZE, 0xFFFFFF);
+		var width = field.textWidth + BUTTON_SIZE * 1.4;
+		var height = BUTTON_SIZE * 1.5;
 		var button = new Sprite();
 		function draw(color:Int):Void {
 			button.graphics.clear();
 			button.graphics.beginFill(color);
-			button.graphics.drawRoundRect((WIDTH - width) / 2, 0, width, height, height, height);
+			button.graphics.drawRoundRect(0, 0, width, height, height, height);
 			button.graphics.endFill();
 		}
-		draw(BUTTON);
+		draw(color);
+		// As wide as the button, for the text not to make it wider
+		field.width = width;
 		field.y = (height - field.textHeight) / 2 - 2;
 		button.addChild(field);
-		button.y = y;
 		button.buttonMode = true;
 		button.mouseChildren = false;
-		button.addEventListener(MouseEvent.ROLL_OVER, function(_) draw(BUTTON_OVER));
-		button.addEventListener(MouseEvent.ROLL_OUT, function(_) draw(BUTTON));
+		button.addEventListener(MouseEvent.ROLL_OVER, function(_) draw(over));
+		button.addEventListener(MouseEvent.ROLL_OUT, function(_) draw(color));
 		button.addEventListener(MouseEvent.CLICK, function(_) openfl.Lib.navigateToURL(new URLRequest(url)));
-		block.addChild(button);
+		return button;
 	}
 }
