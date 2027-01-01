@@ -24,11 +24,12 @@ They need git. Publishing needs a GitHub account.
 2. It opens GitHub's page to create the repository: keep it public and named `DRH-Mod-<Name>` as it suggests (the index takes no other name), then push with the two lines it prints.
 3. Fill `description` in `mod.json`, and `README.md`: its first line is what GitHub visitors read first, replace it with what the repository is; its shown zone is what the launcher shows on the mod's page ([markers](modding.md#mod-repository)). `DRH-Launcher --check-mod <folder>` says what is left.
 
-Three things no command checks, which the index's reviewer does ([Mod repository](modding.md#mod-repository)):
+Four things no command checks, which the index's reviewer does ([Mod repository](modding.md#mod-repository), [Policy](modding.md#policy)):
 
 - **License.** Keep the template's GPLv3 or pick another GPL-compatible one.
 - **The game's art.** `Resources/` is for your own files. An icon or a picture that is in the game is loaded from the game when the mod runs, with `context.art`, never copied into the mod.
 - **A mod made from another.** If yours starts from a mod of the index, its shown zone says which one, and whether yours replaces it, so that a player does not enable both.
+- **Playing by itself.** A mod that attacks or moves the hero by itself does it only when the player is alone or with friends (`Player.isFriend`), and stops while anyone else is in the dungeon.
 
 ## Write
 
