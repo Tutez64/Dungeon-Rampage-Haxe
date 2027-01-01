@@ -13,6 +13,7 @@ import mods.api.MenuButton;
 import mods.api.Subscription;
 import mods.api.account.Account;
 import mods.api.account.OwnedHero;
+import mods.api.dungeon.ChatMessage;
 import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
@@ -80,6 +81,24 @@ class Main extends Mod {
 
 	/** The dungeon of the last floor entered. */
 	var toured:Null<Dungeon>;
+
+	/** The dungeon whose end was told. */
+	var finished:Null<Dungeon>;
+
+	/** Each hero's hit points when last told, and the events about them: all, and off their rules. */
+	var told:Map<String, UInt> = new Map();
+
+	/** When each hero spawned, in `haxe.Timer.stamp` seconds. */
+	var spawnedAt:Map<String, Float> = new Map();
+
+	var heroHurts:Int = 0;
+
+	var heroHurtFaults:Int = 0;
+
+	var placed:Bool = false;
+
+	/** When the floor was entered, in `haxe.Timer.stamp` seconds. */
+	var floorAt:Float = 0;
 
 	var tourKey:KeyAction;
 
@@ -159,6 +178,9 @@ class Main extends Mod {
 		ctx.onFloorExit(onFloorExit);
 		ctx.onHeroSpawned(onHeroSpawned);
 		ctx.onHeroDespawned(onHeroDespawned);
+		ctx.onHeroHurt(onHeroHurt);
+		ctx.onChat(onChat);
+		ctx.onDungeonEnd(onDungeonEnd);
 		ctx.onMonsterSpawned(onMonsterSpawned);
 		ctx.onMonsterHurt(onMonsterHurt);
 		ctx.onMonsterDespawned(onMonsterDespawned);
@@ -463,6 +485,7 @@ class Main extends Mod {
 	}
 
 	function onFloorEnter(floor:Floor):Void {
+		floorAt = haxe.Timer.stamp();
 		floorsEntered.set(Std.string(floor.id), true);
 		check("floorEnter: state.floor is this floor", ctx.state.floor == floor);
 		check("floorEnter: number >= 1", floor.number >= 1);
@@ -536,6 +559,7 @@ class Main extends Mod {
 			watch = null;
 		}
 		check("monsters: each one spawned was despawned before its floor's exit", Lambda.count(monstersTold) == 0);
+		check("heroHurt: hit points that changed, of a hero on the floor, at each of " + heroHurts, heroHurtFaults == 0);
 		check("monsters: their events kept their rules" + (monsterFaults == 0 ? "" : ", first breach: " + monsterFault), monsterFaults == 0);
 		if (looks > 0)
 			check("monsters: the list was the game's actors and the events' at each of " + looks + " looks", lookFaults == 0);
@@ -637,7 +661,18 @@ class Main extends Mod {
 		check("heroSpawned: after its floorEnter", ctx.state.floor != null);
 		check("heroSpawned: in state.heroes", ctx.state.heroes.indexOf(hero) >= 0);
 		check("heroSpawned: class and level set", hero.classId != 0 && hero.className != "" && hero.level > 0);
-		check("heroSpawned: hit points and mana within their most", hero.hp > 0 && hero.hp <= hero.maxHp && hero.mana <= hero.maxMana && hero.maxMana > 0);
+		check("heroSpawned: the most of its hit points and mana set", hero.maxHp > 0 && hero.maxMana > 0);
+		check("toOverlay and placeOf: a place", ctx.toOverlay(hero.x, hero.y) != null && ctx.placeOf(hero.id) != null);
+		var key = Std.string(hero.id);
+		spawnedAt.set(key, haxe.Timer.stamp());
+		told.set(key, hero.hp);
+		haxe.Timer.delay(function() {
+			if (ctx.state.heroes.indexOf(hero) < 0)
+				return;
+			told.set(key, hero.hp);
+			// The server may round up what the game cuts.
+			check("heroSpawned: hit points and mana within their most, a moment later", hero.hp <= hero.maxHp + 1 && hero.mana <= hero.maxMana + 1);
+		}, 150);
 		check("heroSpawned: on a tile of its floor", Lambda.exists(ctx.state.floor.tiles, tile -> tile.contains(hero.x, hero.y)));
 		var player = hero.player;
 		check("heroSpawned: player set", player != null);
@@ -647,6 +682,7 @@ class Main extends Mod {
 		check("player: its hero is this one", player.hero == hero);
 		check("player: local matches its hero", player.local == hero.local);
 		check("player: in state.players", ctx.state.players.indexOf(player) >= 0);
+		check("player: not left with a hero on the floor", !player.left);
 		var weapons = hero.weapons;
 		check("heroSpawned: at least one weapon", weapons.length > 0);
 		check("heroSpawned: weapons known by their kind only, uid 0", Lambda.foreach(weapons, weapon -> weapon.uid == 0));
@@ -677,6 +713,36 @@ class Main extends Mod {
 		}
 		ctx.log("hero " + hero.id + " of " + player.accountId + " " + player.name + (hero.local ? " (local)" : "") + ", " + hero.className
 			+ " lv " + hero.level + ", hp " + hero.hp + "/" + hero.maxHp + ", mana " + hero.mana + "/" + hero.maxMana + ", friend " + player.isFriend);
+	}
+
+	function onHeroHurt(hero:Hero):Void {
+		var key = Std.string(hero.id);
+		heroHurts++;
+		if (ctx.state.heroes.indexOf(hero) < 0 || told.get(key) == hero.hp || haxe.Timer.stamp() - spawnedAt.get(key) < 0.1)
+			heroHurtFaults++;
+		told.set(key, hero.hp);
+		// Once the camera is on it, a while after the floor starts.
+		if (hero.local && !placed && haxe.Timer.stamp() - floorAt > 4) {
+			placed = true;
+			var place = ctx.placeOf(hero.id);
+			check("placeOf: the local hero in the view",
+				place != null && place.x > 0 && place.y > 0 && place.x < ctx.viewWidth && place.y < ctx.viewHeight);
+		}
+	}
+
+	function onChat(message:ChatMessage):Void {
+		check("chat: an account, a name and a text", message.accountId != 0 && message.name != "" && message.text != "");
+		check("chat: its text without the name", !StringTools.startsWith(message.text, message.name + ":"));
+		check("chat: its player is its account's", message.player == null || message.player.accountId == message.accountId);
+		check("chat: local for the local account only", message.local == (ctx.state.account != null && message.accountId == ctx.state.account.id));
+	}
+
+	function onDungeonEnd(dungeon:Dungeon):Void {
+		check("dungeonEnd: the dungeon in progress", dungeon == ctx.state.dungeon && dungeon == toured);
+		check("dungeonEnd: ended, told once", dungeon.ended && dungeon != finished);
+		check("dungeonEnd: its players still there", ctx.state.players.length > 0);
+		finished = dungeon;
+		ctx.log("dungeon ended, won " + dungeon.won + ", floor " + (ctx.state.floor != null) + ", heroes " + ctx.state.heroes.length);
 	}
 
 	function onHeroDespawned(hero:Hero):Void {
