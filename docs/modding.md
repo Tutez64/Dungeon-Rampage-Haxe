@@ -103,7 +103,7 @@ How you hook is `uses` (`extends` / `replace`, or nothing). A `layers` field (cl
 
 **Official tables and `sCode`.** `Resources/Levels/DB_GameMaster.json`, `Resources/Combat/AttackTimeline.json`, and `Resources/Levels/library_server.json` feed `mSecurityGM` / `mSecurityTL` / `mSecuritySL`. The fold only counts runtime `"int"` fields; AttackTimeline is **shallow** (top-level keys of each attack: name, flags, `totalFrames`, the `frames` array object — not nested actions). `{ "type": "helloMod" }` does not change `mSecurityTL`. Timeline/library values are then `% 1097`. `blockCheater()` is only `Hero.BaseMove > 250` in the loaded GameMaster. `sCode` is sent on `ClientRequestEntry`; server use is **unknown**. A mismatch would at most fail dungeon entry (`ResponceCode != 0`). It is not an automatic ban in the client.
 
-v1 does **not** warn or block those three paths in the index, the launcher, or the host. An indexed mod was reviewed and plays; sideload is already labeled unreviewed. Index review still refuses or yanks malware and protocol spoof. A mod that attacks or moves the hero by itself is accepted only if it works solo or with friends, and stops while a stranger is in the dungeon.
+v1 does **not** warn or block those three paths in the index, the launcher, or the host. An indexed mod was reviewed and plays; sideload is already labeled unreviewed. Index review still refuses or yanks malware and protocol spoof. A mod that plays in the player's place (attacks, moves or uses power-ups by itself, for example) is accepted only if it does so solo or with friends, and stops while a stranger is in the dungeon: strangers expect a player behind the hero, not the mod.
 
 ## First-run disclosure
 

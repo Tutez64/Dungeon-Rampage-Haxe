@@ -29,7 +29,7 @@ Four things no command checks, which the index's reviewer does ([Mod repository]
 - **License.** Keep the template's GPLv3 or pick another GPL-compatible one.
 - **The game's art.** `Resources/` is for your own files. An icon or a picture that is in the game is loaded from the game when the mod runs, with `context.art`, never copied into the mod.
 - **A mod made from another.** If yours starts from a mod of the index, its shown zone says which one, and whether yours replaces it, so that a player does not enable both.
-- **Playing by itself.** A mod that attacks or moves the hero by itself does it only when the player is alone or with friends (`Player.isFriend`), and stops while anyone else is in the dungeon.
+- **Playing by itself.** A mod that plays in the player's place (attacks, moves or uses power-ups by itself, for example) does it only when the player is alone or with friends (`Player.isFriend`), and stops while anyone else is in the dungeon.
 
 ## Write
 
